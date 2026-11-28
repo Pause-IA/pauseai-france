@@ -4,6 +4,17 @@ Les huit portraits de `/fr/ressources-decideurs` viennent de Wikimedia Commons.
 Ils sont déjà dans ce dossier, recadrés au carré et réduits à 256 px (ils
 s'affichent dans un rond de 3 rem) : 101 Ko au total, contre 2,4 Mo à l'origine.
 
+## Cadrage
+
+Les portraits sont recadrés à la main. Le bon cadrage est tête et épaules, sans
+rien couper : voir `yoshua-bengio.jpg` ou `geoffrey-hinton.jpg`.
+
+`stuart-russell.jpg` a été resserré le 28/11/2026 : le recadrage d'origine
+partait trop haut, on voyait surtout le crâne et le nez était coupé en bas. Le
+nouveau cadrage part 45 px plus bas dans l'ancien fichier (211 px au lieu de
+256). **Le menton reste coupé** : il ne figure pas dans le carré d'origine, et
+le réparer demande de repartir de l'original sur Commons.
+
 ## Il manque les crédits, et c'est bloquant
 
 Wikimedia retire les métadonnées d'auteur du fichier JPEG : le crédit ne vit pas
