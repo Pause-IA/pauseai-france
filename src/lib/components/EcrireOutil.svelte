@@ -1139,7 +1139,13 @@
 											<span class="avatar">
 												{initials(r)}
 												{#if r.photo}
-													<img src={r.photo} alt="" loading="lazy" on:error={hideImg} />
+													<img
+														src={r.photo}
+														alt=""
+														class:portrait={r.role === 'eurodepute'}
+														loading="lazy"
+														on:error={hideImg}
+													/>
 												{/if}
 											</span>
 											<div class="elu-info">
@@ -1354,7 +1360,12 @@
 				<span class="avatar avatar--lg">
 					{initials(selectedRecipient)}
 					{#if selectedRecipient.photo}
-						<img src={selectedRecipient.photo} alt="" on:error={hideImg} />
+						<img
+							src={selectedRecipient.photo}
+							alt=""
+							class:portrait={selectedRecipient.role === 'eurodepute'}
+							on:error={hideImg}
+						/>
 					{/if}
 				</span>
 				<div>
@@ -2137,6 +2148,15 @@
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
+	}
+
+	/* Les photos de l'Assemblée et du Sénat sont déjà carrées et cadrées sur le
+	   visage (« /photos/carre/ »). Celles du Parlement européen sont des
+	   portraits en hauteur, avec de l'air au-dessus de la tête : recadrées au
+	   centre dans un rond, on tombait sur le menton et le buste. On cale donc
+	   le cadrage en haut, là où est le visage. */
+	.avatar img.portrait {
+		object-position: center top;
 	}
 
 	.avatar--lg {
