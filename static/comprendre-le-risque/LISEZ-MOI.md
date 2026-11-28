@@ -9,11 +9,13 @@ s'affichent dans un rond de 3 rem) : 101 Ko au total, contre 2,4 Mo à l'origine
 Les portraits sont recadrés à la main. Le bon cadrage est tête et épaules, sans
 rien couper : voir `yoshua-bengio.jpg` ou `geoffrey-hinton.jpg`.
 
-`stuart-russell.jpg` a été resserré le 28/11/2026 : le recadrage d'origine
-partait trop haut, on voyait surtout le crâne et le nez était coupé en bas. Le
-nouveau cadrage part 45 px plus bas dans l'ancien fichier (211 px au lieu de
-256). **Le menton reste coupé** : il ne figure pas dans le carré d'origine, et
-le réparer demande de repartir de l'original sur Commons.
+`stuart-russell.jpg` a été remplacé le 28/11/2026. L'ancienne photo
+(`File:Stuart_Russell.jpg`) était recadrée trop haut : on voyait surtout le
+crâne, le nez était coupé, et le menton ne figurait pas dans le fichier. Elle
+cède la place à `File:Stuart_Russell_01.jpg` (Bengt Oberger, Nobel Week
+Dialogue 2019, CC BY-SA 4.0), bien plus grande et cadrée tête et épaules.
+**Les crédits ont changé en même temps** : auteur, licence et page du fichier
+dans `src/lib/data/comprendre-le-risque.ts`.
 
 ## Il manque les crédits, et c'est bloquant
 
@@ -48,5 +50,5 @@ for p in json.load(sys.stdin)['query']['pages'].values():
 | `demis-hassabis.jpg`  | https://commons.wikimedia.org/wiki/File:Demis_Hassabis,_2024_Nobel_Prize_Laureate_in_Chemistry_(cropped).jpg    |
 | `sam-altman.jpg`      | https://commons.wikimedia.org/wiki/File:Sam_Altman_CropEdit_James_Tamim.jpg                                     |
 | `dario-amodei.jpg`    | https://commons.wikimedia.org/wiki/File:Dario_Amodei_at_TechCrunch_Disrupt_2023_02_(cropped).jpg                |
-| `stuart-russell.jpg`  | https://commons.wikimedia.org/wiki/File:Stuart_Russell.jpg                                                      |
+| `stuart-russell.jpg`  | https://commons.wikimedia.org/wiki/File:Stuart_Russell_01.jpg                                                   |
 | `max-tegmark.jpg`     | https://commons.wikimedia.org/wiki/File:Max_Tegmark_2024_(cropped).jpg                                          |

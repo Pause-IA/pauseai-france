@@ -93,10 +93,10 @@ const portraits: Record<string, Portrait> = {
 	},
 	'stuart-russell': {
 		fichier: '/comprendre-le-risque/stuart-russell.jpg',
-		auteur: 'auteur inconnu, via Wikimedia Commons',
-		licence: 'CC BY-SA 3.0',
-		licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-		page: 'https://commons.wikimedia.org/wiki/File:Stuart_Russell.jpg'
+		auteur: 'Bengt Oberger',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Stuart_Russell_01.jpg'
 	},
 	'max-tegmark': {
 		fichier: '/comprendre-le-risque/max-tegmark.jpg',
