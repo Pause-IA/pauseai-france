@@ -32,7 +32,7 @@
 	.press-item {
 		display: block;
 		padding: 0.85rem 1rem;
-		border: 2px solid rgb(255 148 22 / 45%); /* --brand, atténué */
+		border: 2px solid rgba(var(--brand-rgb), 0.45);
 		border-radius: var(--radius-sm);
 		color: inherit;
 		text-decoration: none;
