@@ -1,9 +1,14 @@
 {
-	"genere": "2026-11-17",
+	"genere": "2026-11-28",
 	"groupes": [
 		{
 			"label": "Comprendre",
 			"items": [
+				{
+					"href": "/comprendre-le-risque",
+					"label": "Le risque de perte de contrôle",
+					"externe": false
+				},
 				{
 					"href": "/ressources",
 					"label": "Ressources",
@@ -251,6 +256,10 @@
 			"url": "/fr/geneve-2026"
 		},
 		{
+			"chemin": "/guide",
+			"url": "/fr/guide"
+		},
+		{
 			"chemin": "/guide-court",
 			"url": "/fr/guide-court"
 		},
@@ -273,6 +282,10 @@
 		{
 			"chemin": "/posts",
 			"url": "/fr/posts"
+		},
+		{
+			"chemin": "/ressources-decideurs",
+			"url": "/fr/ressources-decideurs"
 		},
 		{
 			"chemin": "/senat2025",
@@ -455,7 +468,7 @@
 		}
 	],
 	"total": {
-		"pages": 38,
+		"pages": 41,
 		"dynamiques": 7,
 		"articles": 37
 	}

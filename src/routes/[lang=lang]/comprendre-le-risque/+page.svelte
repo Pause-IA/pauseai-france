@@ -44,7 +44,10 @@
 
 	// Trois voix suffisent à montrer d'où vient l'alerte ; sept transformaient
 	// la section en galerie.
-	const voix = citations.slice(0, 3)
+	// Les six voix, et non trois : le volet est replié par défaut, donc les
+	// afficher toutes n'allonge pas la page, et trois citations tenues à jour
+	// dans les données pour n'apparaître jamais ne servaient personne.
+	const voix = citations
 
 	// La bibliographie complète (sept groupes, trente entrées) était celle
 	// d'une note de plaidoyer. Pour une introduction, on garde ce qui se lit
