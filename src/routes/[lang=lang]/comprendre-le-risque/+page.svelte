@@ -193,19 +193,6 @@
 			concurrence, jusqu’au point où revenir en arrière devient hors de portée.
 		</p>
 		<p class="saillie">Dans les deux cas, celui qui perd le contrôle ne le récupère pas.</p>
-
-		<details class="depliable">
-			<summary><h3>Les scénarios plus brutaux</h3></summary>
-
-			<p>
-				Trois voies préoccupent les chercheurs. Une IA capable de découvrir et d’exploiter des
-				failles informatiques plus vite que les défenseurs ne les corrigent pourrait désorganiser
-				des réseaux critiques, des hôpitaux à l’énergie. Une IA qui aide à concevoir des agents
-				pathogènes abaisse le niveau de compétence nécessaire pour fabriquer une arme de masse. Et
-				des campagnes de manipulation taillées sur mesure, à très grande échelle, peuvent corrompre
-				le débat public dont dépendent nos décisions collectives.
-			</p>
-		</details>
 	</section>
 
 	<!-- ── Que faire ── -->
