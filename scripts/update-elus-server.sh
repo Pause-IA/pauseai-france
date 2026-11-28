@@ -101,7 +101,10 @@ cat "$ERR_LOG" >&2
 echo "→ Génération des données des eurodéputés…"
 node scripts/generate-eurodeputes.mjs || echo "⚠️  Eurodéputés non mis à jour (voir ci-dessus), on continue." >&2
 
-DATA_FILES=(src/lib/data/elus.json src/lib/data/code-postal-circo.json src/lib/data/eurodeputes.json)
+echo "→ Portraits des eurodéputés…"
+node scripts/photos-eurodeputes.mjs || echo "⚠️  Portraits non mis à jour (voir ci-dessus), on continue." >&2
+
+DATA_FILES=(src/lib/data/elus.json src/lib/data/code-postal-circo.json src/lib/data/eurodeputes.json src/lib/data/photos-eurodeputes.json static/eurodeputes)
 if git diff --quiet -- "${DATA_FILES[@]}"; then
 	echo "✓ Aucun changement, pas de PR à ouvrir."
 	exit 0

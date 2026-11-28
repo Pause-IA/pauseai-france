@@ -10,6 +10,7 @@
  * depuis le service de données ouvertes du Parlement européen.
  */
 import data from './eurodeputes.json'
+import portraits from './photos-eurodeputes.json'
 
 export interface Eurodepute {
 	id: string
@@ -49,7 +50,17 @@ export const GROUPES_EUROPEENS: GroupeEuropeen[] = [
 	{ sigle: 'NI', fr: 'Non-inscrits', en: 'Non-attached' }
 ]
 
-export const eurodeputes: Eurodepute[] = (data.eurodeputes as Eurodepute[]).filter((e) => e.email)
+/**
+ * Portrait servi par le site plutôt que par le Parlement européen : recadré sur
+ * le visage, en WebP, depuis notre domaine (voir scripts/photos-eurodeputes.mjs).
+ * Un élu pas encore versionné garde l'URL du Parlement, et l'outil retombe sur
+ * ses initiales si elle échoue.
+ */
+const PORTRAITS = portraits.photos as Record<string, string>
+
+export const eurodeputes: Eurodepute[] = (data.eurodeputes as Eurodepute[])
+	.filter((e) => e.email)
+	.map((e) => ({ ...e, photo: PORTRAITS[e.id] ?? e.photo }))
 
 /** Les groupes qui comptent au moins un·e élu·e français·e, dans l'ordre de l'hémicycle. */
 export function groupesPresents(): (GroupeEuropeen & { nombre: number })[] {
