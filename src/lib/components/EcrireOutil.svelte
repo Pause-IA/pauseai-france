@@ -1237,19 +1237,19 @@
 				{/if}
 			{:else if isEn}
 				<p>
-					MPs and senators take their constituents' messages into account. A personal email (even a
-					short, sincere one) lands in a human inbox, gets read, and signals that a voter cares
-					about this issue. Unlike a petition or a social media post, it carries real weight. A
-					handful of emails from real citizens is often enough to put a topic on a committee’s
+					MPs, senators and MEPs take their constituents' messages into account. A personal email
+					(even a short, sincere one) lands in a human inbox, gets read, and signals that a voter
+					cares about this issue. Unlike a petition or a social media post, it carries real weight.
+					A handful of emails from real citizens is often enough to put a topic on a committee’s
 					agenda.
 				</p>
 			{:else}
 				<p>
-					Les députés et sénateurs prennent en compte les messages de leurs électeurs. Un email
-					personnel (même court et sincère) arrive dans une boite mail humaine, il est lu, et il
-					signale qu’un électeur se préoccupe du sujet. Contrairement à une pétition ou à un post
-					sur les réseaux, il a un vrai poids. Une poignée d’emails de vrais citoyens suffit souvent
-					à inscrire un sujet à l’ordre du jour d’une commission.
+					Les députés, sénateurs et eurodéputés prennent en compte les messages de leurs électeurs.
+					Un email personnel (même court et sincère) arrive dans une boite mail humaine, il est lu,
+					et il signale qu’un électeur se préoccupe du sujet. Contrairement à une pétition ou à un
+					post sur les réseaux, il a un vrai poids. Une poignée d’emails de vrais citoyens suffit
+					souvent à inscrire un sujet à l’ordre du jour d’une commission.
 				</p>
 			{/if}
 		</section>
