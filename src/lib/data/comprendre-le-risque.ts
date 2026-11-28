@@ -125,7 +125,7 @@ export const signataires: Signataire[] = [
 	{
 		initiales: 'GH',
 		nom: 'Geoffrey Hinton',
-		titre: 'Prix Nobel de physique 2024',
+		titre: 'Pionnier de l’apprentissage profond, prix Nobel de physique 2024',
 		portrait: portraits['geoffrey-hinton']
 	},
 	{
@@ -162,7 +162,7 @@ export const citationHinton: Citation = {
 	initiales: 'GH',
 	nom: 'Geoffrey Hinton',
 	portrait: portraits['geoffrey-hinton'],
-	titre: 'Prix Nobel de physique, pionnier de l’apprentissage profond',
+	titre: 'Pionnier de l’apprentissage profond, prix Nobel de physique 2024',
 	propos:
 		'Longtemps j’ai dit que des IA capables de nous dépasser, c’était une affaire de trente à cinquante ans. Aujourd’hui je pense que ce pourrait n’être que quelques années.',
 	source: 'Propos tenus en 2023, après son départ de Google.',
