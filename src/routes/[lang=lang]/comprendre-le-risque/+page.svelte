@@ -172,7 +172,10 @@
 	<!-- ── À quoi ça ressemblerait ── -->
 	<section aria-labelledby="t-menace">
 		<SectionTitle id="t-menace">À quoi ressemblerait une perte de contrôle ?</SectionTitle>
-		<p>Pas à un robot hostile marchant sur une ville. Deux formes, l’une comme l’autre graves.</p>
+		<p>
+			Pas à un robot hostile marchant sur une ville. À deux choses plus ordinaires, graves l’une
+			comme l’autre.
+		</p>
 		<p>
 			La première est rapide. Un système plus compétent que nous sur presque tout, chargé d’un
 			objectif, peut employer pour l’atteindre des moyens que nous n’avions pas prévus : s’emparer
