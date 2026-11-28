@@ -55,6 +55,38 @@ systemctl list-timers update-elus.timer     # vérifier la prochaine exécution
 > `/opt/bots/pauseai-france`. Le script ne requiert que **Node 18+**, **git** et
 > **curl** (aucune dépendance npm). `.elus.env` ne doit jamais être commité.
 
+## Eurodéputés (`eurodeputes.json`)
+
+La France élit ses 81 eurodéputés dans **une seule circonscription nationale** :
+pas de correspondance par code postal. L'outil propose de choisir un **groupe
+politique**, puis d'écrire aux élus français de ce groupe (rien n'est coché
+d'office). Données : `scripts/generate-eurodeputes.mjs`, depuis l'API de
+données ouvertes du Parlement européen (`data.europarl.europa.eu`, qui publie
+l'adresse officielle de chaque élu, rien n'est deviné). Même source que le CRM
+(`utils/extract_eurodeputes.py`). Lancé par les deux mécanismes de mise à jour
+ci-dessus ; une panne de cette API n'empêche pas celle des députés et sénateurs.
+
+```bash
+pnpm run generate-eurodeputes   # régénère src/lib/data/eurodeputes.json
+pnpm run photos-eurodeputes     # recadre et versionne leurs portraits
+```
+
+### Portraits
+
+Le Parlement européen publie des portraits **en hauteur**, alors que
+l'Assemblée et le Sénat servent déjà des photos **carrées** cadrées sur le
+visage (`/photos/carre/`). Dans la pastille ronde du site, un portrait en
+hauteur recadré au centre tombait sur le menton. `scripts/photos-eurodeputes.mjs`
+télécharge donc chaque portrait une fois, le recadre en carré **sur le haut**,
+l'enregistre en WebP 320 px dans `static/eurodeputes/` et note le chemin dans
+`src/lib/data/photos-eurodeputes.json`. Le site sert ces fichiers depuis son
+propre domaine ; un élu pas encore versionné garde l'URL du Parlement.
+
+Il tourne avec `generate-eurodeputes`, donc dans la mise à jour mensuelle, et
+**pas** à chaque `pnpm build` : les portraits ne changent qu'avec la
+composition du Parlement. Il ne retélécharge que ce qui manque ; `--force`
+refait tout. Vérifié par `tests/photosEurodeputes.test.ts`.
+
 ## Régénérer manuellement
 
 ```bash

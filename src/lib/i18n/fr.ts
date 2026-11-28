@@ -9,7 +9,7 @@ export default {
 		dangers: 'Les dangers de l’IA',
 		faq: 'FAQ',
 		carte: 'Carte de l’écosystème',
-		comprendre_le_risque: 'Comprendre le risque',
+		comprendre_le_risque: 'Le risque de perte de contrôle',
 		liens_utiles: 'Ressources',
 		newsletter: 'Newsletter',
 		propositions: 'Que demandons-nous ?',

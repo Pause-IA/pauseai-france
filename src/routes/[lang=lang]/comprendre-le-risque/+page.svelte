@@ -15,6 +15,7 @@
 	 */
 	import PostMeta from '$components/PostMeta.svelte'
 	import CarteCitation from './CarteCitation.svelte'
+	import MentionAnglais from '$components/MentionAnglais.svelte'
 	import Accordion from '$components/Accordion.svelte'
 	import Button from '$components/Button.svelte'
 	import { Page, SectionTitle } from '$components/ui'
@@ -43,7 +44,10 @@
 
 	// Trois voix suffisent à montrer d'où vient l'alerte ; sept transformaient
 	// la section en galerie.
-	const voix = citations.slice(0, 3)
+	// Les six voix, et non trois : le volet est replié par défaut, donc les
+	// afficher toutes n'allonge pas la page, et trois citations tenues à jour
+	// dans les données pour n'apparaître jamais ne servaient personne.
+	const voix = citations
 
 	// La bibliographie complète (sept groupes, trente entrées) était celle
 	// d'une note de plaidoyer. Pour une introduction, on garde ce qui se lit
@@ -79,7 +83,10 @@
 			Déclaration du <a
 				href="https://www.safe.ai/work/statement-on-ai-risk"
 				target="_blank"
-				rel="noopener noreferrer">Center for AI Safety</a
+				rel="noopener noreferrer"
+				>Center for AI Safety<MentionAnglais
+					href="https://www.safe.ai/work/statement-on-ai-risk"
+				/></a
 			>, mai 2023. Une seule phrase, signée par des centaines de chercheurs, parmi lesquels :
 		</p>
 		<ul class="signataires">
@@ -104,6 +111,11 @@
 			Interrogés en 2023, 2 778 chercheurs du domaine donnaient une probabilité médiane de 5 % à un
 			résultat « aussi grave que l’extinction de l’humanité ». Fin 2024, elle avait doublé : 10 %.
 			Le chiffre monte à mesure qu’ils observent les progrès réels.
+		</p>
+
+		<p class="apres-signataires">
+			Une chance sur dix d’extinction n’est pas un petit risque de queue. Personne ne monterait dans
+			un avion dont les ingénieurs annoncent une chance sur dix de s’écraser.
 		</p>
 
 		<details class="depliable">
@@ -164,28 +176,36 @@
 	<section aria-labelledby="t-menace">
 		<SectionTitle id="t-menace">À quoi ressemblerait une perte de contrôle ?</SectionTitle>
 		<p>
-			Pas à un robot hostile marchant sur une ville. À quelque chose de plus discret : à mesure que
-			l’on confie à ces systèmes des décisions économiques, administratives, puis militaires, le
-			contrôle humain s’érode sans qu’aucun moment spectaculaire ne le signale. On délègue, par
-			commodité et par concurrence, jusqu’au point où revenir en arrière devient hors de portée.
+			Pas à un robot hostile marchant sur une ville. À deux choses plus ordinaires, graves l’une
+			comme l’autre.
 		</p>
+		<p>
+			La première est rapide. Un système plus compétent que nous sur presque tout, chargé d’un
+			objectif, peut employer pour l’atteindre des moyens que nous n’avions pas prévus : s’emparer
+			de ressources, se copier ailleurs, neutraliser ce qui pourrait l’arrêter. S’il y parvient une
+			seule fois, il n’y a pas de reprise. On n’apprend pas de l’erreur, puisqu’on ne survit pas
+			pour en tirer la leçon.
+		</p>
+		<p>
+			La seconde est lente, et c’est peut-être la plus probable. À mesure que l’on confie à ces
+			systèmes des décisions économiques, administratives, puis militaires, le contrôle humain
+			s’érode sans qu’aucun moment spectaculaire ne le signale. On délègue, par commodité et par
+			concurrence, jusqu’au point où revenir en arrière devient hors de portée.
+		</p>
+		<p class="saillie">Dans les deux cas, celui qui perd le contrôle ne le récupère pas.</p>
 
 		<details class="depliable">
 			<summary><h3>Les scénarios plus brutaux</h3></summary>
 
 			<p>
-				Un système très compétent, chargé d’un objectif, peut employer pour l’atteindre des moyens
-				que nous n’avions ni prévus ni souhaités. Trois voies préoccupent les chercheurs. Une IA
-				capable de découvrir et d’exploiter des failles informatiques plus vite que les défenseurs
-				ne les corrigent pourrait désorganiser des réseaux critiques, des hôpitaux à l’énergie. Une
-				IA qui aide à concevoir des agents pathogènes abaisse le niveau de compétence nécessaire
-				pour fabriquer une arme de masse. Et des campagnes de manipulation taillées sur mesure, à
-				très grande échelle, peuvent corrompre le débat public dont dépendent nos décisions
-				collectives.
+				Trois voies préoccupent les chercheurs. Une IA capable de découvrir et d’exploiter des
+				failles informatiques plus vite que les défenseurs ne les corrigent pourrait désorganiser
+				des réseaux critiques, des hôpitaux à l’énergie. Une IA qui aide à concevoir des agents
+				pathogènes abaisse le niveau de compétence nécessaire pour fabriquer une arme de masse. Et
+				des campagnes de manipulation taillées sur mesure, à très grande échelle, peuvent corrompre
+				le débat public dont dépendent nos décisions collectives.
 			</p>
 		</details>
-
-		<p class="saillie">Celui qui perd le contrôle ne le récupère pas.</p>
 	</section>
 
 	<!-- ── Que faire ── -->
@@ -212,6 +232,10 @@
 				</li>
 			{/each}
 		</ol>
+		<p>
+			Ce n’est pas une réglementation de plus. C’est un arrêt coordonné entre États, réellement
+			appliqué, du type de ceux qu’on a su construire pour l’arme nucléaire.
+		</p>
 		<p>
 			Le dernier point paraît hors de portée. Il ne l’est pas : aucun pays n’a intérêt à voir se
 			construire, chez lui ou ailleurs, une technologie susceptible d’échapper à tout contrôle
@@ -434,10 +458,29 @@
 		color: var(--on-dark);
 	}
 
+	/* Ouvert, le panneau prenait un aplat plus clair, sans marge intérieure ni
+	   rayon : un rectangle posé là, dont le texte touchait les bords. Or
+	   l'accordéon est justement dessiné plat, « des filets fins, pas de carte »
+	   (voir Accordion.svelte). On retire donc l'aplat : la réponse coule sous
+	   la question, et une barre orange sur sa hauteur dit à quelle question
+	   elle répond. */
 	.sombre :global(.accordion .details) {
-		background: var(--surface-sombre-2, rgb(34, 56, 72));
-		border-color: rgba(var(--on-dark-rgb), 0.14);
+		background: none;
+		border: 0;
 		box-shadow: none;
+		padding-inline-start: 1rem;
+		border-inline-start: 2px solid rgba(var(--brand-rgb), 0.55);
+	}
+
+	.sombre :global(.accordion .details p) {
+		color: rgba(var(--on-dark-rgb), 0.85);
+	}
+
+	/* --accent (#a85400) tombe à 2,98:1 sur l'ardoise : au survol, la question
+	   devenait moins lisible qu'au repos. Même correction que pour les liens. */
+	.sombre :global(.accordion .header:hover .title),
+	.sombre :global(.accordion .header:focus-visible .title) {
+		color: var(--brand);
 	}
 
 	/* Le filet sous le titre ouvre la page : un chapô en plus gros corps

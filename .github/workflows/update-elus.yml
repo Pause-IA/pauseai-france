@@ -46,6 +46,17 @@ jobs:
           COMMUNE_CIRCO_URL: ${{ vars.COMMUNE_CIRCO_URL }}
         run: pnpm run generate-elus -- --report
 
+      - name: Régénérer les eurodéputés
+        # Source distincte (API du Parlement européen) : une panne ne bloque pas
+        # la mise à jour des députés et sénateurs.
+        continue-on-error: true
+        run: pnpm run generate-eurodeputes
+
+      - name: Recadrer et versionner les portraits des eurodéputés
+        # Même raison que ci-dessus : une panne ne doit pas bloquer la PR.
+        continue-on-error: true
+        run: pnpm run photos-eurodeputes
+
       - name: Ouvrir une PR si les données ont changé
         uses: peter-evans/create-pull-request@v8
         with:
@@ -62,4 +73,7 @@ jobs:
             faible signalés dans les logs du job.
           add-paths: |
             src/lib/data/elus.json
+            src/lib/data/eurodeputes.json
+            src/lib/data/photos-eurodeputes.json
+            static/eurodeputes
             src/lib/data/code-postal-circo.json

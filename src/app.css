@@ -959,3 +959,12 @@ details.depliable > .depliable-contenu > :last-child {
 	vertical-align: top;
 	line-height: 1.5;
 }
+
+/* Mention « (en anglais) » après un lien vers un site anglophone (voir
+   src/lib/liensAnglais.ts). Globale : elle est posée par custom/a.svelte,
+   MentionAnglais.svelte et le HTML de la FAQ. */
+.en-anglais {
+	font-size: 0.85em;
+	opacity: 0.75;
+	white-space: nowrap;
+}

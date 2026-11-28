@@ -93,10 +93,10 @@ const portraits: Record<string, Portrait> = {
 	},
 	'stuart-russell': {
 		fichier: '/comprendre-le-risque/stuart-russell.jpg',
-		auteur: 'auteur inconnu, via Wikimedia Commons',
-		licence: 'CC BY-SA 3.0',
-		licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-		page: 'https://commons.wikimedia.org/wiki/File:Stuart_Russell.jpg'
+		auteur: 'Bengt Oberger',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Stuart_Russell_01.jpg'
 	},
 	'max-tegmark': {
 		fichier: '/comprendre-le-risque/max-tegmark.jpg',
@@ -125,7 +125,7 @@ export const signataires: Signataire[] = [
 	{
 		initiales: 'GH',
 		nom: 'Geoffrey Hinton',
-		titre: 'Prix Nobel de physique 2024',
+		titre: 'Pionnier de l’apprentissage profond, prix Nobel de physique 2024',
 		portrait: portraits['geoffrey-hinton']
 	},
 	{
@@ -162,7 +162,7 @@ export const citationHinton: Citation = {
 	initiales: 'GH',
 	nom: 'Geoffrey Hinton',
 	portrait: portraits['geoffrey-hinton'],
-	titre: 'Prix Nobel de physique, pionnier de l’apprentissage profond',
+	titre: 'Pionnier de l’apprentissage profond, prix Nobel de physique 2024',
 	propos:
 		'Longtemps j’ai dit que des IA capables de nous dépasser, c’était une affaire de trente à cinquante ans. Aujourd’hui je pense que ce pourrait n’être que quelques années.',
 	source: 'Propos tenus en 2023, après son départ de Google.',
