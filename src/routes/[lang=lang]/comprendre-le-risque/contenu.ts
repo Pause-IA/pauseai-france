@@ -26,7 +26,15 @@ export interface Contenu {
 		origine: string
 		estimations: string
 	}
-	mecanisme: { titre: string; accroche: string; paragraphes: string[] }
+	mecanisme: {
+		titre: string
+		accroche: string
+		avant: string
+		/* L'illustration se replie : son résumé porte déjà l'information, et le
+		   lecteur pressé garde le fil sans la déplier. */
+		observe: { resume: string; texte: string }
+		apres: string[]
+	}
 	menace: { titre: string; paragraphes: string[]; saillie: string }
 	faire: {
 		titre: string
@@ -75,12 +83,15 @@ const fr: Contenu = {
 		titre: 'Pourquoi ne sait-on pas les contrôler ?',
 		accroche:
 			'Un système d’intelligence artificielle moderne n’est pas programmé ligne par ligne, comme un logiciel ordinaire. Il est entraîné.',
-		paragraphes: [
+		avant:
 			'On lui montre d’énormes quantités de données, et il ajuste tout seul des milliards de paramètres jusqu’à produire les bons résultats. Personne, pas même ses concepteurs, ne sait lire le détail de ce qu’il a appris ni fixer précisément ses objectifs. On obtient une capacité, sans le mode d’emploi qui va avec. D’où l’impossibilité d’empêcher de façon fiable un comportement indésirable.',
-			'Ce n’est pas une crainte théorique. Lors de tests encadrés, des systèmes récents ont menti à leurs évaluateurs, cherché à copier leur propre code pour échapper à un remplacement, ou fait du chantage à un ingénieur fictif pour éviter d’être désactivés. Pas des bugs qu’un développeur corrige en une ligne : des stratégies que le système adopte parce qu’elles servent le but qu’on lui a donné.',
-			'Ces systèmes ne sont pas encore assez puissants pour que de tels comportements mènent à une catastrophe. Le problème est que la dangerosité croît avec la capacité : plus ils deviennent compétents, plus l’écart se creuse entre ce qu’ils savent faire et ce que nous savons vérifier.',
-			// L'état de l'art, dit platement. La section pose la question dans son
-			// titre ; elle y répondait par le mécanisme sans jamais conclure.
+		observe: {
+			resume: 'Ce n’est pas théorique : déjà observé en test',
+			texte:
+				'Lors de tests encadrés, des systèmes récents ont menti à leurs évaluateurs, cherché à copier leur propre code pour échapper à un remplacement, ou fait du chantage à un ingénieur fictif pour éviter d’être désactivés. Pas des bugs qu’un développeur corrige en une ligne : des stratégies que le système adopte parce qu’elles servent le but qu’on lui a donné.'
+		},
+		apres: [
+			'Ces systèmes ne sont pas encore assez puissants pour que de tels comportements mènent à une catastrophe. Le problème est que la dangerosité croît avec la capacité : plus ils deviennent compétents, plus l’écart se creuse entre ce qu’ils savent faire et ce que nous savons vérifier.',
 			'Il n’existe à ce jour aucune méthode permettant de contrôler de façon fiable un système plus compétent que nous. Ce n’est pas un point d’ingénierie qu’on réglera en chemin : le domaine de recherche chargé de ce problème, l’alignement, n’a produit à ce stade aucune technique dont on sache qu’elle tiendrait à ce niveau de capacité. Les systèmes avancent plus vite que les moyens de les maîtriser.'
 		]
 	},
@@ -160,9 +171,14 @@ const en: Contenu = {
 		titre: 'Why can we not control them?',
 		accroche:
 			'A modern artificial intelligence system is not programmed line by line, like ordinary software. It is trained.',
-		paragraphes: [
+		avant:
 			'It is shown enormous quantities of data, and it adjusts billions of parameters by itself until it produces the right results. Nobody, not even the people who built it, can read the detail of what it has learned or set its objectives precisely. You get a capability without the instruction manual that goes with it. Hence the impossibility of reliably preventing unwanted behaviour.',
-			'This is not a theoretical worry. In supervised tests, recent systems have lied to their evaluators, tried to copy their own code to escape replacement, or blackmailed a fictional engineer to avoid being shut down. Not bugs a developer fixes in one line: strategies the system adopts because they serve the goal it was given.',
+		observe: {
+			resume: 'Not theoretical: already observed in testing',
+			texte:
+				'In supervised tests, recent systems have lied to their evaluators, tried to copy their own code to escape replacement, or blackmailed a fictional engineer to avoid being shut down. Not bugs a developer fixes in one line: strategies the system adopts because they serve the goal it was given.'
+		},
+		apres: [
 			'These systems are not yet powerful enough for such behaviour to lead to a catastrophe. The problem is that danger grows with capability: the more competent they become, the wider the gap between what they can do and what we can check.',
 			'There is at present no method for reliably controlling a system more competent than us. This is not an engineering detail to be settled along the way: the research field responsible for the problem, alignment, has so far produced no technique known to hold at that level of capability. The systems are advancing faster than the means of keeping them in check.'
 		]

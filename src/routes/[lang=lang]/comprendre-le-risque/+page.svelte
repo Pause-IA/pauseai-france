@@ -125,7 +125,16 @@
 	<section aria-labelledby="t-incontrolable">
 		<SectionTitle id="t-incontrolable">{t.mecanisme.titre}</SectionTitle>
 		<p class="accroche">{t.mecanisme.accroche}</p>
-		{#each t.mecanisme.paragraphes as p}<p>{p}</p>{/each}
+		<p>{t.mecanisme.avant}</p>
+		<!-- L'illustration se replie, pas le raisonnement : la section répond à la
+		     question du titre, la cacher entièrement reviendrait à ce que personne
+		     ne la lise. Le résumé porte l'information même fermé. -->
+		<details class="depliable">
+			<summary><h3>{t.mecanisme.observe.resume}</h3></summary>
+
+			<p>{t.mecanisme.observe.texte}</p>
+		</details>
+		{#each t.mecanisme.apres as p}<p>{p}</p>{/each}
 	</section>
 
 	<!-- ── À quoi ça ressemblerait ── -->
