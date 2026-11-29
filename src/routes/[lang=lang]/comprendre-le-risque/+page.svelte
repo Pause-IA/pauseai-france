@@ -97,7 +97,6 @@
 		<p class="apres-signataires">{t.declaration.constructeurs}</p>
 		<p class="apres-signataires">{t.declaration.enquete}</p>
 		<p class="apres-signataires">{t.declaration.avion}</p>
-		<p class="apres-signataires">{t.declaration.delais}</p>
 		<details class="depliable">
 			<summary><h3>{t.declaration.replie}</h3></summary>
 
@@ -113,10 +112,11 @@
 		</details>
 	</section>
 
-	<!-- Hinton parle du calendrier, pas de la contrôlabilité : sa carte était
-	     placée en clôture du mécanisme, où elle répondait à une autre question.
-	     Elle suit désormais le paragraphe qu'elle sert, mais hors de l'aplat
-	     sombre : un grand rectangle blanc dedans alourdissait le bloc. -->
+	<!-- Le calendrier, et la voix qui l'illustre. Les deux étaient séparés par
+	     la frontière de l'aplat sombre : le paragraphe le fermait, la carte
+	     ouvrait la suite. Hinton parle de délais et non de contrôlabilité, d'où
+	     sa place ici plutôt qu'en clôture du mécanisme. -->
+	<p class="delais">{t.declaration.delais}</p>
 	{#if hinton}
 		<CarteCitation c={hinton} />
 	{/if}
@@ -446,10 +446,13 @@
 
 	/* Les constructeurs signent aussi : dit en texte, après les portraits des
 	   chercheurs, plutôt qu'en vitrine. */
+	/* Pas de taille ici : ces paragraphes portent le cœur de la section, les
+	   chiffres d'enquête et la comparaison avec l'avion. À 0,95 rem ils
+	   tombaient à 15,2 px, soit le plus petit texte courant de la page, alors
+	   que la ligne d'attribution au-dessus et le volet en dessous sont à 18.
+	   La règle datait du temps où c'était un aparte d'une phrase. */
 	.apres-signataires {
 		margin-top: 1.5rem;
-		font-size: 0.95rem;
-		line-height: 1.6;
 	}
 
 	.attribution {
@@ -546,6 +549,10 @@
 	   comme un intertitre. Au pas de carte, il se lit comme une commande. */
 	.observe :global(summary > h3) {
 		font-size: var(--pas-titre-carte);
+	}
+
+	.delais {
+		margin-top: clamp(2rem, 4.5vw, 3rem);
 	}
 
 	/* ── Citations ── */
