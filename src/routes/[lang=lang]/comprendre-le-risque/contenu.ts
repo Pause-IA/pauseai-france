@@ -70,14 +70,14 @@ const fr: Contenu = {
 		enquete:
 			'<a href=\"https://arxiv.org/abs/2401.02843\" target=\"_blank\" rel=\"noopener noreferrer\">Interrogés en 2023<span class=\"en-anglais\">\u00a0(en anglais)</span></a>, 2 778 chercheurs du domaine donnaient une probabilité médiane de 5 % à un résultat « aussi grave que l’extinction de l’humanité ». <a href=\"https://aiimpacts.org/wp-content/uploads/2026/09/ESPAI2024.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Fin 2024<span class=\"en-anglais\">\u00a0(en anglais)</span></a>, elle avait doublé : 10 %. Le chiffre monte à mesure qu’ils observent les progrès réels. Et c’est une médiane : la moitié des chercheurs interrogés donnent davantage.',
 		avion:
-			'Une chance sur dix d’extinction n’est pas un petit risque de queue. Personne ne monterait dans un avion dont les ingénieurs annoncent une chance sur dix de s’écraser.',
+			'Personne ne monterait dans un avion dont les ingénieurs annoncent une chance sur dix de s’écraser.',
 		delais:
 			'Ce basculement est récent. Avant la sortie de ChatGPT fin 2022, de tels systèmes passaient pour un problème des générations suivantes. Les estimations se comptent désormais en années, et les plus courtes viennent de ceux qui les construisent.',
 		replie: 'D’où viennent ces chiffres, et que valent-ils ?',
 		origine:
 			'Le groupe de recherche <a href=\"https://aiimpacts.org/\" target=\"_blank\" rel=\"noopener noreferrer\">AI Impacts<span class=\"en-anglais\">\u00a0(en anglais)</span></a> interroge depuis 2016 les chercheurs qui publient dans les grandes conférences d’intelligence artificielle. L’enquête de 2023 est la plus large jamais menée sur le sujet ; celle de fin 2024 a réuni plus de 1 500 réponses, avec une moyenne qui approche 18 %.',
 		estimations:
-			'Aucun de ces chiffres n’est une prédiction. Ce sont des estimations de risque. Mais on ne fait pas voler un avion dont les ingénieurs annoncent 10 % de chances de crash, et on ne traite pas à la légère un risque d’extinction que ceux qui conçoivent la technologie chiffrent eux-mêmes en dizaines de pour cent.'
+			'Aucun de ces chiffres n’est une prédiction. Ce sont des estimations de risque, faites par ceux-là mêmes qui conçoivent la technologie, et qui les chiffrent en dizaines de pour cent.'
 	},
 	mecanisme: {
 		titre: 'Pourquoi ne sait-on pas les contrôler ?',
@@ -103,7 +103,7 @@ const fr: Contenu = {
 			'La première est rapide. Un système plus compétent que nous sur presque tout, chargé d’un objectif, peut employer pour l’atteindre des moyens que nous n’avions pas prévus : s’emparer de ressources, se copier ailleurs, neutraliser ce qui pourrait l’arrêter. S’il y parvient une seule fois, il n’y a pas de reprise. On n’apprend pas de l’erreur, puisqu’on ne survit pas pour en tirer la leçon.',
 			'La seconde est lente, et c’est peut-être la plus probable. À mesure que l’on confie à ces systèmes des décisions économiques, administratives, puis militaires, le contrôle humain s’érode sans qu’aucun moment spectaculaire ne le signale. On délègue, par commodité et par concurrence, jusqu’au point où revenir en arrière devient hors de portée. Personne n’aura décidé de céder le contrôle : il ne restera plus personne en mesure de le reprendre.',
 			// Le mot, dans notre voix et non seulement dans celle de nos sources.
-			'Ce que les chercheurs cités plus haut chiffrent à une chance sur dix, ce n’est pas une panne de grande ampleur : c’est la disparition de l’espèce humaine.'
+			'Ce que les chercheurs cités plus haut chiffrent à une chance sur dix, ce n’est pas un accident grave : c’est la disparition de l’espèce humaine.'
 		],
 		saillie: 'Dans les deux cas, celui qui perd le contrôle ne le récupère pas.'
 	},
@@ -160,14 +160,14 @@ const en: Contenu = {
 		enquete:
 			'<a href=\"https://arxiv.org/abs/2401.02843\" target=\"_blank\" rel=\"noopener noreferrer\">Asked in 2023</a>, 2,778 researchers in the field gave a median probability of 5% to an outcome “as bad as human extinction”. <a href=\"https://aiimpacts.org/wp-content/uploads/2026/09/ESPAI2024.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">By the end of 2024</a> it had doubled, to 10%. The figure climbs as they watch the progress actually being made. And it is a median: half of the researchers surveyed give a higher figure.',
 		avion:
-			'A one in ten chance of extinction is not a small tail risk. Nobody would board a plane whose engineers announced a one in ten chance of crashing.',
+			'Nobody would board a plane whose engineers announced a one in ten chance of crashing.',
 		delais:
 			'This shift is recent. Before ChatGPT came out in late 2022, such systems were treated as a problem for later generations. The estimates are now counted in years, and the shortest come from the people building them.',
 		replie: 'Where do these figures come from, and what are they worth?',
 		origine:
 			'The research group <a href=\"https://aiimpacts.org/\" target=\"_blank\" rel=\"noopener noreferrer\">AI Impacts</a> has been surveying researchers who publish at the major artificial intelligence conferences since 2016. The 2023 survey is the largest ever conducted on the subject; the one from late 2024 gathered more than 1,500 responses, with a mean approaching 18%.',
 		estimations:
-			'None of these figures is a prediction. They are estimates of risk. But you do not fly a plane whose engineers announce a 10% chance of crashing, and you do not treat lightly an extinction risk that the people designing the technology put at tens of percent themselves.'
+			'None of these figures is a prediction. They are estimates of risk, made by the very people who design the technology, and they put them at tens of percent.'
 	},
 	mecanisme: {
 		titre: 'Why can we not control them?',
@@ -192,7 +192,7 @@ const en: Contenu = {
 			'Not a hostile robot marching on a city. Two ways of losing control, each as grave as the other.',
 			'The first is fast. A system more competent than us at almost everything, given an objective, may reach for means we had not foreseen: seizing resources, copying itself elsewhere, neutralising whatever could stop it. If it succeeds once, there is no second run. You do not learn from the mistake, because you do not survive to draw the lesson.',
 			'The second is slow, and it may well be the more likely. As we hand these systems economic decisions, then administrative ones, then military ones, human control erodes with no spectacular moment to mark it. We delegate, out of convenience and out of competition, up to the point where turning back is beyond reach. Nobody will have decided to give up control: there will simply be nobody left in a position to take it back.',
-			'What the researchers quoted above put at one chance in ten is not a large-scale breakdown: it is the extinction of the human species.'
+			'What the researchers quoted above put at one chance in ten is not a serious accident: it is the extinction of the human species.'
 		],
 		saillie: 'In both cases, whoever loses control does not get it back.'
 	},
