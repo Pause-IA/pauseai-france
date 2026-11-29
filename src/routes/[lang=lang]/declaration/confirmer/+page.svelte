@@ -132,7 +132,7 @@
 <style>
 	h2 {
 		margin: 0 0 1rem;
-		font-size: 1.5rem;
+		font-size: var(--pas-titre-bloc);
 	}
 
 	@media (max-width: 600px) {

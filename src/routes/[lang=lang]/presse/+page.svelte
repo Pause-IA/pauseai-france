@@ -706,7 +706,7 @@
 	.contact-section :global(h2) {
 		margin-top: 0;
 		margin-bottom: 0.125rem;
-		font-size: 1.3rem;
+		font-size: var(--pas-titre-carte);
 	}
 
 	.contact-note {
@@ -782,7 +782,7 @@
 	.press-releases-section h2 {
 		margin-top: 0;
 		margin-bottom: 1.5rem;
-		font-size: 1.4rem;
+		font-size: var(--pas-titre-bloc);
 	}
 
 	/* Tabs */
@@ -1051,7 +1051,7 @@
 
 	.pr-content h3 {
 		margin: 0 0 0.5rem;
-		font-size: 1.125rem;
+		font-size: var(--pas-titre-carte-compact);
 		font-weight: 700;
 		line-height: 1.4;
 		color: var(--text);
@@ -1182,7 +1182,7 @@
 
 	.coverage-header h2 {
 		margin: 0;
-		font-size: 1.4rem;
+		font-size: var(--pas-titre-bloc);
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -1349,7 +1349,7 @@
 	.about-card h2 {
 		margin-top: 0;
 		margin-bottom: 1rem;
-		font-size: 1.3rem;
+		font-size: var(--pas-titre-carte);
 		color: var(--text);
 	}
 

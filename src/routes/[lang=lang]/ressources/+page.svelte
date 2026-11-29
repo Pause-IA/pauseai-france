@@ -760,7 +760,7 @@
 	.res-section-header h2 {
 		font-family: var(--font-heading);
 		font-weight: 700;
-		font-size: 1.4rem;
+		font-size: var(--pas-titre-bloc);
 		line-height: 1.2;
 		margin: 0;
 		color: var(--text);
@@ -956,7 +956,7 @@
 	.cta-card h3 {
 		font-family: var(--font-heading);
 		font-weight: 700;
-		font-size: 1.15rem;
+		font-size: var(--pas-titre-carte-compact);
 		margin: 0 0 0.5rem;
 		color: var(--text);
 	}

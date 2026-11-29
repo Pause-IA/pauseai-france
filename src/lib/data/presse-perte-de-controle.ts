@@ -202,6 +202,13 @@ export const presseMarche14Novembre: CampaignPressGroup[] = [
 				date: '2026-11-06'
 			},
 			{
+				source: 'Sud Ouest',
+				title:
+					'« Freinez à fond, arrêtez la course à l’IA ! » : à San Francisco, des manifestants appellent Donald Trump et Xi Jinping à stopper la surenchère',
+				url: 'https://www.sudouest.fr/international/etats-unis/freinez-a-fond-arretez-la-course-a-l-ia-a-san-francisco-des-manifestants-appellent-donald-trump-et-xi-jinping-a-stopper-la-surenchere-31534905.php',
+				date: '2026-11-15'
+			},
+			{
 				source: 'La Tribune',
 				title:
 					'« Arrêtez la course à l’IA » : à San Francisco, des manifestants réclament un traité sino-américain',
@@ -231,6 +238,20 @@ export const presseMarche14Novembre: CampaignPressGroup[] = [
 				source: 'RFI (en espagnol)',
 				title: 'Manifestantes piden a Trump y Xi un tratado para frenar la carrera por la IA',
 				url: 'https://www.rfi.fr/es/m%C3%A1s-noticias/20261115-manifestantes-piden-a-trump-y-xi-un-tratado-para-frenar-la-carrera-por-la-ia',
+				date: '2026-11-15'
+			},
+			{
+				source: 'La FM (Colombie, en espagnol)',
+				title:
+					'Manifestantes piden a Trump y Xi un tratado para frenar la carrera por la IA: ¿de qué se trata?',
+				url: 'https://www.lafm.com.co/internacional/donald-trump-xi-jing-ping-manifestantes-protestan-contra-la-carrera-por-la-ia-417295',
+				date: '2026-11-15'
+			},
+			{
+				source: 'Moncloa (Espagne, en espagnol)',
+				title:
+					'Protestas antes de la APEC: el tratado sobre inteligencia artificial que se exige a Trump y Xi',
+				url: 'https://www.moncloa.com/2026/11/15/tratado-inteligencia-artificial-protestas-apec-3468390/',
 				date: '2026-11-15'
 			}
 		]

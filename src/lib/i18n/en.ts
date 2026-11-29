@@ -9,7 +9,7 @@ export default {
 		dangers: 'Dangers of AI',
 		faq: 'FAQ',
 		carte: 'Ecosystem map',
-		comprendre_le_risque: 'Understanding the risk',
+		comprendre_le_risque: 'The risk of losing control',
 		liens_utiles: 'Resources',
 		newsletter: 'Newsletter',
 		propositions: 'What do we ask for?',

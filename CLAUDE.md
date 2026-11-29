@@ -540,17 +540,35 @@ Copy `template.env` to `.env` and configure:
   (`pnpm run groupes-locaux-notion`, puis committer `local-groups.json`)
   seulement pour rafraîchir le dépôt sans attendre un déploiement.
   Tests : `tests/groupesLocauxNotion.test.ts`.
+- `scripts/photos-eurodeputes.mjs` - **Versionne les portraits des eurodéputés**
+  (`static/eurodeputes/`, manifeste `src/lib/data/photos-eurodeputes.json`).
+  Le Parlement européen publie des portraits **en hauteur**, alors que
+  l'Assemblée et le Sénat servent des photos **carrées déjà cadrées sur le
+  visage** (`/photos/carre/`) : dans la pastille ronde d'« Écrire à vos élus »,
+  un portrait en hauteur recadré au centre tombait sur le menton. Le script
+  télécharge chaque portrait une fois, le recadre en carré **sur le haut**,
+  l'enregistre en WebP 320 px, et `eurodeputes.ts` sert ce chemin local plutôt
+  que l'URL du Parlement. Un élu pas encore versionné garde cette URL, et
+  l'outil retombe sur ses initiales si elle échoue. Lancé **avec
+  `generate-eurodeputes`** (workflow GitHub et script serveur), donc à la mise
+  à jour mensuelle des élus, et **pas** à chaque `pnpm build` : les portraits
+  ne changent qu'avec la composition du Parlement, re-télécharger 81 images à
+  chaque déploiement serait du gaspillage. Il ne retélécharge que ce qui
+  manque ; `--force` refait tout. En mode `--build` il n'échoue jamais ; hors
+  build, il sort en erreur si tout a échoué et que rien n'était versionné.
+  Tests : `tests/photosEurodeputes.test.ts`.
 - `scripts/guide-notion.mjs` - **Le guide de sensibilisation est tenu dans Notion**
   (par Antonin) et relu à chaque déploiement : lancé par `pnpm build`, le script
   réécrit le **corps** de `src/posts/guide-sensibilisation.md` depuis la page Notion
   (`NOTION_GUIDE_PAGE_ID`, par défaut celle du guide ; la page doit être connectée à
   l'intégration du site). L'en-tête du fichier (titre, description, chapô) reste
   celui du dépôt : c'est là qu'on le modifie. Le corps, lui, se modifie dans Notion.
-  Conversion dans `scripts/guide-notion/convertir.mjs` : encadrés -> `<Callout>`
+  Conversion dans `scripts/guide-notion/convertir.mjs` : encadrés -> `<Callout>` (avec leur emoji, prop `icon`)
   (première ligne en gras = titre), blocs et titres dépliables -> `<details class="depliable">`
-  (le titre lui-même ouvre la partie, styles dans `app.css`), liens dont le texte
-  est l'adresse affichés sans `https://`, tableaux ->
-  listes (lisibles sur téléphone), images téléchargées en WebP dans
+  (le titre lui-même ouvre la partie ; contenu dans `.depliable-contenu`, décalé
+  avec un filet orange ; styles dans `app.css`), liens dont le texte
+  est l'adresse affichés sans `https://`, tableaux -> tableaux Markdown dans
+  `.tableau-guide` (colonnes alignées, défilement horizontal sur téléphone), images téléchargées en WebP dans
   `static/guides/notion-*.webp` (jamais l'URL Notion, valable une heure). Les
   ancres utilisées par le guide court (`#outil-1-…`) sont posées par motif sur
   les titres (`ANCRES`), pour survivre à une reformulation. En mode build le

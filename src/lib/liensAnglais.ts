@@ -31,6 +31,9 @@ export const HOTES_ANGLOPHONES = new Set([
 	'intelligence.org',
 	'hedweb.com',
 	'lesswrong.com',
+	// Le récit de l'incident OpenAI / Hugging Face, cité par « Une IA s'est
+	// échappée » : sans cet hôte, les MentionAnglais de cette page n'affichent rien.
+	'thezvi.substack.com',
 	'alignmentforum.org',
 	'epoch.ai',
 	'metr.org',
@@ -39,6 +42,9 @@ export const HOTES_ANGLOPHONES = new Set([
 	'gov.uk',
 	'commons.parliament.uk'
 ])
+
+/** La mention elle-même, en HTML, pour le contenu produit en chaîne (FAQ). */
+export const MENTION_ANGLAIS_HTML = '<span class="en-anglais">&nbsp;(en anglais)</span>'
 
 /**
  * Ce lien mène-t-il vers une page en anglais ?

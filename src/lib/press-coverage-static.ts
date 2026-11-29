@@ -35,6 +35,20 @@ const perteDeControleCoverage: PressCoverage[] = [
 export const staticPressCoverage: PressCoverage[] = [
 	...perteDeControleCoverage,
 
+	// ── Tribune Le Monde (octobre 2026) ────────────────────────────────────
+	// Notre tribune, signée par 40 personnes. Les signataires sont listés sur
+	// /{lang}/tribunes/le-monde-octobre-2026.
+	{
+		id: 'static-lemonde-tribune-2026-10-18',
+		title:
+			'« Une large partie de la communauté scientifique considère que les risques liés à l’IA sont significatifs »',
+		source: 'Le Monde',
+		date: '2026-10-18',
+		url: 'https://www.lemonde.fr/idees/article/2026/10/18/une-large-partie-de-la-communaute-scientifique-considere-que-les-risques-lies-a-l-ia-sont-significatifs_6797088_3232.html',
+		order: 0,
+		visible: true
+	},
+
 	// ── Cyberattaque IA / OpenAI – Hugging Face (juillet 2026) ──────────────
 	{
 		id: 'static-01net-cyberattaque-ia-2026-07-27',

@@ -103,10 +103,39 @@ ailleurs dans l'interface.
   chargée est fabriquée par le navigateur en épaississant le trait, et une
   italique absente en penchant le romain. C'était le cas de toutes les
   italiques du site avant cette charte.
-- Corps de texte : `1.2rem`, interligne `1.5`.
+- Corps de texte : `1.125rem` (18 px), interligne `1.55`. C'était `1.2rem`
+  jusqu'au 12 novembre 2026 : au-dessus de la fourchette retenue pour du texte
+  long, la page paraissait écrite en gros.
 - `h1`/`h2` : 700, `1.7rem` → `2rem` à partir de 640 px.
-- `h3` : 600, `1.5rem`.
-- Titres de campagne : `clamp(2rem, 5.5vw, 3rem)` pour le h1, `clamp(1.4rem, 3vw, 1.75rem)` pour les h2.
+- `h3` : 600, `1.5rem`. Pas de pas pour `h4` : il hérite du corps, et une page
+  qui en a besoin le pose chez elle, au-dessus de son propre corps de texte.
+- Titre de page (`PageHero`) : `clamp(2.3rem, 5vw, 3rem)`. Titres de campagne :
+  `clamp(2rem, 5.5vw, 3rem)` pour le h1. Titre de section (`SectionTitle`) :
+  `clamp(1.4rem, 3vw, 1.75rem)`.
+- **Paliers de titre**, pour ce qui ne relève pas du texte courant : une carte
+  ou un bloc a son propre texte, plus petit, et l'échelle globale y écraserait
+  tout. Trois paliers, dans `src/app.css` :
+  - `--pas-titre-bloc` : `clamp(1.4rem, 3vw, 1.75rem)`, titre de bloc ou de
+    section. C'est la valeur qu'appliquait déjà `SectionTitle`.
+  - `--pas-titre-carte` : `1.3rem`, titre de carte mise en avant.
+  - `--pas-titre-carte-compact` : `1.125rem`, titre de carte dense. C'est la
+    taille du corps de texte : le texte d'une carte descend à `1rem`, donc son
+    titre reste toujours au-dessus.
+
+  Avant ces paliers, chaque page choisissait son chiffre : vingt-six valeurs
+  entre 0,95 et 1,75 rem pour trois intentions. Une page pose un palier, pas un
+  nombre.
+- **L'échelle est appliquée une seule fois, dans `src/app.css`. Une page ou un
+  composant ne refixe pas la taille d'un titre**, sauf à poser un palier. Si le dessin l'exige (titre de
+  carte dont le texte est lui aussi plus petit, sur-titre en capitales), la
+  surcharge se déclare dans `tests/charteTypographie.test.ts`, avec sa raison.
+  Le test refuse toute surcharge non déclarée, et accepte `var(--pas-titre-…)` :
+  la règle est vérifiée par la CI, pas seulement écrite ici. Les 80 surcharges
+  relevées le 29 novembre 2026 ont toutes été soldées le même jour, converties
+  en paliers ou déclarées en exception avec leur raison. La règle ne doit donc
+  plus rien à l'indulgence : toute taille de titre posée dans une page sans
+  être déclarée fait échouer la CI. Un titre ne descend jamais sous
+  la taille du texte qu'il coiffe.
 - Chapô : `clamp(1.05rem, 2vw, 1.25rem)`, couleur `--text-2`, largeur max `44rem`.
 - Les liens sont soulignés, en `--brand-subtle`. Au survol, ils s'assombrissent :
   jamais `--brand`, qui n'est pas lisible en texte.

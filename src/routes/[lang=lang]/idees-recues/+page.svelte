@@ -182,7 +182,7 @@
 
 	h2 {
 		margin: 0.4rem 0 0.6rem;
-		font-size: 1.12rem;
+		font-size: var(--pas-titre-carte-compact);
 		line-height: 1.35;
 	}
 
