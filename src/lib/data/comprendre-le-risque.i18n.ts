@@ -32,9 +32,9 @@ import {
 
 /** Fonctions des signataires mis en avant, par nom. */
 const FONCTIONS: Record<string, string> = {
-	'Geoffrey Hinton': 'Deep learning pioneer, Nobel Prize in Physics 2024',
-	'Yoshua Bengio': 'The most cited researcher in the world',
-	'Stuart Russell': 'Author of the standard textbook on AI',
+	'Geoffrey Hinton': 'AI pioneer, Nobel Prize 2024',
+	'Yoshua Bengio': 'Most cited researcher in the world',
+	'Stuart Russell': 'Author of the standard textbook',
 	'Sam Altman': 'CEO of OpenAI (ChatGPT)',
 	'Demis Hassabis': 'CEO of Google DeepMind (Gemini)',
 	'Dario Amodei': 'CEO of Anthropic (Claude)'

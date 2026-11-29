@@ -130,7 +130,7 @@ export const signataires: Signataire[] = [
 	{
 		initiales: 'GH',
 		nom: 'Geoffrey Hinton',
-		titre: 'Pionnier de l’apprentissage profond, prix Nobel de physique 2024',
+		titre: 'Pionnier de l’IA, prix Nobel 2024',
 		portrait: portraits['geoffrey-hinton']
 	},
 	{
@@ -142,7 +142,7 @@ export const signataires: Signataire[] = [
 	{
 		initiales: 'SR',
 		nom: 'Stuart Russell',
-		titre: 'Auteur du manuel de référence sur l’IA',
+		titre: 'Auteur du manuel de référence',
 		portrait: portraits['stuart-russell']
 	},
 	{

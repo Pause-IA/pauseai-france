@@ -98,13 +98,6 @@
 		<p class="apres-signataires">{t.declaration.enquete}</p>
 		<p class="apres-signataires">{t.declaration.avion}</p>
 		<p class="apres-signataires">{t.declaration.delais}</p>
-		<!-- Hinton parle du calendrier, pas de la contrôlabilité : sa carte était
-		     placée en clôture du mécanisme, où elle répondait à une autre
-		     question. Elle illustre ici le paragraphe qu'elle sert. -->
-		{#if hinton}
-			<CarteCitation c={hinton} />
-		{/if}
-
 		<details class="depliable">
 			<summary><h3>{t.declaration.replie}</h3></summary>
 
@@ -119,6 +112,14 @@
 			{/if}
 		</details>
 	</section>
+
+	<!-- Hinton parle du calendrier, pas de la contrôlabilité : sa carte était
+	     placée en clôture du mécanisme, où elle répondait à une autre question.
+	     Elle suit désormais le paragraphe qu'elle sert, mais hors de l'aplat
+	     sombre : un grand rectangle blanc dedans alourdissait le bloc. -->
+	{#if hinton}
+		<CarteCitation c={hinton} />
+	{/if}
 
 	<!-- ── Le mécanisme ── -->
 	<section aria-labelledby="t-incontrolable">
