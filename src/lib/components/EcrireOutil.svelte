@@ -1769,7 +1769,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		font-size: 1.25rem;
+		font-size: var(--pas-titre-carte);
 		font-weight: 700;
 		margin: 0 0 1rem;
 	}
@@ -2627,7 +2627,7 @@
 	/* Prose + FAQ (en boxes blanches comme les cartes d'étape) */
 	.prose :global(.tool-heading),
 	.faq :global(.tool-heading) {
-		font-size: 1.3rem;
+		font-size: var(--pas-titre-carte);
 		font-weight: 700;
 		margin: 0 0 1rem;
 	}

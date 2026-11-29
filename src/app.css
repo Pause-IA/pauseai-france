@@ -165,6 +165,25 @@
 	--radius-btn: 0.625rem;
 	--radius-pill: 999px;
 
+	/* ── Paliers de titre ────────────────────────────────────────────────
+	   L'échelle globale (h1 à h3) vaut pour le texte courant. Une carte, un
+	   bloc d'accueil ou un titre de section n'en relèvent pas : leur propre
+	   texte est plus petit, et un h3 à 1,5 rem y écraserait tout.
+
+	   Faute de paliers, chaque page choisissait son chiffre : relevé du
+	   29 novembre 2026, vingt-six valeurs différentes entre 0,95 et 1,75 rem,
+	   soit la même intention écrite de vingt-six façons. Elles se regroupaient
+	   pourtant en trois familles, que voici. Une page pose désormais un palier,
+	   pas un nombre.
+
+	   Le palier de bloc est la valeur que `SectionTitle` appliquait déjà : il
+	   n'invente rien, il nomme ce qui existait. */
+	--pas-titre-bloc: clamp(1.4rem, 3vw, 1.75rem); /* titre de bloc ou de section */
+	--pas-titre-carte: 1.3rem; /* titre de carte mise en avant */
+	/* 1,125 rem : la taille du corps de texte. Le texte d'une carte descend à
+	   1 rem, son titre reste donc toujours au-dessus. C'est le plancher. */
+	--pas-titre-carte-compact: 1.125rem; /* titre de carte dense : liste, fiche */
+
 	/* Ombres — très discrètes, la carte se lit d'abord par sa bordure */
 	--shadow-card: 0 4px 20px rgba(0, 0, 0, 0.03);
 	--shadow-raised: 0 8px 28px rgba(0, 0, 0, 0.06);

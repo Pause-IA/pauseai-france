@@ -204,7 +204,7 @@
 
 	h3 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: var(--pas-titre-carte-compact);
 		font-weight: 700;
 		line-height: 1.35;
 		color: var(--text);
@@ -269,7 +269,7 @@
 	}
 
 	.card-featured h3 {
-		font-size: 1.45rem;
+		font-size: var(--pas-titre-bloc);
 		line-height: 1.25;
 	}
 
@@ -294,9 +294,6 @@
 			min-height: 18rem;
 		}
 
-		.card-featured h3 {
-			font-size: 1.6rem;
-		}
 	}
 
 	/* ─── Secondary grid (other campaigns) ────────────────── */

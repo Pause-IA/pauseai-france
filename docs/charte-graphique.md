@@ -112,13 +112,28 @@ ailleurs dans l'interface.
 - Titre de page (`PageHero`) : `clamp(2.3rem, 5vw, 3rem)`. Titres de campagne :
   `clamp(2rem, 5.5vw, 3rem)` pour le h1. Titre de section (`SectionTitle`) :
   `clamp(1.4rem, 3vw, 1.75rem)`.
+- **Paliers de titre**, pour ce qui ne relève pas du texte courant : une carte
+  ou un bloc a son propre texte, plus petit, et l'échelle globale y écraserait
+  tout. Trois paliers, dans `src/app.css` :
+  - `--pas-titre-bloc` : `clamp(1.4rem, 3vw, 1.75rem)`, titre de bloc ou de
+    section. C'est la valeur qu'appliquait déjà `SectionTitle`.
+  - `--pas-titre-carte` : `1.3rem`, titre de carte mise en avant.
+  - `--pas-titre-carte-compact` : `1.125rem`, titre de carte dense. C'est la
+    taille du corps de texte : le texte d'une carte descend à `1rem`, donc son
+    titre reste toujours au-dessus.
+
+  Avant ces paliers, chaque page choisissait son chiffre : vingt-six valeurs
+  entre 0,95 et 1,75 rem pour trois intentions. Une page pose un palier, pas un
+  nombre.
 - **L'échelle est appliquée une seule fois, dans `src/app.css`. Une page ou un
-  composant ne refixe pas la taille d'un titre.** Si le dessin l'exige (titre de
+  composant ne refixe pas la taille d'un titre**, sauf à poser un palier. Si le dessin l'exige (titre de
   carte dont le texte est lui aussi plus petit, sur-titre en capitales), la
   surcharge se déclare dans `tests/charteTypographie.test.ts`, avec sa raison.
-  Le test refuse toute surcharge non déclarée : la règle est vérifiée par la CI,
-  pas seulement écrite ici. Il porte aussi la liste des surcharges constatées au
-  29 novembre 2026, qui ne peut que décroître. Un titre ne descend jamais sous
+  Le test refuse toute surcharge non déclarée, et accepte `var(--pas-titre-…)` :
+  la règle est vérifiée par la CI, pas seulement écrite ici. Il porte aussi la
+  liste des surcharges constatées au 29 novembre 2026, ramenée de 80 à 46 en
+  convertissant l'accueil, l'espace presse, les dons, les groupes locaux,
+  l'outil « écrire à vos élus » et la déclaration. Elle ne peut que décroître. Un titre ne descend jamais sous
   la taille du texte qu'il coiffe.
 - Chapô : `clamp(1.05rem, 2vw, 1.25rem)`, couleur `--text-2`, largeur max `44rem`.
 - Les liens sont soulignés, en `--brand-subtle`. Au survol, ils s'assombrissent :

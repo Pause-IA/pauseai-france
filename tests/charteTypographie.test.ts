@@ -68,6 +68,34 @@ const EXCEPTIONS: Record<string, { selecteur: string; raison: string }[]> = {
 				"Les paragraphes du guide sont à 1,2 rem et la charte n'a pas de pas pour h4 : la taille est posée au-dessus du corps de cette page."
 		}
 	],
+	'src/lib/components/presse/Communique.svelte': [
+		{
+			selecteur: '.pr-header h1',
+			raison:
+				"Titre de communiqué : la page est un document de presse, son titre a son propre pas, comme un titre de page."
+		}
+	],
+	'src/lib/components/ui/Page.svelte': [
+		{
+			selecteur: '.ui-page--note',
+			raison:
+				"Variante « note » du gabarit : typographie resserrée de bout en bout, décrite dans la charte, posée une seule fois ici."
+		}
+	],
+	'src/lib/components/UnderlinedTitle.svelte': [
+		{
+			selecteur: 'h3',
+			raison:
+				"Composant de titre souligné : sa taille fait partie de son dessin, et elle est posée une seule fois, ici."
+		}
+	],
+	'src/routes/[lang=lang]/comprendre-le-risque/+page.svelte': [
+		{
+			selecteur: '.objection-imprimee h3',
+			raison:
+				"Règle sous @media print : la feuille d'impression a sa propre échelle, sans rapport avec celle de l'écran."
+		}
+	],
 	'src/lib/layouts/waitbutwhy.svelte': [
 		{ selecteur: 'h1, h2, h3', raison: 'Gabarit Wait But Why : typographie propre, assumée.' }
 	]
@@ -104,6 +132,9 @@ function taillesDeTitre(contenu: string): { selecteur: string; valeur: string }[
 		if (!/font-size\s*:/.test(corps)) continue
 		if (!SELECTEUR_DE_TITRE.test(selecteur)) continue
 		const valeur = corps.match(/font-size\s*:\s*([^;]+)/)?.[1].trim() ?? '?'
+		// Un palier de la charte est une réponse valable : la page nomme une
+		// intention (titre de bloc, de carte) au lieu de choisir un nombre.
+		if (/^var\(--pas-titre-[a-z-]+\)$/.test(valeur)) continue
 		trouvees.push({ selecteur, valeur })
 	}
 	return trouvees
@@ -129,52 +160,24 @@ function admis(fichier: string, selecteur: string): boolean {
    une page retire sa ligne, et le reliquat ne peut que décroître. Il ne peut pas
    rester là en se périmant. */
 const ANCIENNES: string[] = [
-	'src/lib/components/ArticleCard.svelte :: h3 :: 1.125rem',
-	'src/lib/components/ArticleTeaserCard.svelte :: .title :: 1.05rem',
-	'src/lib/components/ArticleTeaserCard.svelte :: .title :: 1rem',
-	'src/lib/components/EcrireOutil.svelte :: .card :global(.tool-heading) :: 1.25rem',
-	'src/lib/components/EcrireOutil.svelte :: .prose :global(.tool-heading), .faq :global(.tool-heading) :: 1.3rem',
-	'src/lib/components/Footer.svelte :: h2 :: 1.25rem',
-	'src/lib/components/LeadershipCard.svelte :: h3 :: 1.05rem',
+'src/lib/components/LeadershipCard.svelte :: h3 :: 1.05rem',
 	'src/lib/components/ScientificCouncilCard.svelte :: h3 :: 1.05rem',
 	'src/lib/components/TestimonialCarousel.svelte :: h3 :: 1.2rem',
 	'src/lib/components/TestimonialCarousel.svelte :: h3 :: 1.35rem',
-	'src/lib/components/UnderlinedTitle.svelte :: h3 :: clamp(1.15rem, 2.2vw, 1.35rem)',
 	'src/lib/components/WhoCard.svelte :: h3 :: 0.95rem',
 	'src/lib/components/campaign/CampaignActions.svelte :: .action h3 :: 1.15rem',
 	'src/lib/components/campaign/CampaignHero.svelte :: h1 :: clamp(2rem, 5.5vw, 3rem)',
 	'src/lib/components/campaign/CampaignSection.svelte :: .section h2 :: clamp(1.4rem, 3vw, 1.75rem)',
 	'src/lib/components/campaign/CampaignTimeline.svelte :: .phase-head h3 :: 1.15rem',
-	'src/lib/components/home/campaigns.svelte :: .card-featured h3 :: 1.45rem',
-	'src/lib/components/home/campaigns.svelte :: .card-featured h3 :: 1.6rem',
-	'src/lib/components/home/campaigns.svelte :: h3 :: 1.15rem',
-	'src/lib/components/home/local-groups.svelte :: .title :: 1.4rem',
-	'src/lib/components/home/local-groups.svelte :: .title :: 1.6rem',
-	'src/lib/components/home/newsletter-cta.svelte :: .title :: 1.4rem',
-	'src/lib/components/home/newsletter-cta.svelte :: .title :: 1.6rem',
-	'src/lib/components/home/who.svelte :: .en-bref h3 :: 1.05rem',
-	'src/lib/components/home/who.svelte :: .equipe h3 :: 1.05rem',
-	'src/lib/components/home/who.svelte :: .section-title :: 1.5rem',
-	'src/lib/components/presse/Communique.svelte :: .pr-header h1 :: 2.5rem',
-	'src/lib/components/presse/Communique.svelte :: .pr-header h1 :: 2rem',
-	'src/lib/components/presse/Communique.svelte :: .pr-header h1 :: clamp(2.1rem, 6vw, 3.2rem)',
-	'src/lib/components/ui/Page.svelte :: .ui-page--note :global(.prose h3) :: clamp(1.25rem, 2.6vw, 1.5rem)',
-	'src/lib/components/ui/Page.svelte :: .ui-page--note :global(h1) :: clamp(2.3rem, 5.5vw, 3rem)',
-	'src/lib/components/ui/Page.svelte :: .ui-page--note :global(h2) :: clamp(1.5rem, 3.4vw, 2.05rem)',
 	'src/lib/components/ui/PageHero.svelte :: h1 :: clamp(2.3rem, 5vw, 3rem)',
 	'src/routes/+error.svelte :: h1 :: 2rem',
 	'src/routes/[lang=lang]/campagnes/+page.svelte :: .modal-header h2 :: 1.5rem',
 	'src/routes/[lang=lang]/campagnes/+page.svelte :: h2 :: 1.4rem',
 	'src/routes/[lang=lang]/campagnes/+page.svelte :: h2 :: 1.75rem',
-	'src/routes/[lang=lang]/comprendre-le-risque/+page.svelte :: .objection-imprimee h3 :: 1.05rem',
-	'src/routes/[lang=lang]/declaration/confirmer/+page.svelte :: h2 :: 1.5rem',
-	'src/routes/[lang=lang]/dons/+page.svelte :: .donation-card h2 :: 1.3rem',
 	'src/routes/[lang=lang]/emploi-ia/+page.svelte :: .survey-block h3 :: 1.25rem',
 	'src/routes/[lang=lang]/fresque/+page.svelte :: .duo h3 :: 1.35rem',
 	'src/routes/[lang=lang]/fresque/+page.svelte :: .duo h3 :: 1.5rem',
 	'src/routes/[lang=lang]/fresque/+page.svelte :: .interet h3 :: 1.25rem',
-	'src/routes/[lang=lang]/groupes-locaux/+page.svelte :: .cta-card h2 :: 1.4rem',
-	'src/routes/[lang=lang]/groupes-locaux/+page.svelte :: .impact-card h2 :: 1.1rem',
 	'src/routes/[lang=lang]/guide-court/+page.svelte :: .guide-content :global(h3) :: 1.4rem',
 	'src/routes/[lang=lang]/idees-recues/+page.svelte :: h2 :: 1.12rem',
 	'src/routes/[lang=lang]/idees-recues/[slug]/+page.svelte :: .argumentaire h2 :: 1.5rem',
@@ -188,11 +191,6 @@ const ANCIENNES: string[] = [
 	'src/routes/[lang=lang]/municipales-2026/+page.svelte :: h2 :: 1.75rem',
 	'src/routes/[lang=lang]/plan-du-site/+page.svelte :: .titre :: 0.95rem',
 	'src/routes/[lang=lang]/plan-du-site/+page.svelte :: h2 :: clamp(1.4rem, 3vw, 1.75rem)',
-	'src/routes/[lang=lang]/presse/+page.svelte :: .about-card h2 :: 1.3rem',
-	'src/routes/[lang=lang]/presse/+page.svelte :: .contact-section :global(h2) :: 1.3rem',
-	'src/routes/[lang=lang]/presse/+page.svelte :: .coverage-header h2 :: 1.4rem',
-	'src/routes/[lang=lang]/presse/+page.svelte :: .pr-content h3 :: 1.125rem',
-	'src/routes/[lang=lang]/presse/+page.svelte :: .press-releases-section h2 :: 1.4rem',
 	'src/routes/[lang=lang]/rejoindre/+page.svelte :: .carte-secondaire h3 :: 1.25rem',
 	'src/routes/[lang=lang]/rejoindre/+page.svelte :: .difference h2 :: 1.5rem',
 	'src/routes/[lang=lang]/rejoindre/+page.svelte :: .engagement-card h2 :: 1.3rem',

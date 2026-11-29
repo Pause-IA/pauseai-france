@@ -273,7 +273,7 @@
 	.en-bref h3 {
 		margin: 0 0 0.5rem;
 		font-family: var(--font-heading);
-		font-size: 1.05rem;
+		font-size: var(--pas-titre-carte-compact);
 		line-height: 1.3;
 	}
 
@@ -338,7 +338,7 @@
 
 	.equipe h3 {
 		margin: 0 0 0.3rem;
-		font-size: 1.05rem;
+		font-size: var(--pas-titre-carte-compact);
 		color: var(--text);
 	}
 
@@ -372,7 +372,7 @@
 	.section-title {
 		margin-top: 0;
 		margin-bottom: 0.5rem;
-		font-size: 1.5rem;
+		font-size: var(--pas-titre-bloc);
 		font-weight: 700;
 		text-align: center;
 	}
