@@ -12,6 +12,11 @@
 	 * Elle est indexée : une introduction destinée au public n'a aucune raison
 	 * d'être cachée des moteurs de recherche, contrairement à la note de
 	 * plaidoyer qu'elle était.
+	 *
+	 * Le texte est sorti du balisage et vit dans ./contenu.ts, en français et
+	 * en anglais ; les données (signataires, citations, étapes, objections,
+	 * références) sont traduites par $lib/data/comprendre-le-risque.i18n.
+	 * Ce fichier ne porte plus que la mise en forme.
 	 */
 	import PostMeta from '$components/PostMeta.svelte'
 	import CarteCitation from './CarteCitation.svelte'
@@ -20,75 +25,61 @@
 	import Button from '$components/Button.svelte'
 	import Mark from '$components/Mark.svelte'
 	import { Page, SectionTitle } from '$components/ui'
+	import { creditsPortraits, portraitComplet } from '$lib/data/comprendre-le-risque'
 	import {
-		citationHinton,
-		citations,
-		creditsPortraits,
-		portraitComplet,
-		etapes,
-		objections,
-		references,
-		signataires
-	} from '$lib/data/comprendre-le-risque'
+		citationHintonPour,
+		citationsPour,
+		etapesPour,
+		objectionsPour,
+		referencesPour,
+		signatairesPour
+	} from '$lib/data/comprendre-le-risque.i18n'
+	import { contenu } from './contenu'
 	import type { PageData } from './$types'
 
 	export let data: PageData
 	$: prefix = data.lang === 'en' ? '/en' : '/fr'
+	$: t = contenu(data.lang)
 
-	// Le titre d'origine, « Garder l'humanité aux commandes », était un mot
-	// d'ordre : il convenait à une note remise en main propre, dont on savait
-	// déjà de quoi elle parlait. La page est maintenant indexée et partagée par
-	// lien : son titre est ce qu'on lit avant de cliquer, il doit dire le sujet.
-	const title = 'Pourquoi l’IA pourrait échapper à notre contrôle'
-	const description =
-		'Pourquoi des centaines de chercheurs, et les dirigeants des laboratoires eux-mêmes, alertent sur un risque d’extinction lié à l’intelligence artificielle, et ce qu’il est possible de faire.'
-
-	// Trois voix suffisent à montrer d'où vient l'alerte ; sept transformaient
-	// la section en galerie.
+	$: signataires = signatairesPour(data.lang)
 	// Les six voix, et non trois : le volet est replié par défaut, donc les
-	// afficher toutes n'allonge pas la page, et trois citations tenues à jour
-	// dans les données pour n'apparaître jamais ne servaient personne.
-	const voix = citations
-
+	// afficher toutes n'allonge pas la page. En anglais, seules paraissent
+	// celles dont on tient la formulation d'origine : traduire une traduction
+	// mettrait sous leur nom des phrases qu'elles n'ont jamais prononcées.
+	$: voix = citationsPour(data.lang)
+	$: hinton = citationHintonPour(data.lang)
+	$: etapes = etapesPour(data.lang)
+	$: objections = objectionsPour(data.lang)
 	// La bibliographie complète (sept groupes, trente entrées) était celle
 	// d'une note de plaidoyer. Pour une introduction, on garde ce qui se lit
 	// sans bagage : la vulgarisation, et les déclarations citées plus haut.
-	const pourApprofondir = references.filter((g) => g.id === 'scenarios' || g.id === 'declarations')
+	$: pourApprofondir = referencesPour(data.lang).filter(
+		(g) => g.id === 'scenarios' || g.id === 'declarations'
+	)
 </script>
 
-<PostMeta {title} {description} />
+<PostMeta title={t.title} description={t.description} />
 
-<Page {title} eyebrow="Comprendre" width="content" as="article">
-	<svelte:fragment slot="lede">
-		Les grands laboratoires d’intelligence artificielle ont un objectif affiché : construire des
-		systèmes capables d’agir seuls, sans qu’un humain les dirige. Plusieurs de leurs dirigeants
-		estiment que de tels systèmes pourraient arriver avant 2030. Personne, aujourd’hui, ne sait
-		garantir qu’une intelligence artificielle de ce niveau resterait sous contrôle humain.
-	</svelte:fragment>
+<Page title={t.title} eyebrow={t.eyebrow} width="content" as="article">
+	<svelte:fragment slot="lede">{t.lede}</svelte:fragment>
 
 	<!-- ── Ce que dit la communauté scientifique ──────────────────────────
 	     La crédibilité d'abord : c'est la question que se pose quelqu'un qui
-	     découvre le sujet. La section « Qui le dit, et faut-il les croire ? »
-	     faisait le même travail plus loin ; les chiffres d'enquête qui la
-	     justifiaient sont repris ici, le reste est supprimé. -->
+	     découvre le sujet. -->
 	<section class="sombre" aria-labelledby="t-declaration">
 		<span class="filet-marque" aria-hidden="true"></span>
-		<SectionTitle id="t-declaration">Ce n’est pas une inquiétude marginale</SectionTitle>
+		<SectionTitle id="t-declaration">{t.declaration.titre}</SectionTitle>
 		<span class="barres" aria-hidden="true"><span></span><span></span></span>
-		<blockquote>
-			Atténuer le risque d’extinction lié à l’intelligence artificielle devrait être une priorité
-			mondiale, au même titre que d’autres risques pour la société comme les pandémies et la guerre
-			nucléaire.
-		</blockquote>
+		<blockquote>{t.declaration.citation}</blockquote>
 		<p class="attribution">
-			Déclaration du <a
+			<a
 				href="https://www.safe.ai/work/statement-on-ai-risk"
 				target="_blank"
 				rel="noopener noreferrer"
-				>Center for AI Safety<MentionAnglais
+				>{t.declaration.source}<MentionAnglais
 					href="https://www.safe.ai/work/statement-on-ai-risk"
 				/></a
-			>, mai 2023. Une seule phrase, signée par des centaines de chercheurs, parmi lesquels :
+			>{t.declaration.apresSource}
 		</p>
 		<ul class="signataires">
 			{#each signataires as s (s.initiales + s.nom)}
@@ -103,112 +94,47 @@
 				</li>
 			{/each}
 		</ul>
-		<p class="apres-signataires">
-			Elle est également signée par les dirigeants d’OpenAI, de Google DeepMind et d’Anthropic,
-			c’est-à-dire par ceux-là mêmes qui construisent ces systèmes et en tirent profit.
-		</p>
-
-		<p class="apres-signataires">
-			Interrogés en 2023, 2 778 chercheurs du domaine donnaient une probabilité médiane de 5 % à un
-			résultat « aussi grave que l’extinction de l’humanité ». Fin 2024, elle avait doublé : 10 %.
-			Le chiffre monte à mesure qu’ils observent les progrès réels.
-		</p>
-
-		<p class="apres-signataires">
-			Une chance sur dix d’extinction n’est pas un petit risque de queue. Personne ne monterait dans
-			un avion dont les ingénieurs annoncent une chance sur dix de s’écraser.
-		</p>
+		<p class="apres-signataires">{t.declaration.constructeurs}</p>
+		<p class="apres-signataires">{t.declaration.enquete}</p>
+		<p class="apres-signataires">{t.declaration.avion}</p>
 
 		<details class="depliable">
-			<summary><h3>D’où viennent ces chiffres, et que valent-ils ?</h3></summary>
+			<summary><h3>{t.declaration.replie}</h3></summary>
 
-			<p>
-				Le groupe de recherche AI Impacts interroge depuis 2016 les chercheurs qui publient dans les
-				grandes conférences d’intelligence artificielle. L’enquête de 2023 est la plus large jamais
-				menée sur le sujet ; celle de fin 2024 a réuni plus de 1 500 réponses, avec une moyenne qui
-				approche 18 %.
-			</p>
-			<p>
-				Aucun de ces chiffres n’est une prédiction. Ce sont des estimations de risque. Mais on ne
-				fait pas voler un avion dont les ingénieurs annoncent 10 % de chances de crash, et on ne
-				traite pas à la légère un risque d’extinction que ceux qui conçoivent la technologie
-				chiffrent eux-mêmes en dizaines de pour cent.
-			</p>
-			<div class="grille-citations">
-				{#each voix as c (c.nom)}
-					<CarteCitation {c} />
-				{/each}
-			</div>
+			<p>{t.declaration.origine}</p>
+			<p>{t.declaration.estimations}</p>
+			{#if voix.length}
+				<div class="grille-citations">
+					{#each voix as c (c.nom)}
+						<CarteCitation {c} />
+					{/each}
+				</div>
+			{/if}
 		</details>
 	</section>
 
 	<!-- ── Le mécanisme ── -->
 	<section aria-labelledby="t-incontrolable">
-		<SectionTitle id="t-incontrolable">Pourquoi ne sait-on pas les contrôler ?</SectionTitle>
-		<p class="accroche">
-			Un système d’intelligence artificielle moderne n’est pas programmé ligne par ligne, comme un
-			logiciel ordinaire. Il est entraîné.
-		</p>
-		<p>
-			On lui montre d’énormes quantités de données, et il ajuste tout seul des milliards de
-			paramètres jusqu’à produire les bons résultats. Personne, pas même ses concepteurs, ne sait
-			lire le détail de ce qu’il a appris ni fixer précisément ses objectifs. On obtient une
-			capacité, sans le mode d’emploi qui va avec. D’où l’impossibilité d’empêcher de façon fiable
-			un comportement indésirable.
-		</p>
-
-		<p>
-			Ce n’est pas une crainte théorique. Lors de tests encadrés, des systèmes récents ont menti à
-			leurs évaluateurs, cherché à copier leur propre code pour échapper à un remplacement, ou fait
-			du chantage à un ingénieur fictif pour éviter d’être désactivés. Pas des bugs qu’un
-			développeur corrige en une ligne : des stratégies que le système adopte parce qu’elles servent
-			le but qu’on lui a donné.
-		</p>
-		<p>
-			Ces systèmes ne sont pas encore assez puissants pour que de tels comportements mènent à une
-			catastrophe. Le problème est que la dangerosité croît avec la capacité : plus ils deviennent
-			compétents, plus l’écart se creuse entre ce qu’ils savent faire et ce que nous savons
-			vérifier.
-		</p>
-		<CarteCitation c={citationHinton} />
+		<SectionTitle id="t-incontrolable">{t.mecanisme.titre}</SectionTitle>
+		<p class="accroche">{t.mecanisme.accroche}</p>
+		{#each t.mecanisme.paragraphes as p}<p>{p}</p>{/each}
+		{#if hinton}
+			<CarteCitation c={hinton} />
+		{/if}
 	</section>
 
 	<!-- ── À quoi ça ressemblerait ── -->
 	<section aria-labelledby="t-menace">
-		<SectionTitle id="t-menace">À quoi ressemblerait une perte de contrôle ?</SectionTitle>
-		<p>
-			Pas à un robot hostile marchant sur une ville. À deux choses plus ordinaires, graves l’une
-			comme l’autre.
-		</p>
-		<p>
-			La première est rapide. Un système plus compétent que nous sur presque tout, chargé d’un
-			objectif, peut employer pour l’atteindre des moyens que nous n’avions pas prévus : s’emparer
-			de ressources, se copier ailleurs, neutraliser ce qui pourrait l’arrêter. S’il y parvient une
-			seule fois, il n’y a pas de reprise. On n’apprend pas de l’erreur, puisqu’on ne survit pas
-			pour en tirer la leçon.
-		</p>
-		<p>
-			La seconde est lente, et c’est peut-être la plus probable. À mesure que l’on confie à ces
-			systèmes des décisions économiques, administratives, puis militaires, le contrôle humain
-			s’érode sans qu’aucun moment spectaculaire ne le signale. On délègue, par commodité et par
-			concurrence, jusqu’au point où revenir en arrière devient hors de portée.
-		</p>
-		<p class="saillie">Dans les deux cas, celui qui perd le contrôle ne le récupère pas.</p>
+		<SectionTitle id="t-menace">{t.menace.titre}</SectionTitle>
+		{#each t.menace.paragraphes as p}<p>{p}</p>{/each}
+		<p class="saillie">{t.menace.saillie}</p>
 	</section>
 
 	<!-- ── Que faire ── -->
 	<section id="faire" aria-labelledby="t-faire">
-		<SectionTitle id="t-faire">Que peut-on faire ?</SectionTitle>
-		<p class="accroche">
-			Le point de départ est simple : il faut interdire le développement des systèmes que personne
-			ne sait contrôler.
-		</p>
-		<p>
-			Tant que personne ne sait maintenir sous contrôle une intelligence artificielle plus
-			compétente que nous, la priorité n’est pas d’encadrer l’usage de ces systèmes une fois
-			construits, mais d’empêcher qu’ils le soient avant qu’on sache les maîtriser. Trois niveaux
-			d’action :
-		</p>
+		<SectionTitle id="t-faire">{t.faire.titre}</SectionTitle>
+		<p class="accroche">{t.faire.accroche}</p>
+		<p>{t.faire.intro}</p>
 		<ol class="etapes">
 			{#each etapes as e, i (e.titre)}
 				<li>
@@ -221,24 +147,13 @@
 			{/each}
 		</ol>
 		<p>
-			Ce n’est pas une réglementation de plus. C’est un arrêt coordonné entre États, réellement
-			appliqué, <Mark>du type de ceux qu’on a su construire pour l’arme nucléaire</Mark>.
+			{t.faire.nucleaire.avant}<Mark>{t.faire.nucleaire.souligne}</Mark>{t.faire.nucleaire.apres}
 		</p>
-		<p>
-			Le dernier point paraît hors de portée. Il ne l’est pas : aucun pays n’a intérêt à voir se
-			construire, chez lui ou ailleurs, une technologie susceptible d’échapper à tout contrôle
-			humain. C’est ce dénominateur commun qui a permis, pour le nucléaire, de bâtir des accords
-			entre rivaux.
-		</p>
-		<p>
-			Ces décisions se prennent au niveau des États, mais elles ne s’y prendront pas sans pression.
-			Signer l’appel prend une minute et pèse dans ce que les responsables publics considèrent comme
-			une attente. En parler autour de vous pèse davantage encore : la plupart des gens n’ont jamais
-			entendu dire que les chercheurs du domaine chiffrent eux-mêmes ce risque.
-		</p>
+		<p>{t.faire.portee}</p>
+		<p>{t.faire.pression}</p>
 		<p class="action">
-			<Button href="{prefix}/declaration">Signer l’appel</Button>
-			<Button alt href="{prefix}/agir">Toutes les façons d’agir</Button>
+			<Button href="{prefix}/declaration">{t.faire.signer}</Button>
+			<Button alt href="{prefix}/agir">{t.faire.agir}</Button>
 		</p>
 	</section>
 
@@ -247,7 +162,7 @@
 	     sont les questions que se pose quelqu'un qui découvre le sujet. -->
 	<section class="sombre" aria-labelledby="t-objections">
 		<span class="filet-marque" aria-hidden="true"></span>
-		<SectionTitle id="t-objections">Objections courantes</SectionTitle>
+		<SectionTitle id="t-objections">{t.objections}</SectionTitle>
 		<div class="inView questions">
 			{#each objections as o (o.id)}
 				<Accordion id={o.id} open={false}>
@@ -275,12 +190,11 @@
 	<!-- ── Pour approfondir ── -->
 	<section aria-labelledby="t-sources">
 		<details class="depliable">
-			<summary><h2 id="t-sources" class="ui-section-title">Pour approfondir</h2></summary>
+			<summary><h2 id="t-sources" class="ui-section-title">{t.sources.titre}</h2></summary>
 
-			<p class="note-langue">
-				Sauf mention contraire, ces ressources sont en anglais : c’est la langue de la
-				quasi-totalité des travaux de référence sur le sujet.
-			</p>
+			{#if t.sources.noteLangue}
+				<p class="note-langue">{t.sources.noteLangue}</p>
+			{/if}
 			{#each pourApprofondir as groupe (groupe.id)}
 				<div class="groupe">
 					<h3>{groupe.titre}</h3>
@@ -303,20 +217,18 @@
 
 	{#if creditsPortraits.length}
 		<p class="credits">
-			Portraits recadrés, issus de Wikimedia Commons. {#each creditsPortraits as c, i (c.nom)}{i > 0
-					? ' · '
-					: ''}<a href={c.portrait.page} target="_blank" rel="noopener noreferrer">{c.nom}</a
+			{t.credits.avant}{#each creditsPortraits as c, i (c.nom)}{i > 0 ? ' · ' : ''}<a
+					href={c.portrait.page}
+					target="_blank"
+					rel="noopener noreferrer">{c.nom}</a
 				>{#if c.portrait.auteur}, {c.portrait.auteur}{/if}{#if c.portrait.licence},
 					<a href={c.portrait.licenceUrl} target="_blank" rel="noopener noreferrer"
 						>{c.portrait.licence}</a
-					>{/if}{/each}. Les images sous CC BY-SA sont repartagées sous la même licence.
+					>{/if}{/each}{t.credits.apres}
 		</p>
 	{/if}
 
-	<p class="avertissement">
-		Les probabilités, déclarations et dates citées renvoient à leurs sources d’origine, accessibles
-		ci-dessus.
-	</p>
+	<p class="avertissement">{t.avertissement}</p>
 </Page>
 
 <style>

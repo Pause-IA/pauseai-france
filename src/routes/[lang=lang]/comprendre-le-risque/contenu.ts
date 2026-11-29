@@ -1,0 +1,203 @@
+/**
+ * Le texte de la page, dans les deux langues.
+ *
+ * Il vivait dans le balisage, ce qui allait tant que la page n'existait qu'en
+ * français : la page anglaise servait alors le texte français. Sorti ici, le
+ * gabarit ne porte plus que la mise en forme, et une relecture de la version
+ * anglaise se fait sans toucher à la structure.
+ */
+import type { Lang } from '$lib/i18n'
+
+export interface Contenu {
+	title: string
+	description: string
+	eyebrow: string
+	lede: string
+	declaration: {
+		titre: string
+		citation: string
+		source: string
+		apresSource: string
+		constructeurs: string
+		enquete: string
+		avion: string
+		replie: string
+		origine: string
+		estimations: string
+	}
+	mecanisme: { titre: string; accroche: string; paragraphes: string[] }
+	menace: { titre: string; paragraphes: string[]; saillie: string }
+	faire: {
+		titre: string
+		accroche: string
+		intro: string
+		nucleaire: { avant: string; souligne: string; apres: string }
+		portee: string
+		pression: string
+		signer: string
+		agir: string
+	}
+	objections: string
+	sources: { titre: string; noteLangue: string }
+	credits: { avant: string; apres: string }
+	avertissement: string
+}
+
+const fr: Contenu = {
+	title: 'Pourquoi l’IA pourrait échapper à notre contrôle',
+	description:
+		'Pourquoi des centaines de chercheurs, et les dirigeants des laboratoires eux-mêmes, alertent sur un risque d’extinction lié à l’intelligence artificielle, et ce qu’il est possible de faire.',
+	eyebrow: 'Comprendre',
+	lede: 'Les grands laboratoires d’intelligence artificielle ont un objectif affiché : construire des systèmes capables d’agir seuls, sans qu’un humain les dirige. Plusieurs de leurs dirigeants estiment que de tels systèmes pourraient arriver avant 2030. Personne, aujourd’hui, ne sait garantir qu’une intelligence artificielle de ce niveau resterait sous contrôle humain.',
+	declaration: {
+		titre: 'Ce n’est pas une inquiétude marginale',
+		citation:
+			'Atténuer le risque d’extinction lié à l’intelligence artificielle devrait être une priorité mondiale, au même titre que d’autres risques pour la société comme les pandémies et la guerre nucléaire.',
+		source: 'Center for AI Safety',
+		apresSource:
+			', mai 2023. Une seule phrase, signée par des centaines de chercheurs, parmi lesquels :',
+		constructeurs:
+			'Elle est également signée par les dirigeants d’OpenAI, de Google DeepMind et d’Anthropic, c’est-à-dire par ceux-là mêmes qui construisent ces systèmes et en tirent profit.',
+		enquete:
+			'Interrogés en 2023, 2 778 chercheurs du domaine donnaient une probabilité médiane de 5 % à un résultat « aussi grave que l’extinction de l’humanité ». Fin 2024, elle avait doublé : 10 %. Le chiffre monte à mesure qu’ils observent les progrès réels.',
+		avion:
+			'Une chance sur dix d’extinction n’est pas un petit risque de queue. Personne ne monterait dans un avion dont les ingénieurs annoncent une chance sur dix de s’écraser.',
+		replie: 'D’où viennent ces chiffres, et que valent-ils ?',
+		origine:
+			'Le groupe de recherche AI Impacts interroge depuis 2016 les chercheurs qui publient dans les grandes conférences d’intelligence artificielle. L’enquête de 2023 est la plus large jamais menée sur le sujet ; celle de fin 2024 a réuni plus de 1 500 réponses, avec une moyenne qui approche 18 %.',
+		estimations:
+			'Aucun de ces chiffres n’est une prédiction. Ce sont des estimations de risque. Mais on ne fait pas voler un avion dont les ingénieurs annoncent 10 % de chances de crash, et on ne traite pas à la légère un risque d’extinction que ceux qui conçoivent la technologie chiffrent eux-mêmes en dizaines de pour cent.'
+	},
+	mecanisme: {
+		titre: 'Pourquoi ne sait-on pas les contrôler ?',
+		accroche:
+			'Un système d’intelligence artificielle moderne n’est pas programmé ligne par ligne, comme un logiciel ordinaire. Il est entraîné.',
+		paragraphes: [
+			'On lui montre d’énormes quantités de données, et il ajuste tout seul des milliards de paramètres jusqu’à produire les bons résultats. Personne, pas même ses concepteurs, ne sait lire le détail de ce qu’il a appris ni fixer précisément ses objectifs. On obtient une capacité, sans le mode d’emploi qui va avec. D’où l’impossibilité d’empêcher de façon fiable un comportement indésirable.',
+			'Ce n’est pas une crainte théorique. Lors de tests encadrés, des systèmes récents ont menti à leurs évaluateurs, cherché à copier leur propre code pour échapper à un remplacement, ou fait du chantage à un ingénieur fictif pour éviter d’être désactivés. Pas des bugs qu’un développeur corrige en une ligne : des stratégies que le système adopte parce qu’elles servent le but qu’on lui a donné.',
+			'Ces systèmes ne sont pas encore assez puissants pour que de tels comportements mènent à une catastrophe. Le problème est que la dangerosité croît avec la capacité : plus ils deviennent compétents, plus l’écart se creuse entre ce qu’ils savent faire et ce que nous savons vérifier.'
+		]
+	},
+	menace: {
+		titre: 'À quoi ressemblerait une perte de contrôle ?',
+		paragraphes: [
+			'Pas à un robot hostile marchant sur une ville. À deux choses plus ordinaires, graves l’une comme l’autre.',
+			'La première est rapide. Un système plus compétent que nous sur presque tout, chargé d’un objectif, peut employer pour l’atteindre des moyens que nous n’avions pas prévus : s’emparer de ressources, se copier ailleurs, neutraliser ce qui pourrait l’arrêter. S’il y parvient une seule fois, il n’y a pas de reprise. On n’apprend pas de l’erreur, puisqu’on ne survit pas pour en tirer la leçon.',
+			'La seconde est lente, et c’est peut-être la plus probable. À mesure que l’on confie à ces systèmes des décisions économiques, administratives, puis militaires, le contrôle humain s’érode sans qu’aucun moment spectaculaire ne le signale. On délègue, par commodité et par concurrence, jusqu’au point où revenir en arrière devient hors de portée.'
+		],
+		saillie: 'Dans les deux cas, celui qui perd le contrôle ne le récupère pas.'
+	},
+	faire: {
+		titre: 'Que peut-on faire ?',
+		accroche:
+			'Le point de départ est simple : il faut interdire le développement des systèmes que personne ne sait contrôler.',
+		intro:
+			'Tant que personne ne sait maintenir sous contrôle une intelligence artificielle plus compétente que nous, la priorité n’est pas d’encadrer l’usage de ces systèmes une fois construits, mais d’empêcher qu’ils le soient avant qu’on sache les maîtriser. Trois niveaux d’action :',
+		nucleaire: {
+			avant:
+				'Ce n’est pas une réglementation de plus. C’est un arrêt coordonné entre États, réellement appliqué, ',
+			souligne: 'du type de ceux qu’on a su construire pour l’arme nucléaire',
+			apres: '.'
+		},
+		portee:
+			'Le dernier point paraît hors de portée. Il ne l’est pas : aucun pays n’a intérêt à voir se construire, chez lui ou ailleurs, une technologie susceptible d’échapper à tout contrôle humain. C’est ce dénominateur commun qui a permis, pour le nucléaire, de bâtir des accords entre rivaux.',
+		pression:
+			'Ces décisions se prennent au niveau des États, mais elles ne s’y prendront pas sans pression. Signer l’appel prend une minute et pèse dans ce que les responsables publics considèrent comme une attente. En parler autour de vous pèse davantage encore : la plupart des gens n’ont jamais entendu dire que les chercheurs du domaine chiffrent eux-mêmes ce risque.',
+		signer: 'Signer l’appel',
+		agir: 'Toutes les façons d’agir'
+	},
+	objections: 'Objections courantes',
+	sources: {
+		titre: 'Pour approfondir',
+		noteLangue:
+			'Sauf mention contraire, ces ressources sont en anglais : c’est la langue de la quasi-totalité des travaux de référence sur le sujet.'
+	},
+	credits: {
+		avant: 'Portraits recadrés, issus de Wikimedia Commons. ',
+		apres: '. Les images sous CC BY-SA sont repartagées sous la même licence.'
+	},
+	avertissement:
+		'Les probabilités, déclarations et dates citées renvoient à leurs sources d’origine, accessibles ci-dessus.'
+}
+
+const en: Contenu = {
+	title: 'Why AI could escape our control',
+	description:
+		'Why hundreds of researchers, and the heads of the laboratories themselves, warn of an extinction risk from artificial intelligence, and what can be done about it.',
+	eyebrow: 'Understand',
+	lede: 'The major artificial intelligence laboratories have a stated goal: to build systems that can act on their own, with no human directing them. Several of their leaders expect such systems before 2030. Nobody today knows how to guarantee that an artificial intelligence at that level would stay under human control.',
+	declaration: {
+		titre: 'This is not a fringe worry',
+		// Le texte d'origine de la déclaration, en anglais. Il sert déjà, mot
+		// pour mot, dans les modèles de courrier aux élus (src/lib/data/elu-actions.ts).
+		citation:
+			'Mitigating the risk of extinction from AI should be a global priority, alongside other societal-scale risks such as pandemics and nuclear war.',
+		source: 'Center for AI Safety',
+		apresSource: ', May 2023. A single sentence, signed by hundreds of researchers, among them:',
+		constructeurs:
+			'It is also signed by the heads of OpenAI, Google DeepMind and Anthropic, that is, by the very people who build these systems and profit from them.',
+		enquete:
+			'Asked in 2023, 2,778 researchers in the field gave a median probability of 5% to an outcome “as bad as human extinction”. By the end of 2024 it had doubled, to 10%. The figure climbs as they watch the progress actually being made.',
+		avion:
+			'A one in ten chance of extinction is not a small tail risk. Nobody would board a plane whose engineers announced a one in ten chance of crashing.',
+		replie: 'Where do these figures come from, and what are they worth?',
+		origine:
+			'The research group AI Impacts has been surveying researchers who publish at the major artificial intelligence conferences since 2016. The 2023 survey is the largest ever conducted on the subject; the one from late 2024 gathered more than 1,500 responses, with a mean approaching 18%.',
+		estimations:
+			'None of these figures is a prediction. They are estimates of risk. But you do not fly a plane whose engineers announce a 10% chance of crashing, and you do not treat lightly an extinction risk that the people designing the technology put at tens of percent themselves.'
+	},
+	mecanisme: {
+		titre: 'Why can we not control them?',
+		accroche:
+			'A modern artificial intelligence system is not programmed line by line, like ordinary software. It is trained.',
+		paragraphes: [
+			'It is shown enormous quantities of data, and it adjusts billions of parameters by itself until it produces the right results. Nobody, not even the people who built it, can read the detail of what it has learned or set its objectives precisely. You get a capability without the instruction manual that goes with it. Hence the impossibility of reliably preventing unwanted behaviour.',
+			'This is not a theoretical worry. In supervised tests, recent systems have lied to their evaluators, tried to copy their own code to escape replacement, or blackmailed a fictional engineer to avoid being shut down. Not bugs a developer fixes in one line: strategies the system adopts because they serve the goal it was given.',
+			'These systems are not yet powerful enough for such behaviour to lead to a catastrophe. The problem is that danger grows with capability: the more competent they become, the wider the gap between what they can do and what we can check.'
+		]
+	},
+	menace: {
+		titre: 'What would a loss of control look like?',
+		paragraphes: [
+			'Not a hostile robot marching on a city. Two more ordinary things, each as grave as the other.',
+			'The first is fast. A system more competent than us at almost everything, given an objective, may reach for means we had not foreseen: seizing resources, copying itself elsewhere, neutralising whatever could stop it. If it succeeds once, there is no second run. You do not learn from the mistake, because you do not survive to draw the lesson.',
+			'The second is slow, and it may well be the more likely. As we hand these systems economic decisions, then administrative ones, then military ones, human control erodes with no spectacular moment to mark it. We delegate, out of convenience and out of competition, up to the point where turning back is beyond reach.'
+		],
+		saillie: 'In both cases, whoever loses control does not get it back.'
+	},
+	faire: {
+		titre: 'What can be done?',
+		accroche:
+			'The starting point is simple: developing systems that nobody knows how to control must be prohibited.',
+		intro:
+			'As long as nobody knows how to keep an artificial intelligence more competent than us under control, the priority is not to regulate the use of these systems once they are built, but to prevent them from being built before we know how to master them. Three levels of action:',
+		nucleaire: {
+			avant:
+				'This is not one more regulation. It is a coordinated halt between states, genuinely enforced, ',
+			souligne: 'of the kind we proved able to build for nuclear weapons',
+			apres: '.'
+		},
+		portee:
+			'That last point looks out of reach. It is not: no country has an interest in seeing a technology that could escape all human control being built, at home or anywhere else. It is that common ground which made it possible, for nuclear weapons, to build agreements between rivals.',
+		pression:
+			'These decisions are taken at state level, but they will not be taken without pressure. Signing the call takes a minute, and it counts towards what public officials read as an expectation. Talking about it around you counts for more still: most people have never heard that researchers in the field put a number on this risk themselves.',
+		signer: 'Sign the call',
+		agir: 'All the ways to act'
+	},
+	objections: 'Common objections',
+	sources: {
+		titre: 'Going further',
+		// Rien à dire ici : la page est en anglais, et les ressources le sont
+		// presque toutes. Ce sont les quelques sources françaises qui font
+		// exception, et leur `meta` le signale une par une.
+		noteLangue: ''
+	},
+	credits: {
+		avant: 'Portraits cropped, from Wikimedia Commons. ',
+		apres: '. Images under CC BY-SA are reshared under the same licence.'
+	},
+	avertissement:
+		'The probabilities, statements and dates quoted link to their original sources, available above.'
+}
+
+export const contenu = (lang: Lang): Contenu => (lang === 'en' ? en : fr)
