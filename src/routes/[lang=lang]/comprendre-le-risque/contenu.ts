@@ -68,7 +68,7 @@ const fr: Contenu = {
 		constructeurs:
 			'Les trois derniers dirigent les laboratoires qui construisent ces systèmes. Ils ont signé cette phrase, et ils ont continué.',
 		enquete:
-			'Interrogés en 2023, 2 778 chercheurs du domaine donnaient une probabilité médiane de 5 % à un résultat « aussi grave que l’extinction de l’humanité ». Fin 2024, elle avait doublé : 10 %. Le chiffre monte à mesure qu’ils observent les progrès réels.',
+			'Interrogés en 2023, 2 778 chercheurs du domaine donnaient une probabilité médiane de 5 % à un résultat « aussi grave que l’extinction de l’humanité ». Fin 2024, elle avait doublé : 10 %. Le chiffre monte à mesure qu’ils observent les progrès réels. Et c’est une médiane : la moitié des chercheurs interrogés donnent davantage.',
 		avion:
 			'Une chance sur dix d’extinction n’est pas un petit risque de queue. Personne ne monterait dans un avion dont les ingénieurs annoncent une chance sur dix de s’écraser.',
 		delais:
@@ -119,7 +119,7 @@ const fr: Contenu = {
 			apres: '.'
 		},
 		portee:
-			'Le dernier point paraît hors de portée. Il ne l’est pas : aucun pays n’a intérêt à voir se construire, chez lui ou ailleurs, une technologie susceptible d’échapper à tout contrôle humain. C’est ce dénominateur commun qui a permis, pour le nucléaire, de bâtir des accords entre rivaux.',
+			'Le dernier point paraît hors de portée. Il ne l’est pas : aucun pays n’a intérêt à voir se construire, chez lui ou ailleurs, une technologie susceptible d’échapper à tout contrôle humain. C’est ce dénominateur commun qui a permis, pour le nucléaire, de bâtir des accords entre rivaux. Ces mesures ne résolvent pas le problème du contrôle : elles donnent le temps de le résoudre.',
 		pression:
 			'Ces décisions se prennent au niveau des États, mais elles ne s’y prendront pas sans pression. Signer l’appel prend une minute et pèse dans ce que les responsables publics considèrent comme une attente. En parler autour de vous pèse davantage encore : la plupart des gens n’ont jamais entendu dire que les chercheurs du domaine chiffrent eux-mêmes ce risque.',
 		signer: 'Signer l’appel',
@@ -156,7 +156,7 @@ const en: Contenu = {
 		constructeurs:
 			'The last three run the laboratories that build these systems. They signed this sentence, and they carried on.',
 		enquete:
-			'Asked in 2023, 2,778 researchers in the field gave a median probability of 5% to an outcome “as bad as human extinction”. By the end of 2024 it had doubled, to 10%. The figure climbs as they watch the progress actually being made.',
+			'Asked in 2023, 2,778 researchers in the field gave a median probability of 5% to an outcome “as bad as human extinction”. By the end of 2024 it had doubled, to 10%. The figure climbs as they watch the progress actually being made. And it is a median: half of the researchers surveyed give a higher figure.',
 		avion:
 			'A one in ten chance of extinction is not a small tail risk. Nobody would board a plane whose engineers announced a one in ten chance of crashing.',
 		delais:
@@ -206,7 +206,7 @@ const en: Contenu = {
 			apres: '.'
 		},
 		portee:
-			'That last point looks out of reach. It is not: no country has an interest in seeing a technology that could escape all human control being built, at home or anywhere else. It is that common ground which made it possible, for nuclear weapons, to build agreements between rivals.',
+			'That last point looks out of reach. It is not: no country has an interest in seeing a technology that could escape all human control being built, at home or anywhere else. It is that common ground which made it possible, for nuclear weapons, to build agreements between rivals. These measures do not solve the control problem: they buy the time to solve it.',
 		pression:
 			'These decisions are taken at state level, but they will not be taken without pressure. Signing the call takes a minute, and it counts towards what public officials read as an expectation. Talking about it around you counts for more still: most people have never heard that researchers in the field put a number on this risk themselves.',
 		signer: 'Sign the call',

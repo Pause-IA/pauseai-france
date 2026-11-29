@@ -913,10 +913,12 @@ details.depliable > summary:focus-visible {
 	outline-offset: 4px;
 }
 
-/* Au survol, le titre prend la couleur de marque : on voit qu'il se clique. */
+/* Au survol, le titre s'assombrit vers l'orange de texte : on voit qu'il se
+   clique. Pas --brand, qui ne fait que 2,21:1 sur fond clair ; --accent en
+   donne 4,9. Sur fond sombre, la page qui l'utilise rétablit --brand. */
 details.depliable > summary:hover,
 details.depliable > summary:hover > :is(h2, h3, h4) {
-	color: var(--brand);
+	color: var(--accent);
 }
 
 /* Le contenu ouvert est décalé sous le chevron, avec un filet de couleur sur

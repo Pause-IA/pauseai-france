@@ -129,7 +129,7 @@
 		<!-- L'illustration se replie, pas le raisonnement : la section répond à la
 		     question du titre, la cacher entièrement reviendrait à ce que personne
 		     ne la lise. Le résumé porte l'information même fermé. -->
-		<details class="depliable">
+		<details class="depliable observe">
 			<summary><h3>{t.mecanisme.observe.resume}</h3></summary>
 
 			<p>{t.mecanisme.observe.texte}</p>
@@ -325,6 +325,13 @@
 	   tombe à 2,98:1, sous le minimum WCAG de 4,5:1 : le lien disparaît. On
 	   repasse à l'orange de marque, qui donne 7,20:1 sur cette surface. */
 	.sombre :global(a) {
+		color: var(--brand);
+	}
+
+	/* Le survol d'un dépliable passe en --accent, pensé pour le fond clair.
+	   Sur l'aplat sombre il tombe à 2,98:1 ; --brand y donne 7,20. */
+	.sombre :global(details.depliable > summary:hover),
+	.sombre :global(details.depliable > summary:hover > h3) {
 		color: var(--brand);
 	}
 
@@ -532,6 +539,13 @@
 		line-height: 1.3;
 		margin-top: 0.2rem;
 		color: var(--text-2);
+	}
+
+	/* Le dépliable du mécanisme est une pièce à conviction au milieu du texte,
+	   pas une sous-partie : au pas des titres de section, il coupait la lecture
+	   comme un intertitre. Au pas de carte, il se lit comme une commande. */
+	.observe :global(summary > h3) {
+		font-size: var(--pas-titre-carte);
 	}
 
 	/* ── Citations ── */
