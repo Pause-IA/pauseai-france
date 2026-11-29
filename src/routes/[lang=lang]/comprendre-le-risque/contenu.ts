@@ -88,7 +88,7 @@ const fr: Contenu = {
 			'De là, deux difficultés. La première : on ne sait pas lui <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">fixer le bon objectif<span class=\"en-anglais\">\u00a0(en anglais)</span></a> de façon fiable. La seconde : quel que soit son objectif, un système assez capable écarte de lui-même ce qui pourrait l’arrêter, quitte à <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">mentir ou à se dupliquer<span class=\"en-anglais\">\u00a0(en anglais)</span></a>. Chacune suffit à la catastrophe, et on ne sait supprimer ni l’une ni l’autre.'
 		],
 		observe: {
-			resume: 'Ce n’est pas théorique : déjà observé en test',
+			resume: 'Des comportements déjà observés en test',
 			texte:
 				'Lors de tests encadrés, des systèmes récents ont menti à leurs évaluateurs, cherché à copier leur propre code pour échapper à un remplacement, ou <a href=\"https://www.anthropic.com/research/agentic-misalignment\" target=\"_blank\" rel=\"noopener noreferrer\">fait du chantage à un ingénieur fictif<span class=\"en-anglais\">\u00a0(en anglais)</span></a> pour éviter d’être désactivés. Pas des bugs qu’un développeur corrige en une ligne : des stratégies que le système adopte parce qu’elles servent le but qu’on lui a donné.'
 		},
@@ -109,8 +109,7 @@ const fr: Contenu = {
 	},
 	faire: {
 		titre: 'Que peut-on faire ?',
-		accroche:
-			'Le point de départ est simple : il faut interdire le développement des systèmes que personne ne sait contrôler.',
+		accroche: 'Il faut interdire le développement des systèmes que personne ne sait contrôler.',
 		intro:
 			'Tant que personne ne sait maintenir sous contrôle une intelligence artificielle plus compétente que nous, la priorité n’est pas d’encadrer l’usage de ces systèmes une fois construits, mais d’empêcher qu’ils le soient avant qu’on sache les maîtriser. Trois niveaux d’action :',
 		nucleaire: {
@@ -120,9 +119,9 @@ const fr: Contenu = {
 			apres: '.'
 		},
 		portee:
-			'Le dernier point paraît hors de portée. Il ne l’est pas : aucun pays n’a intérêt à voir se construire, chez lui ou ailleurs, une technologie susceptible d’échapper à tout contrôle humain. C’est ce dénominateur commun qui a permis, pour le nucléaire, de bâtir des accords entre rivaux. Ces mesures ne résolvent pas le problème du contrôle : elles donnent le temps de le résoudre.',
+			'Aucun pays n’a intérêt à voir se construire, chez lui ou ailleurs, une technologie susceptible d’échapper à tout contrôle humain. C’est ce qui a permis, pour le nucléaire, de bâtir des accords entre rivaux. Ces mesures ne résolvent pas le problème du contrôle : elles donnent le temps de le résoudre.',
 		pression:
-			'Ces décisions se prennent au niveau des États, mais elles ne s’y prendront pas sans pression. Signer l’appel prend une minute et pèse dans ce que les responsables publics considèrent comme une attente. En parler autour de vous pèse davantage encore : la plupart des gens n’ont jamais entendu dire que les chercheurs du domaine chiffrent eux-mêmes ce risque.',
+			'Ces décisions se prennent au niveau des États, mais elles ne s’y prendront pas sans pression. Signer l’appel prend une minute, et le nombre de signatures compte pour les élus. En parler autour de vous compte davantage encore : la plupart des gens n’ont jamais entendu dire que les chercheurs du domaine chiffrent eux-mêmes ce risque.',
 		signer: 'Signer l’appel',
 		agir: 'Toutes les façons d’agir'
 	},
@@ -159,8 +158,7 @@ const en: Contenu = {
 			'The last three run the laboratories that build these systems. They signed this sentence, and they carried on.',
 		enquete:
 			'<a href=\"https://arxiv.org/abs/2401.02843\" target=\"_blank\" rel=\"noopener noreferrer\">Asked in 2023</a>, 2,778 researchers in the field gave a median probability of 5% to an outcome “as bad as human extinction”. <a href=\"https://aiimpacts.org/wp-content/uploads/2026/09/ESPAI2024.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">By the end of 2024</a> it had doubled, to 10%. The figure climbs as they watch the progress actually being made. And it is a median: half of the researchers surveyed give a higher figure.',
-		avion:
-			'Nobody would board a plane whose engineers announced a one in ten chance of crashing.',
+		avion: 'Nobody would board a plane whose engineers announced a one in ten chance of crashing.',
 		delais:
 			'This shift is recent. Before ChatGPT came out in late 2022, such systems were treated as a problem for later generations. The estimates are now counted in years, and the shortest come from the people building them.',
 		replie: 'Where do these figures come from, and what are they worth?',
@@ -178,7 +176,7 @@ const en: Contenu = {
 			'Two difficulties follow. First: we do not know how to <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">set the right objective</a> reliably. Second: whatever its objective, a capable enough system will set aside whatever could stop it, including by <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">lying or copying itself elsewhere</a>. Either one is enough for a catastrophe, and we know how to remove neither.'
 		],
 		observe: {
-			resume: 'Not theoretical: already observed in testing',
+			resume: 'Behaviour already observed in testing',
 			texte:
 				'In supervised tests, recent systems have lied to their evaluators, tried to copy their own code to escape replacement, or <a href=\"https://www.anthropic.com/research/agentic-misalignment\" target=\"_blank\" rel=\"noopener noreferrer\">blackmailed a fictional engineer</a> to avoid being shut down. Not bugs a developer fixes in one line: strategies the system adopts because they serve the goal it was given.'
 		},
@@ -198,8 +196,7 @@ const en: Contenu = {
 	},
 	faire: {
 		titre: 'What can be done?',
-		accroche:
-			'The starting point is simple: developing systems that nobody knows how to control must be prohibited.',
+		accroche: 'Developing systems that nobody knows how to control must be prohibited.',
 		intro:
 			'As long as nobody knows how to keep an artificial intelligence more competent than us under control, the priority is not to regulate the use of these systems once they are built, but to prevent them from being built before we know how to master them. Three levels of action:',
 		nucleaire: {
@@ -209,9 +206,9 @@ const en: Contenu = {
 			apres: '.'
 		},
 		portee:
-			'That last point looks out of reach. It is not: no country has an interest in seeing a technology that could escape all human control being built, at home or anywhere else. It is that common ground which made it possible, for nuclear weapons, to build agreements between rivals. These measures do not solve the control problem: they buy the time to solve it.',
+			'No country has an interest in seeing a technology that could escape all human control being built, at home or anywhere else. That is what made it possible, for nuclear weapons, to build agreements between rivals. These measures do not solve the control problem: they buy the time to solve it.',
 		pression:
-			'These decisions are taken at state level, but they will not be taken without pressure. Signing the call takes a minute, and it counts towards what public officials read as an expectation. Talking about it around you counts for more still: most people have never heard that researchers in the field put a number on this risk themselves.',
+			'These decisions are taken at state level, but they will not be taken without pressure. Signing the call takes a minute, and the number of signatures counts for elected officials. Talking about it around you counts for more still: most people have never heard that researchers in the field put a number on this risk themselves.',
 		signer: 'Sign the call',
 		agir: 'All the ways to act'
 	},
