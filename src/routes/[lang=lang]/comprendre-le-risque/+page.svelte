@@ -18,6 +18,7 @@
 	import MentionAnglais from '$components/MentionAnglais.svelte'
 	import Accordion from '$components/Accordion.svelte'
 	import Button from '$components/Button.svelte'
+	import Mark from '$components/Mark.svelte'
 	import { Page, SectionTitle } from '$components/ui'
 	import {
 		citationHinton,
@@ -221,7 +222,7 @@
 		</ol>
 		<p>
 			Ce n’est pas une réglementation de plus. C’est un arrêt coordonné entre États, réellement
-			appliqué, du type de ceux qu’on a su construire pour l’arme nucléaire.
+			appliqué, <Mark>du type de ceux qu’on a su construire pour l’arme nucléaire</Mark>.
 		</p>
 		<p>
 			Le dernier point paraît hors de portée. Il ne l’est pas : aucun pays n’a intérêt à voir se
