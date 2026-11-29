@@ -714,7 +714,7 @@
 
 	.impact-card h2 {
 		margin: 0.6rem 0 0.4rem;
-		font-size: 1.1rem;
+		font-size: var(--pas-titre-carte-compact);
 	}
 
 	.impact-card p {
@@ -1404,7 +1404,7 @@
 
 	.cta-card h2 {
 		margin: 0;
-		font-size: 1.4rem;
+		font-size: var(--pas-titre-bloc);
 	}
 
 	.cta-card p {

@@ -67,7 +67,7 @@
 	.success-message h2 {
 		color: var(--text);
 		margin-bottom: 1.5rem;
-		font-size: 1.75rem;
+		font-size: var(--pas-titre-bloc);
 	}
 
 	.success-message p {

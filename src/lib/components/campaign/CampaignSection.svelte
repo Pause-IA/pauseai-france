@@ -29,7 +29,7 @@
 	}
 
 	.section h2 {
-		font-size: clamp(1.4rem, 3vw, 1.75rem);
+		font-size: var(--pas-titre-bloc);
 		line-height: 1.2;
 		margin: 0 0 1rem;
 	}

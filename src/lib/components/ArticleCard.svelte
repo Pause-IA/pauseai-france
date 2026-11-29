@@ -96,7 +96,7 @@
 
 	h3 {
 		margin: 0;
-		font-size: 1.125rem;
+		font-size: var(--pas-titre-carte-compact);
 		font-weight: 700;
 		line-height: 1.4;
 		color: var(--text);

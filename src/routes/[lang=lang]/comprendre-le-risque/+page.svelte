@@ -193,19 +193,6 @@
 			concurrence, jusqu’au point où revenir en arrière devient hors de portée.
 		</p>
 		<p class="saillie">Dans les deux cas, celui qui perd le contrôle ne le récupère pas.</p>
-
-		<details class="depliable">
-			<summary><h3>Les scénarios plus brutaux</h3></summary>
-
-			<p>
-				Trois voies préoccupent les chercheurs. Une IA capable de découvrir et d’exploiter des
-				failles informatiques plus vite que les défenseurs ne les corrigent pourrait désorganiser
-				des réseaux critiques, des hôpitaux à l’énergie. Une IA qui aide à concevoir des agents
-				pathogènes abaisse le niveau de compétence nécessaire pour fabriquer une arme de masse. Et
-				des campagnes de manipulation taillées sur mesure, à très grande échelle, peuvent corrompre
-				le débat public dont dépendent nos décisions collectives.
-			</p>
-		</details>
 	</section>
 
 	<!-- ── Que faire ── -->
@@ -702,8 +689,9 @@
 		margin-top: 1.75rem;
 	}
 
+	/* Pas de taille ici : le h3 suit l'échelle de la charte (app.css). Il a
+	   longtemps été fixé à 1 rem, soit plus petit que le texte qu'il coiffe. */
 	.groupe h3 {
-		font-size: 1rem;
 		margin-bottom: 0.5rem;
 	}
 

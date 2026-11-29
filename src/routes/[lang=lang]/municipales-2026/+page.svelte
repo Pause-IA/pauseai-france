@@ -491,7 +491,7 @@
 
 	.section-header h2 {
 		margin: 0;
-		font-size: 1.75rem;
+		font-size: var(--pas-titre-bloc);
 		color: var(--text);
 	}
 
@@ -504,7 +504,7 @@
 	}
 
 	h2 {
-		font-size: 1.75rem;
+		font-size: var(--pas-titre-bloc);
 		margin-top: 0;
 		margin-bottom: 1rem;
 		color: var(--text);
@@ -521,7 +521,7 @@
 	}
 
 	.action-inner h2 {
-		font-size: 1.6rem;
+		font-size: var(--pas-titre-bloc);
 		margin-bottom: 0.75rem;
 	}
 
@@ -900,11 +900,6 @@
 
 	/* ── Responsive ── */
 	@media (max-width: 640px) {
-		.section-header h2,
-		h2 {
-			font-size: 1.3rem;
-		}
-
 		.intro {
 			font-size: 1rem;
 		}
@@ -915,9 +910,6 @@
 			margin-bottom: 2.5rem;
 		}
 
-		.action-inner h2 {
-			font-size: 1.3rem;
-		}
 
 		.action-inner p {
 			font-size: 0.95rem;

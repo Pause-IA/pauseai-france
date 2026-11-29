@@ -1769,7 +1769,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		font-size: 1.25rem;
+		font-size: var(--pas-titre-carte);
 		font-weight: 700;
 		margin: 0 0 1rem;
 	}
@@ -2627,7 +2627,7 @@
 	/* Prose + FAQ (en boxes blanches comme les cartes d'étape) */
 	.prose :global(.tool-heading),
 	.faq :global(.tool-heading) {
-		font-size: 1.3rem;
+		font-size: var(--pas-titre-carte);
 		font-weight: 700;
 		margin: 0 0 1rem;
 	}
@@ -2641,10 +2641,8 @@
 		margin: 0;
 	}
 
-	/* L'accordéon partagé gère son propre titre : on neutralise la marge h3 */
-	.faq :global(.accordion .title) {
-		font-size: 1.05rem;
-	}
+	/* Le titre de l'accordéon garde la taille de la charte. Il était fixé ici
+	   à 1,05 rem : la question passait sous la taille de sa réponse. */
 
 	.faq :global(.accordion .header) {
 		padding: 1.1rem 0;

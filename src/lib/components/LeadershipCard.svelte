@@ -77,7 +77,7 @@
 	h3 {
 		margin: 0;
 		font-weight: 700;
-		font-size: 1.05rem;
+		font-size: var(--pas-titre-carte-compact);
 	}
 
 	.role {

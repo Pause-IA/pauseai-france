@@ -48,7 +48,7 @@
 
 	.phase-head h3 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: var(--pas-titre-carte-compact);
 		line-height: 1.25;
 	}
 

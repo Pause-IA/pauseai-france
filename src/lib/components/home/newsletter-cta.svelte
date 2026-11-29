@@ -106,7 +106,7 @@
 
 	.title {
 		font-family: var(--font-heading);
-		font-size: 1.4rem;
+		font-size: var(--pas-titre-bloc);
 		font-weight: 700;
 		margin: 0;
 		color: var(--text);
@@ -188,9 +188,6 @@
 			padding: 2.25rem 2.5rem;
 		}
 
-		.title {
-			font-size: 1.6rem;
-		}
 	}
 
 	@media (min-width: 1024px) {
