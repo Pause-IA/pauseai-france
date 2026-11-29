@@ -95,20 +95,22 @@
 			{/each}
 		</ul>
 		<p class="apres-signataires">{t.declaration.constructeurs}</p>
-		<p class="apres-signataires">{t.declaration.enquete}</p>
+		<p class="apres-signataires">{@html t.declaration.enquete}</p>
 		<p class="apres-signataires">{t.declaration.avion}</p>
 		<details class="depliable">
 			<summary><h3>{t.declaration.replie}</h3></summary>
 
-			<p>{t.declaration.origine}</p>
-			<p>{t.declaration.estimations}</p>
-			{#if voix.length}
-				<div class="grille-citations">
-					{#each voix as c (c.nom)}
-						<CarteCitation {c} />
-					{/each}
-				</div>
-			{/if}
+			<div class="depliable-contenu">
+				<p>{@html t.declaration.origine}</p>
+				<p>{t.declaration.estimations}</p>
+				{#if voix.length}
+					<div class="grille-citations">
+						{#each voix as c (c.nom)}
+							<CarteCitation {c} />
+						{/each}
+					</div>
+				{/if}
+			</div>
 		</details>
 	</section>
 
@@ -132,9 +134,11 @@
 		<details class="depliable observe">
 			<summary><h3>{t.mecanisme.observe.resume}</h3></summary>
 
-			<p>{t.mecanisme.observe.texte}</p>
+			<div class="depliable-contenu">
+				<p>{@html t.mecanisme.observe.texte}</p>
+			</div>
 		</details>
-		{#each t.mecanisme.apres as p}<p>{p}</p>{/each}
+		{#each t.mecanisme.apres as p}<p>{@html p}</p>{/each}
 	</section>
 
 	<!-- ── À quoi ça ressemblerait ── -->
@@ -229,20 +233,25 @@
 		</details>
 	</section>
 
-	{#if creditsPortraits.length}
-		<p class="credits">
-			{t.credits.avant}{#each creditsPortraits as c, i (c.nom)}{i > 0 ? ' · ' : ''}<a
-					href={c.portrait.page}
-					target="_blank"
-					rel="noopener noreferrer">{c.nom}</a
-				>{#if c.portrait.auteur}, {c.portrait.auteur}{/if}{#if c.portrait.licence},
-					<a href={c.portrait.licenceUrl} target="_blank" rel="noopener noreferrer"
-						>{c.portrait.licence}</a
-					>{/if}{/each}{t.credits.apres}
-		</p>
-	{/if}
+	<!-- Crédits et avertissement : un pied d'article, pas du texte courant. Le
+	     conteneur le dit, ce qui justifie leur petite taille et les sort du fil
+	     que vérifie scripts/verifier-typographie.mjs. -->
+	<footer class="notes">
+		{#if creditsPortraits.length}
+			<p class="credits">
+				{t.credits.avant}{#each creditsPortraits as c, i (c.nom)}{i > 0 ? ' · ' : ''}<a
+						href={c.portrait.page}
+						target="_blank"
+						rel="noopener noreferrer">{c.nom}</a
+					>{#if c.portrait.auteur}, {c.portrait.auteur}{/if}{#if c.portrait.licence},
+						<a href={c.portrait.licenceUrl} target="_blank" rel="noopener noreferrer"
+							>{c.portrait.licence}</a
+						>{/if}{/each}{t.credits.apres}
+			</p>
+		{/if}
 
-	<p class="avertissement">{t.avertissement}</p>
+		<p class="avertissement">{t.avertissement}</p>
+	</footer>
 </Page>
 
 <style>

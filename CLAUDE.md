@@ -577,6 +577,15 @@ Copy `template.env` to `.env` and configure:
   publication : choix d'Antonin (18/11/2026). À lancer à la main
   (`pnpm run guide-notion`, puis committer le fichier et les images) pour
   rafraîchir la version versionnée. Tests : `tests/guideNotion.test.ts`.
+- `scripts/verifier-typographie.mjs` - **Vérifie la typographie sur les pages
+  rendues** : aucun paragraphe d'article sous la taille du corps, aucun titre
+  plus petit que le texte qu'il introduit. Un script et non un test, parce que
+  la règle est contextuelle : un texte de carte ou une légende sont
+  légitimement plus petits, et seule la page rendue sait dans quel contexte se
+  trouve un paragraphe. Un relevé statique des feuilles de style donnait 95
+  règles, presque toutes justes. `pnpm run verifier-typographie` avec
+  `pnpm run dev` ouvert, ou en passant l'adresse d'un aperçu. Le pendant
+  statique, pour les titres, est `tests/charteTypographie.test.ts`.
 - `src/lib/typographyPlugin.js` - French typography transformation (remark + Vite plugin)
 - `src/lib/faqPlugin.js` - FAQ accordion transformation
 - `src/lib/rehypeWBWPlugins.js` - Wait But Why popup and box plugins

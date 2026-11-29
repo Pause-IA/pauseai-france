@@ -14,6 +14,7 @@
 		"format": "prettier --write .",
 		"prepare": "svelte-kit sync && husky",
 		"test": "vitest --run",
+		"verifier-typographie": "node scripts/verifier-typographie.mjs",
 		"optimize-images": "node scripts/optimize-images.js",
 		"generate-elus": "node scripts/generate-elus.js",
 		"plan-du-site": "node scripts/plan-du-site.mjs",

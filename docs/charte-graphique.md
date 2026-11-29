@@ -136,6 +136,13 @@ ailleurs dans l'interface.
   plus rien à l'indulgence : toute taille de titre posée dans une page sans
   être déclarée fait échouer la CI. Un titre ne descend jamais sous
   la taille du texte qu'il coiffe.
+- **Un paragraphe d'article ne descend jamais sous la taille du corps, et un
+  titre n'est jamais plus petit que le texte qu'il introduit.** Une carte, une
+  légende, un pied d'article ont leur propre échelle, plus petite : c'est leur
+  conteneur qui l'autorise, pas une taille posée sur le paragraphe.
+  `node scripts/verifier-typographie.mjs` le vérifie sur les pages rendues,
+  parce que la règle est contextuelle : seule la page sait si un paragraphe est
+  dans une carte ou dans le fil de l'article.
 - Chapô : `clamp(1.05rem, 2vw, 1.25rem)`, couleur `--text-2`, largeur max `44rem`.
 - Les liens sont soulignés, en `--brand-subtle`. Au survol, ils s'assombrissent :
   jamais `--brand`, qui n'est pas lisible en texte.
