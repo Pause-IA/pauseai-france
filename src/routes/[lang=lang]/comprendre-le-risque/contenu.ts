@@ -29,7 +29,7 @@ export interface Contenu {
 	mecanisme: {
 		titre: string
 		accroche: string
-		avant: string
+		avant: string[]
 		/* L'illustration se replie : son résumé porte déjà l'information, et le
 		   lecteur pressé garde le fil sans la déplier. */
 		observe: { resume: string; texte: string }
@@ -83,16 +83,17 @@ const fr: Contenu = {
 		titre: 'Pourquoi ne sait-on pas les contrôler ?',
 		accroche:
 			'Un système d’intelligence artificielle moderne n’est pas programmé ligne par ligne, comme un logiciel ordinaire. Il est entraîné.',
-		avant:
-			'On lui montre d’énormes quantités de données, et il ajuste tout seul des milliards de paramètres jusqu’à produire les bons résultats. Personne, pas même ses concepteurs, ne sait <a href=\"https://www.anthropic.com/news/mapping-mind-language-model\" target=\"_blank\" rel=\"noopener noreferrer\">lire le détail de ce qu’il a appris<span class=\"en-anglais\">\u00a0(en anglais)</span></a> ni <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">fixer précisément ses objectifs<span class=\"en-anglais\">\u00a0(en anglais)</span></a>. On obtient une capacité, sans le mode d’emploi qui va avec. D’où l’impossibilité d’empêcher de façon fiable un comportement indésirable.',
+		avant: [
+			'On lui montre d’énormes quantités de données, et il ajuste tout seul des milliards de paramètres jusqu’à produire les bons résultats. Personne, pas même ses concepteurs, ne sait <a href=\"https://www.anthropic.com/news/mapping-mind-language-model\" target=\"_blank\" rel=\"noopener noreferrer\">lire le détail de ce qu’il a appris<span class=\"en-anglais\">\u00a0(en anglais)</span></a>.',
+			'De là, deux difficultés. La première : on ne sait pas lui <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">fixer le bon objectif<span class=\"en-anglais\">\u00a0(en anglais)</span></a> de façon fiable. La seconde : quel que soit son objectif, un système assez capable écarte de lui-même ce qui pourrait l’arrêter, quitte à <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">mentir ou à se dupliquer<span class=\"en-anglais\">\u00a0(en anglais)</span></a>. Chacune suffit à la catastrophe, et on ne sait supprimer ni l’une ni l’autre.'
+		],
 		observe: {
 			resume: 'Ce n’est pas théorique : déjà observé en test',
 			texte:
-				'Lors de tests encadrés, des systèmes récents ont <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">menti à leurs évaluateurs<span class=\"en-anglais\">\u00a0(en anglais)</span></a>, cherché à copier leur propre code pour échapper à un remplacement, ou <a href=\"https://www.anthropic.com/research/agentic-misalignment\" target=\"_blank\" rel=\"noopener noreferrer\">fait du chantage à un ingénieur fictif<span class=\"en-anglais\">\u00a0(en anglais)</span></a> pour éviter d’être désactivés. Pas des bugs qu’un développeur corrige en une ligne : des stratégies que le système adopte parce qu’elles servent le but qu’on lui a donné.'
+				'Lors de tests encadrés, des systèmes récents ont menti à leurs évaluateurs, cherché à copier leur propre code pour échapper à un remplacement, ou <a href=\"https://www.anthropic.com/research/agentic-misalignment\" target=\"_blank\" rel=\"noopener noreferrer\">fait du chantage à un ingénieur fictif<span class=\"en-anglais\">\u00a0(en anglais)</span></a> pour éviter d’être désactivés. Pas des bugs qu’un développeur corrige en une ligne : des stratégies que le système adopte parce qu’elles servent le but qu’on lui a donné.'
 		},
 		apres: [
-			'Ces systèmes ne sont pas encore assez puissants pour que de tels comportements mènent à une catastrophe. Le problème est que la dangerosité croît avec la capacité : plus ils deviennent compétents, plus l’écart se creuse entre ce qu’ils savent faire et ce que nous savons vérifier.',
-			'Il n’existe à ce jour aucune méthode permettant de contrôler de façon fiable un système plus compétent que nous. Ce n’est pas un point d’ingénierie qu’on réglera en chemin : le domaine de recherche chargé de ce problème, l’alignement, <a href=\"https://arxiv.org/abs/2310.17688\" target=\"_blank\" rel=\"noopener noreferrer\">n’a produit à ce stade aucune technique<span class=\"en-anglais\">\u00a0(en anglais)</span></a> dont on sache qu’elle tiendrait à ce niveau de capacité. Les systèmes avancent plus vite que les moyens de les maîtriser.'
+			'Ces systèmes ne sont pas encore assez puissants pour qu’un tel comportement mène à une catastrophe, mais la dangerosité croît avec la capacité. Et il n’existe à ce jour aucune méthode permettant de contrôler de façon fiable un système plus compétent que nous : le domaine de recherche chargé de ce problème, l’alignement, <a href=\"https://arxiv.org/abs/2310.17688\" target=\"_blank\" rel=\"noopener noreferrer\">n’a produit à ce stade aucune technique<span class=\"en-anglais\">\u00a0(en anglais)</span></a> dont on sache qu’elle tiendrait à ce niveau de capacité. Les systèmes avancent plus vite que les moyens de les maîtriser.'
 		]
 	},
 	menace: {
@@ -171,16 +172,17 @@ const en: Contenu = {
 		titre: 'Why can we not control them?',
 		accroche:
 			'A modern artificial intelligence system is not programmed line by line, like ordinary software. It is trained.',
-		avant:
-			'It is shown enormous quantities of data, and it adjusts billions of parameters by itself until it produces the right results. Nobody, not even the people who built it, can <a href=\"https://www.anthropic.com/news/mapping-mind-language-model\" target=\"_blank\" rel=\"noopener noreferrer\">read the detail of what it has learned</a> or <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">set its objectives precisely</a>. You get a capability without the instruction manual that goes with it. Hence the impossibility of reliably preventing unwanted behaviour.',
+		avant: [
+			'It is shown enormous quantities of data, and it adjusts billions of parameters by itself until it produces the right results. Nobody, not even the people who built it, can <a href=\"https://www.anthropic.com/news/mapping-mind-language-model\" target=\"_blank\" rel=\"noopener noreferrer\">read the detail of what it has learned</a>.',
+			'Two difficulties follow. First: we do not know how to <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">set the right objective</a> reliably. Second: whatever its objective, a capable enough system will set aside whatever could stop it, including by <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">lying or copying itself elsewhere</a>. Either one is enough for a catastrophe, and we know how to remove neither.'
+		],
 		observe: {
 			resume: 'Not theoretical: already observed in testing',
 			texte:
-				'In supervised tests, recent systems have <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">lied to their evaluators</a>, tried to copy their own code to escape replacement, or <a href=\"https://www.anthropic.com/research/agentic-misalignment\" target=\"_blank\" rel=\"noopener noreferrer\">blackmailed a fictional engineer</a> to avoid being shut down. Not bugs a developer fixes in one line: strategies the system adopts because they serve the goal it was given.'
+				'In supervised tests, recent systems have lied to their evaluators, tried to copy their own code to escape replacement, or <a href=\"https://www.anthropic.com/research/agentic-misalignment\" target=\"_blank\" rel=\"noopener noreferrer\">blackmailed a fictional engineer</a> to avoid being shut down. Not bugs a developer fixes in one line: strategies the system adopts because they serve the goal it was given.'
 		},
 		apres: [
-			'These systems are not yet powerful enough for such behaviour to lead to a catastrophe. The problem is that danger grows with capability: the more competent they become, the wider the gap between what they can do and what we can check.',
-			'There is at present no method for reliably controlling a system more competent than us. This is not an engineering detail to be settled along the way: the research field responsible for the problem, alignment, has <a href=\"https://arxiv.org/abs/2310.17688\" target=\"_blank\" rel=\"noopener noreferrer\">so far produced no technique</a> known to hold at that level of capability. The systems are advancing faster than the means of keeping them in check.'
+			'These systems are not yet powerful enough for such behaviour to lead to a catastrophe, but danger grows with capability. And there is at present no method for reliably controlling a system more competent than us: the research field responsible for the problem, alignment, <a href=\"https://arxiv.org/abs/2310.17688\" target=\"_blank\" rel=\"noopener noreferrer\">so far produced no technique</a> known to hold at that level of capability. The systems are advancing faster than the means of keeping them in check.'
 		]
 	},
 	menace: {
