@@ -93,7 +93,7 @@
 		{:else}
 			Nous sommes une <a href="{prefix}/mentions-legales">association</a> qui alerte les citoyens et
 			les pouvoirs publics français sur les
-			<a href="{prefix}/dangers/economiques-et-materiels">graves dangers</a> de la course à
+			<a href="{prefix}/comprendre-le-risque">graves dangers</a> de la course à
 			l’intelligence artificielle, et les incite à agir pour s’y opposer. Nous représentons en
 			France
 			<a href="https://pauseai.info" target="_blank" rel="noopener noreferrer">PauseAI Global</a>.

@@ -112,7 +112,12 @@
 		color: var(--text-2);
 	}
 
-	figcaption a {
+	/* Couleur posée explicitement, pour la même raison que celle de la carte :
+	   dans la section sombre, les liens passent en --brand, lisible sur fond
+	   sombre mais à 2,21:1 sur le blanc de la carte. La charte réserve --brand
+	   à la décoration et jamais au texte. */
+	.citation figcaption a {
+		color: var(--accent);
 		text-decoration: underline;
 	}
 

@@ -84,7 +84,7 @@ const fr: Contenu = {
 	menace: {
 		titre: 'À quoi ressemblerait une perte de contrôle ?',
 		paragraphes: [
-			'Pas à un robot hostile marchant sur une ville. À deux choses plus ordinaires, graves l’une comme l’autre.',
+			'Pas à un robot hostile marchant sur une ville. À deux formes de perte de contrôle, graves l’une comme l’autre.',
 			'La première est rapide. Un système plus compétent que nous sur presque tout, chargé d’un objectif, peut employer pour l’atteindre des moyens que nous n’avions pas prévus : s’emparer de ressources, se copier ailleurs, neutraliser ce qui pourrait l’arrêter. S’il y parvient une seule fois, il n’y a pas de reprise. On n’apprend pas de l’erreur, puisqu’on ne survit pas pour en tirer la leçon.',
 			'La seconde est lente, et c’est peut-être la plus probable. À mesure que l’on confie à ces systèmes des décisions économiques, administratives, puis militaires, le contrôle humain s’érode sans qu’aucun moment spectaculaire ne le signale. On délègue, par commodité et par concurrence, jusqu’au point où revenir en arrière devient hors de portée.'
 		],
@@ -164,7 +164,7 @@ const en: Contenu = {
 	menace: {
 		titre: 'What would a loss of control look like?',
 		paragraphes: [
-			'Not a hostile robot marching on a city. Two more ordinary things, each as grave as the other.',
+			'Not a hostile robot marching on a city. Two ways of losing control, each as grave as the other.',
 			'The first is fast. A system more competent than us at almost everything, given an objective, may reach for means we had not foreseen: seizing resources, copying itself elsewhere, neutralising whatever could stop it. If it succeeds once, there is no second run. You do not learn from the mistake, because you do not survive to draw the lesson.',
 			'The second is slow, and it may well be the more likely. As we hand these systems economic decisions, then administrative ones, then military ones, human control erodes with no spectacular moment to mark it. We delegate, out of convenience and out of competition, up to the point where turning back is beyond reach.'
 		],
