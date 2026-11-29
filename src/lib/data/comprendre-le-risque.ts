@@ -402,9 +402,9 @@ export const references: GroupeDeReferences[] = [
 		titre: 'Des comportements déjà observés',
 		references: [
 			{
-				titre: 'Scheming reasoning evaluations',
-				meta: 'Apollo Research, 2024. Des modèles qui trompent délibérément leurs évaluateurs en test.',
-				url: 'https://apolloresearch.ai/research/scheming-reasoning-evaluations'
+				titre: 'Frontier Models are Capable of In-Context Scheming',
+				meta: 'Apollo Research, 2024. Des modèles qui trompent délibérément leurs évaluateurs en test, et tentent de se copier ailleurs.',
+				url: 'https://arxiv.org/abs/2412.04984'
 			},
 			{
 				titre: 'Agentic Misalignment',

@@ -207,8 +207,8 @@ const REFERENCES: Record<string, { titre?: string; meta: string }> = {
 	'https://arxiv.org/abs/2310.17688': {
 		meta: 'Bengio, Hinton, Russell et al., Science, 2024. The scientific consensus on extreme risks.'
 	},
-	'https://apolloresearch.ai/research/scheming-reasoning-evaluations': {
-		meta: 'Apollo Research, 2024. Models that deliberately deceive their evaluators under test.'
+	'https://arxiv.org/abs/2412.04984': {
+		meta: 'Apollo Research, 2024. Models that deliberately deceive their evaluators under test, and attempt to copy themselves elsewhere.'
 	},
 	'https://www.anthropic.com/research/agentic-misalignment': {
 		meta: 'Anthropic, 2025. Systems that resort to blackmail under test to avoid being replaced.'

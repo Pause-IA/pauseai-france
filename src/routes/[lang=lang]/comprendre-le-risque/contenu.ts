@@ -47,7 +47,7 @@ export interface Contenu {
 		agir: string
 	}
 	objections: string
-	sources: { titre: string; noteLangue: string }
+	sources: { titre: string; noteLangue: string; ressources: string }
 	credits: { avant: string; apres: string }
 	avertissement: string
 }
@@ -130,7 +130,8 @@ const fr: Contenu = {
 	sources: {
 		titre: 'Pour approfondir',
 		noteLangue:
-			'Sauf mention contraire, ces ressources sont en anglais : c’est la langue de la quasi-totalité des travaux de référence sur le sujet.'
+			'Sauf mention contraire, ces ressources sont en anglais : c’est la langue de la quasi-totalité des travaux de référence sur le sujet.',
+		ressources: 'Toutes nos ressources'
 	},
 	credits: {
 		avant: 'Portraits recadrés, issus de Wikimedia Commons. ',
@@ -220,7 +221,8 @@ const en: Contenu = {
 		// Rien à dire ici : la page est en anglais, et les ressources le sont
 		// presque toutes. Ce sont les quelques sources françaises qui font
 		// exception, et leur `meta` le signale une par une.
-		noteLangue: ''
+		noteLangue: '',
+		ressources: 'All our resources'
 	},
 	credits: {
 		avant: 'Portraits cropped, from Wikimedia Commons. ',

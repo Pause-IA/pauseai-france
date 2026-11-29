@@ -51,10 +51,12 @@
 	$: etapes = etapesPour(data.lang)
 	$: objections = objectionsPour(data.lang)
 	// La bibliographie complète (sept groupes, trente entrées) était celle
-	// d'une note de plaidoyer. Pour une introduction, on garde ce qui se lit
-	// sans bagage : la vulgarisation, et les déclarations citées plus haut.
-	$: pourApprofondir = referencesPour(data.lang).filter(
-		(g) => g.id === 'scenarios' || g.id === 'declarations'
+	// d'une note de plaidoyer. On en garde quatre groupes : les déclarations
+	// citées plus haut, la vulgarisation qui se lit sans bagage, et surtout la
+	// recherche qui fonde les affirmations de la page. Sans elle, le chiffre le
+	// plus attaquable, les 10 %, n'était renvoyé à aucune source en bas de page.
+	$: pourApprofondir = referencesPour(data.lang).filter((g) =>
+		['declarations', 'mesures', 'comportements', 'scenarios'].includes(g.id)
 	)
 </script>
 
@@ -231,6 +233,9 @@
 				</div>
 			{/each}
 		</details>
+		<p class="action">
+			<Button alt href="{prefix}/ressources">{t.sources.ressources}</Button>
+		</p>
 	</section>
 
 	<!-- Crédits et avertissement : un pied d'article, pas du texte courant. Le
