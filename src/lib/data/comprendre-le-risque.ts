@@ -111,15 +111,20 @@ const portraits: Record<string, Portrait> = {
 export const portraitComplet = (p?: Portrait): p is Portrait => Boolean(p && p.fichier && p.page)
 
 /**
- * Les signataires mis en avant sont trois scientifiques indépendants, et non
- * les dirigeants des laboratoires.
+ * Six signataires : trois scientifiques indépendants, puis les trois
+ * dirigeants qui construisent ces systèmes.
  *
- * La déclaration du Center for AI Safety est aussi signée par les PDG
- * d'OpenAI, de Google DeepMind et d'Anthropic, ce que la page dit en toutes
- * lettres juste à côté. Mais six portraits à égalité, dont trois patrons de
- * l'industrie, donnaient l'image d'un appel porté par ceux qui vendent ces
- * systèmes. L'autorité vient des chercheurs ; que les constructeurs signent
- * aussi est un argument de plus, pas la vitrine.
+ * La page n'en montrait que trois, et disait en prose, juste à côté, que les
+ * PDG d'OpenAI, de Google DeepMind et d'Anthropic avaient signé aussi. La
+ * crainte était que six portraits à égalité donnent l'image d'un appel porté
+ * par ceux qui vendent ces systèmes.
+ *
+ * Mais la phrase ne faisait pas le travail du visage. Lire que « les
+ * dirigeants ont signé » se survole ; voir Sam Altman sous le mot ChatGPT,
+ * c'est comprendre d'un coup que l'alerte vient de l'intérieur. L'ordre tient
+ * la hiérarchie que défendait la note d'origine : les chercheurs d'abord,
+ * l'autorité vient d'eux. Les produits sont nommés parce qu'un lecteur qui
+ * découvre le sujet connaît ChatGPT, pas OpenAI.
  */
 export const signataires: Signataire[] = [
 	{
@@ -139,6 +144,24 @@ export const signataires: Signataire[] = [
 		nom: 'Stuart Russell',
 		titre: 'Auteur du manuel de référence sur l’IA',
 		portrait: portraits['stuart-russell']
+	},
+	{
+		initiales: 'SA',
+		nom: 'Sam Altman',
+		titre: 'PDG d’OpenAI (ChatGPT)',
+		portrait: portraits['sam-altman']
+	},
+	{
+		initiales: 'DH',
+		nom: 'Demis Hassabis',
+		titre: 'PDG de Google DeepMind (Gemini)',
+		portrait: portraits['demis-hassabis']
+	},
+	{
+		initiales: 'DA',
+		nom: 'Dario Amodei',
+		titre: 'PDG d’Anthropic (Claude)',
+		portrait: portraits['dario-amodei']
 	}
 ]
 
@@ -165,9 +188,9 @@ export const citationHinton: Citation = {
 	titre: 'Pionnier de l’apprentissage profond, prix Nobel de physique 2024',
 	propos:
 		'Longtemps j’ai dit que des IA capables de nous dépasser, c’était une affaire de trente à cinquante ans. Aujourd’hui je pense que ce pourrait n’être que quelques années.',
-	source: 'Propos tenus en 2023, après son départ de Google.',
-	url: 'https://www.technologyreview.com/2023/05/02/1072528/geoffrey-hinton-google-why-scared-ai/',
-	lienTexte: 'MIT Technology Review'
+	source: 'Entretien, 2023, après son départ de Google.',
+	url: 'https://www.ms.now/katy-tur/watch/godfather-of-ai-on-regulating-artificial-intelligence-things-are-incredibly-uncertain-172780101692',
+	lienTexte: 'MSNBC'
 }
 
 export const citations: Citation[] = [
@@ -182,23 +205,15 @@ export const citations: Citation[] = [
 		lienTexte: 'Repris par CTV News'
 	},
 	{
-		initiales: 'SR',
-		nom: 'Stuart Russell',
-		portrait: portraits['stuart-russell'],
-		titre: 'Professeur d’informatique à Berkeley, auteur du manuel de référence sur l’IA',
-		propos:
-			'Le danger n’est pas que la machine se retourne contre nous, mais qu’elle fasse exactement ce qu’on lui a demandé, sans saisir ce que nous voulions vraiment.',
-		source: '« Human Compatible », 2019.',
-		url: 'https://www.penguinrandomhouse.com/books/566677/human-compatible-by-stuart-russell/',
-		lienTexte: 'Présentation de l’éditeur'
-	},
-	{
 		initiales: 'DH',
 		nom: 'Demis Hassabis',
 		portrait: portraits['demis-hassabis'],
 		titre: 'PDG de Google DeepMind, prix Nobel de chimie 2024',
-		propos: 'Il faut prendre le risque lié à l’IA aussi au sérieux que la crise climatique.',
-		source: 'The Guardian, octobre 2023.'
+		propos:
+			'Il faut prendre les risques de l’IA aussi au sérieux que les autres grands défis mondiaux, comme le changement climatique.',
+		source: 'Entretien, octobre 2023.',
+		url: 'https://www.theguardian.com/technology/2023/oct/24/ai-risk-climate-crisis-google-deepmind-chief-demis-hassabis-regulation',
+		lienTexte: 'The Guardian'
 	},
 	{
 		initiales: 'SA',
@@ -206,26 +221,18 @@ export const citations: Citation[] = [
 		portrait: portraits['sam-altman'],
 		titre: 'PDG d’OpenAI',
 		propos:
-			'Ma plus grande crainte, c’est que ce secteur, cette technologie, cause un préjudice majeur au monde.',
+			'Ce que je redoute le plus, c’est que nous, le secteur, la technologie, l’industrie, causions un préjudice majeur au monde.',
 		source: 'Audition devant le Sénat américain, mai 2023.',
 		url: 'https://www.aljazeera.com/news/2023/5/17/five-key-takeaways-from-openais-ceo-sam-altmans-senate-hearing',
 		lienTexte: 'Al Jazeera'
-	},
-	{
-		initiales: 'MT',
-		nom: 'Max Tegmark',
-		titre: 'Physicien au MIT, président du Future of Life Institute',
-		portrait: portraits['max-tegmark'],
-		propos:
-			'Se lancer dans la course à une intelligence plus grande que la nôtre sans savoir la contrôler, ce n’est pas une course aux armements, c’est une course au suicide.',
-		source: 'Entretien, 2023 (Lex Fridman Podcast).'
 	},
 	{
 		initiales: 'DA',
 		nom: 'Dario Amodei',
 		portrait: portraits['dario-amodei'],
 		titre: 'PDG d’Anthropic',
-		propos: 'Il y a 25 % de chances que les choses tournent vraiment, vraiment mal.',
+		propos:
+			'Il y a 25 % de chances que les choses tournent vraiment, vraiment mal. Et 75 % de chances qu’elles tournent vraiment, vraiment bien.',
 		source: 'Entretien, septembre 2025.',
 		url: 'https://www.axios.com/2025/09/17/anthropic-dario-amodei-p-doom-25-percent',
 		lienTexte: 'Axios'

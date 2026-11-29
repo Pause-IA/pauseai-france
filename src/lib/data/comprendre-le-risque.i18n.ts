@@ -34,7 +34,10 @@ import {
 const FONCTIONS: Record<string, string> = {
 	'Geoffrey Hinton': 'Deep learning pioneer, Nobel Prize in Physics 2024',
 	'Yoshua Bengio': 'The most cited researcher in the world',
-	'Stuart Russell': 'Author of the standard textbook on AI'
+	'Stuart Russell': 'Author of the standard textbook on AI',
+	'Sam Altman': 'CEO of OpenAI (ChatGPT)',
+	'Demis Hassabis': 'CEO of Google DeepMind (Gemini)',
+	'Dario Amodei': 'CEO of Anthropic (Claude)'
 }
 
 /**
@@ -63,20 +66,32 @@ const PROPOS: Record<
 	},
 	'Yoshua Bengio': {
 		titre: 'Turing Award, chaired the International AI Safety Report',
-		propos: 'We’re losing control.',
+		propos:
+			'There’s a reason that companies are saying this is going too fast, that we’re losing control.',
 		source: 'On the latest laboratory tests, speaking to AFP, September 2026.',
 		url: 'https://www.ctvnews.ca/sci-tech/article/were-losing-control-canadian-ai-pioneer-yoshua-bengio-warns/',
 		lienTexte: 'Reported by CTV News'
+	},
+	'Sam Altman': {
+		titre: 'CEO of OpenAI',
+		propos:
+			'My worst fears are that we cause, we the field, the technology, the industry, cause significant harm to the world.',
+		source: 'US Senate judiciary subcommittee hearing, May 2023.',
+		url: 'https://www.aljazeera.com/news/2023/5/17/five-key-takeaways-from-openais-ceo-sam-altmans-senate-hearing',
+		lienTexte: 'Al Jazeera'
 	},
 	'Demis Hassabis': {
 		titre: 'CEO of Google DeepMind, Nobel Prize in Chemistry 2024',
 		propos:
 			'We must take the risks of AI as seriously as other major global challenges, like climate change.',
-		source: 'The Guardian, October 2023.'
+		source: 'Interview, October 2023.',
+		url: 'https://www.theguardian.com/technology/2023/oct/24/ai-risk-climate-crisis-google-deepmind-chief-demis-hassabis-regulation',
+		lienTexte: 'The Guardian'
 	},
 	'Dario Amodei': {
 		titre: 'CEO of Anthropic',
-		propos: 'There’s a 25% chance that things go really, really badly.',
+		propos:
+			'There’s a 25% chance that things go really, really badly. 75% chance that things go really, really well.',
 		source: 'Interview, September 2025.',
 		url: 'https://www.axios.com/2025/09/17/anthropic-dario-amodei-p-doom-25-percent',
 		lienTexte: 'Axios'

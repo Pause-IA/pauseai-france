@@ -21,6 +21,7 @@ export interface Contenu {
 		constructeurs: string
 		enquete: string
 		avion: string
+		delais: string
 		replie: string
 		origine: string
 		estimations: string
@@ -57,11 +58,13 @@ const fr: Contenu = {
 		apresSource:
 			', mai 2023. Une seule phrase, signée par des centaines de chercheurs, parmi lesquels :',
 		constructeurs:
-			'Elle est également signée par les dirigeants d’OpenAI, de Google DeepMind et d’Anthropic, c’est-à-dire par ceux-là mêmes qui construisent ces systèmes et en tirent profit.',
+			'Les trois derniers dirigent les laboratoires qui construisent ces systèmes, et en tirent profit.',
 		enquete:
 			'Interrogés en 2023, 2 778 chercheurs du domaine donnaient une probabilité médiane de 5 % à un résultat « aussi grave que l’extinction de l’humanité ». Fin 2024, elle avait doublé : 10 %. Le chiffre monte à mesure qu’ils observent les progrès réels.',
 		avion:
 			'Une chance sur dix d’extinction n’est pas un petit risque de queue. Personne ne monterait dans un avion dont les ingénieurs annoncent une chance sur dix de s’écraser.',
+		delais:
+			'Ce basculement est récent. Avant la sortie de ChatGPT fin 2022, de tels systèmes passaient pour un problème des générations suivantes. Les estimations se comptent désormais en années, et les plus courtes viennent de ceux qui les construisent.',
 		replie: 'D’où viennent ces chiffres, et que valent-ils ?',
 		origine:
 			'Le groupe de recherche AI Impacts interroge depuis 2016 les chercheurs qui publient dans les grandes conférences d’intelligence artificielle. L’enquête de 2023 est la plus large jamais menée sur le sujet ; celle de fin 2024 a réuni plus de 1 500 réponses, avec une moyenne qui approche 18 %.',
@@ -135,11 +138,13 @@ const en: Contenu = {
 		source: 'Center for AI Safety',
 		apresSource: ', May 2023. A single sentence, signed by hundreds of researchers, among them:',
 		constructeurs:
-			'It is also signed by the heads of OpenAI, Google DeepMind and Anthropic, that is, by the very people who build these systems and profit from them.',
+			'The last three run the laboratories that build these systems, and profit from them.',
 		enquete:
 			'Asked in 2023, 2,778 researchers in the field gave a median probability of 5% to an outcome “as bad as human extinction”. By the end of 2024 it had doubled, to 10%. The figure climbs as they watch the progress actually being made.',
 		avion:
 			'A one in ten chance of extinction is not a small tail risk. Nobody would board a plane whose engineers announced a one in ten chance of crashing.',
+		delais:
+			'This shift is recent. Before ChatGPT came out in late 2022, such systems were treated as a problem for later generations. The estimates are now counted in years, and the shortest come from the people building them.',
 		replie: 'Where do these figures come from, and what are they worth?',
 		origine:
 			'The research group AI Impacts has been surveying researchers who publish at the major artificial intelligence conferences since 2016. The 2023 survey is the largest ever conducted on the subject; the one from late 2024 gathered more than 1,500 responses, with a mean approaching 18%.',

@@ -38,6 +38,11 @@
 
 <style>
 	.citation {
+		/* La carte est blanche, y compris posée dans une section sombre : elle
+		   doit donc fixer sa couleur de texte et ne pas hériter de celle de la
+		   section. Sans cette ligne, le nom du locuteur ressortait en blanc sur
+		   blanc, invisible, dans tout le volet des voix. */
+		color: var(--text);
 		display: flex;
 		flex-direction: column;
 		margin: 1.25rem 0 0;
