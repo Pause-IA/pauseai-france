@@ -58,7 +58,7 @@ const fr: Contenu = {
 		apresSource:
 			', mai 2023. Une seule phrase, signée par des centaines de chercheurs, parmi lesquels :',
 		constructeurs:
-			'Les trois derniers dirigent les laboratoires qui construisent ces systèmes, et en tirent profit.',
+			'Les trois derniers dirigent les laboratoires qui construisent ces systèmes. Ils ont signé cette phrase, et ils ont continué.',
 		enquete:
 			'Interrogés en 2023, 2 778 chercheurs du domaine donnaient une probabilité médiane de 5 % à un résultat « aussi grave que l’extinction de l’humanité ». Fin 2024, elle avait doublé : 10 %. Le chiffre monte à mesure qu’ils observent les progrès réels.',
 		avion:
@@ -86,7 +86,9 @@ const fr: Contenu = {
 		paragraphes: [
 			'Pas à un robot hostile marchant sur une ville. À deux formes de perte de contrôle, graves l’une comme l’autre.',
 			'La première est rapide. Un système plus compétent que nous sur presque tout, chargé d’un objectif, peut employer pour l’atteindre des moyens que nous n’avions pas prévus : s’emparer de ressources, se copier ailleurs, neutraliser ce qui pourrait l’arrêter. S’il y parvient une seule fois, il n’y a pas de reprise. On n’apprend pas de l’erreur, puisqu’on ne survit pas pour en tirer la leçon.',
-			'La seconde est lente, et c’est peut-être la plus probable. À mesure que l’on confie à ces systèmes des décisions économiques, administratives, puis militaires, le contrôle humain s’érode sans qu’aucun moment spectaculaire ne le signale. On délègue, par commodité et par concurrence, jusqu’au point où revenir en arrière devient hors de portée.'
+			'La seconde est lente, et c’est peut-être la plus probable. À mesure que l’on confie à ces systèmes des décisions économiques, administratives, puis militaires, le contrôle humain s’érode sans qu’aucun moment spectaculaire ne le signale. On délègue, par commodité et par concurrence, jusqu’au point où revenir en arrière devient hors de portée. Personne n’aura décidé de céder le contrôle : il ne restera plus personne en mesure de le reprendre.',
+			// Le mot, dans notre voix et non seulement dans celle de nos sources.
+			'Ce que les chercheurs cités plus haut chiffrent à une chance sur dix, ce n’est pas une panne de grande ampleur : c’est la disparition de l’espèce humaine.'
 		],
 		saillie: 'Dans les deux cas, celui qui perd le contrôle ne le récupère pas.'
 	},
@@ -138,7 +140,7 @@ const en: Contenu = {
 		source: 'Center for AI Safety',
 		apresSource: ', May 2023. A single sentence, signed by hundreds of researchers, among them:',
 		constructeurs:
-			'The last three run the laboratories that build these systems, and profit from them.',
+			'The last three run the laboratories that build these systems. They signed this sentence, and they carried on.',
 		enquete:
 			'Asked in 2023, 2,778 researchers in the field gave a median probability of 5% to an outcome “as bad as human extinction”. By the end of 2024 it had doubled, to 10%. The figure climbs as they watch the progress actually being made.',
 		avion:
@@ -166,7 +168,8 @@ const en: Contenu = {
 		paragraphes: [
 			'Not a hostile robot marching on a city. Two ways of losing control, each as grave as the other.',
 			'The first is fast. A system more competent than us at almost everything, given an objective, may reach for means we had not foreseen: seizing resources, copying itself elsewhere, neutralising whatever could stop it. If it succeeds once, there is no second run. You do not learn from the mistake, because you do not survive to draw the lesson.',
-			'The second is slow, and it may well be the more likely. As we hand these systems economic decisions, then administrative ones, then military ones, human control erodes with no spectacular moment to mark it. We delegate, out of convenience and out of competition, up to the point where turning back is beyond reach.'
+			'The second is slow, and it may well be the more likely. As we hand these systems economic decisions, then administrative ones, then military ones, human control erodes with no spectacular moment to mark it. We delegate, out of convenience and out of competition, up to the point where turning back is beyond reach. Nobody will have decided to give up control: there will simply be nobody left in a position to take it back.',
+			'What the researchers quoted above put at one chance in ten is not a large-scale breakdown: it is the extinction of the human species.'
 		],
 		saillie: 'In both cases, whoever loses control does not get it back.'
 	},
