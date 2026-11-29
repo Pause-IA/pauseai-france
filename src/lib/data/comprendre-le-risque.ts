@@ -227,6 +227,15 @@ export const citations: Citation[] = [
 		lienTexte: 'Al Jazeera'
 	},
 	{
+		initiales: 'MT',
+		nom: 'Max Tegmark',
+		portrait: portraits['max-tegmark'],
+		titre: 'Physicien au MIT, président du Future of Life Institute',
+		propos:
+			'Ce n’est pas une course aux armements, c’est une course au suicide, où tout le monde perd si l’IA de quiconque échappe à tout contrôle.',
+		source: 'Lex Fridman Podcast nº 371, avril 2023, à 47 min.'
+	},
+	{
 		initiales: 'DA',
 		nom: 'Dario Amodei',
 		portrait: portraits['dario-amodei'],

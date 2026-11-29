@@ -88,6 +88,12 @@ const PROPOS: Record<
 		url: 'https://www.theguardian.com/technology/2023/oct/24/ai-risk-climate-crisis-google-deepmind-chief-demis-hassabis-regulation',
 		lienTexte: 'The Guardian'
 	},
+	'Max Tegmark': {
+		titre: 'Physicist at MIT, president of the Future of Life Institute',
+		propos:
+			'It’s not an arms race, it’s a suicide race where everybody loses if anybody’s AI goes out of control.',
+		source: 'Lex Fridman Podcast #371, April 2023, at 47 min.'
+	},
 	'Dario Amodei': {
 		titre: 'CEO of Anthropic',
 		propos:
