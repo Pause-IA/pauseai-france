@@ -18,6 +18,9 @@
 		text-decoration: underline;
 		text-decoration-color: var(--brand);
 		text-decoration-thickness: 0.12em;
-		text-underline-offset: 0.12em;
+		/* 0,22 em et non 0,12 : dans un titre de héros, le trait passait entre
+		   les jambages sans gêne, mais en corps de texte le détourage autour des
+		   y, p et q le hachait en tirets. Abaissé, il passe dessous d'un trait. */
+		text-underline-offset: 0.22em;
 	}
 </style>
