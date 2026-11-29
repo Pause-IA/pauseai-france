@@ -689,8 +689,9 @@
 		margin-top: 1.75rem;
 	}
 
+	/* Pas de taille ici : le h3 suit l'échelle de la charte (app.css). Il a
+	   longtemps été fixé à 1 rem, soit plus petit que le texte qu'il coiffe. */
 	.groupe h3 {
-		font-size: 1rem;
 		margin-bottom: 0.5rem;
 	}
 

@@ -293,9 +293,12 @@
 		color: var(--text);
 	}
 
+	/* Les paragraphes du guide sont à 1,2 rem : un h4 à 1,1 rem passait sous
+	   le texte qu'il introduit. La charte n'a pas de pas pour h4, d'où une
+	   taille posée ici, au-dessus du corps de cette page. */
 	.guide-content :global(h4) {
 		margin: 1.75rem 0 0.6rem;
-		font-size: 1.1rem;
+		font-size: 1.3rem;
 		color: var(--text);
 	}
 

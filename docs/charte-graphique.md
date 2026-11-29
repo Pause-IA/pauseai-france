@@ -103,10 +103,23 @@ ailleurs dans l'interface.
   chargée est fabriquée par le navigateur en épaississant le trait, et une
   italique absente en penchant le romain. C'était le cas de toutes les
   italiques du site avant cette charte.
-- Corps de texte : `1.2rem`, interligne `1.5`.
+- Corps de texte : `1.125rem` (18 px), interligne `1.55`. C'était `1.2rem`
+  jusqu'au 12 novembre 2026 : au-dessus de la fourchette retenue pour du texte
+  long, la page paraissait écrite en gros.
 - `h1`/`h2` : 700, `1.7rem` → `2rem` à partir de 640 px.
-- `h3` : 600, `1.5rem`.
-- Titres de campagne : `clamp(2rem, 5.5vw, 3rem)` pour le h1, `clamp(1.4rem, 3vw, 1.75rem)` pour les h2.
+- `h3` : 600, `1.5rem`. Pas de pas pour `h4` : il hérite du corps, et une page
+  qui en a besoin le pose chez elle, au-dessus de son propre corps de texte.
+- Titre de page (`PageHero`) : `clamp(2.3rem, 5vw, 3rem)`. Titres de campagne :
+  `clamp(2rem, 5.5vw, 3rem)` pour le h1. Titre de section (`SectionTitle`) :
+  `clamp(1.4rem, 3vw, 1.75rem)`.
+- **L'échelle est appliquée une seule fois, dans `src/app.css`. Une page ou un
+  composant ne refixe pas la taille d'un titre.** Si le dessin l'exige (titre de
+  carte dont le texte est lui aussi plus petit, sur-titre en capitales), la
+  surcharge se déclare dans `tests/charteTypographie.test.ts`, avec sa raison.
+  Le test refuse toute surcharge non déclarée : la règle est vérifiée par la CI,
+  pas seulement écrite ici. Il porte aussi la liste des surcharges constatées au
+  29 novembre 2026, qui ne peut que décroître. Un titre ne descend jamais sous
+  la taille du texte qu'il coiffe.
 - Chapô : `clamp(1.05rem, 2vw, 1.25rem)`, couleur `--text-2`, largeur max `44rem`.
 - Les liens sont soulignés, en `--brand-subtle`. Au survol, ils s'assombrissent :
   jamais `--brand`, qui n'est pas lisible en texte.

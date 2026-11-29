@@ -96,9 +96,10 @@
 	   découpe « agir » de « s'informer ». À la taille commune des h2 (2 rem)
 	   il ne se distinguait plus assez des titres de bloc qu'il surplombe, et
 	   la page semblait plate. Il passe au-dessus, comme les grands titres du
-	   modèle. */
+	   modèle, mais sans rejoindre la taille du titre de la page : à 2,6 rem il
+	   égalait le h1 du hero (2,6 rem lui aussi) et la hiérarchie s'effaçait. */
 	.bande :global(> h2) {
-		font-size: clamp(2rem, 4vw, 2.6rem);
+		font-size: clamp(2rem, 4vw, 2.25rem);
 		letter-spacing: -0.02em;
 	}
 
