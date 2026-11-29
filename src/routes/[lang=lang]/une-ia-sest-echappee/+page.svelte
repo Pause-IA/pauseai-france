@@ -752,7 +752,7 @@
 
 	.frise > h2,
 	.actions h2 {
-		font-size: clamp(1.4rem, 3vw, 1.75rem);
+		font-size: var(--pas-titre-bloc);
 		line-height: 1.2;
 		margin: 0 0 1.5rem;
 	}
@@ -779,7 +779,7 @@
 
 	.phase-head h3 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: var(--pas-titre-carte-compact);
 		line-height: 1.25;
 	}
 
@@ -1114,7 +1114,7 @@
 		align-items: center;
 		gap: 0.6rem;
 		margin: 0;
-		font-size: 1.25rem;
+		font-size: var(--pas-titre-carte);
 		line-height: 1.3;
 	}
 
@@ -1182,7 +1182,7 @@
 	}
 
 	.sources h2 {
-		font-size: 1.2rem;
+		font-size: var(--pas-titre-carte-compact);
 		margin: 0 0 1rem;
 	}
 

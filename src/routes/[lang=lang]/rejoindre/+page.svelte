@@ -241,7 +241,7 @@
 	}
 
 	.engagement-card h2 {
-		font-size: 1.3rem;
+		font-size: var(--pas-titre-carte);
 		margin-top: 0;
 		margin-bottom: 1rem;
 		color: var(--text);
@@ -302,7 +302,7 @@
 
 	.options-secondaires > h2 {
 		margin-bottom: 1.1rem;
-		font-size: 1.15rem;
+		font-size: var(--pas-titre-carte-compact);
 	}
 
 	.secondaires-grille {
@@ -328,7 +328,7 @@
 		align-items: center;
 		gap: 0.45em;
 		margin: 0 0 0.6rem;
-		font-size: 1.25rem;
+		font-size: var(--pas-titre-carte);
 		line-height: 1.25;
 		letter-spacing: -0.015em;
 	}
@@ -368,7 +368,7 @@
 
 	.difference h2 {
 		margin: 0 0 0.75rem;
-		font-size: 1.5rem;
+		font-size: var(--pas-titre-bloc);
 	}
 
 	.difference p {

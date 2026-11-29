@@ -554,7 +554,6 @@
 	.key-points h2 {
 		text-align: center;
 		margin-bottom: 1.5rem;
-		font-size: 2rem;
 	}
 
 	.key-point-card {
@@ -581,14 +580,12 @@
 
 	.executive-summary h2 {
 		margin-top: 0;
-		font-size: 2rem;
 		margin-bottom: 1.5rem;
 	}
 
 	.executive-summary h3 {
 		margin-top: 2rem;
 		margin-bottom: 1rem;
-		font-size: 1.5rem;
 		color: var(--text);
 	}
 
@@ -728,15 +725,6 @@
 
 	/* Responsive adjustments */
 	@media (max-width: 600px) {
-		.key-points h2,
-		.executive-summary h2 {
-			font-size: 1.5rem;
-		}
-
-		.executive-summary h3 {
-			font-size: 1.25rem;
-		}
-
 		.executive-summary {
 			padding: 1.5rem;
 		}

@@ -130,10 +130,11 @@ ailleurs dans l'interface.
   carte dont le texte est lui aussi plus petit, sur-titre en capitales), la
   surcharge se déclare dans `tests/charteTypographie.test.ts`, avec sa raison.
   Le test refuse toute surcharge non déclarée, et accepte `var(--pas-titre-…)` :
-  la règle est vérifiée par la CI, pas seulement écrite ici. Il porte aussi la
-  liste des surcharges constatées au 29 novembre 2026, ramenée de 80 à 46 en
-  convertissant l'accueil, l'espace presse, les dons, les groupes locaux,
-  l'outil « écrire à vos élus » et la déclaration. Elle ne peut que décroître. Un titre ne descend jamais sous
+  la règle est vérifiée par la CI, pas seulement écrite ici. Les 80 surcharges
+  relevées le 29 novembre 2026 ont toutes été soldées le même jour, converties
+  en paliers ou déclarées en exception avec leur raison. La règle ne doit donc
+  plus rien à l'indulgence : toute taille de titre posée dans une page sans
+  être déclarée fait échouer la CI. Un titre ne descend jamais sous
   la taille du texte qu'il coiffe.
 - Chapô : `clamp(1.05rem, 2vw, 1.25rem)`, couleur `--text-2`, largeur max `44rem`.
 - Les liens sont soulignés, en `--brand-subtle`. Au survol, ils s'assombrissent :

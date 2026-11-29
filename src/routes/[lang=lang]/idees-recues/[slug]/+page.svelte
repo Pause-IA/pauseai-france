@@ -157,7 +157,7 @@
 
 	.en-bref h2 {
 		margin: 0 0 0.5rem;
-		font-size: 1rem;
+		font-size: var(--pas-titre-carte-compact);
 	}
 
 	.en-bref p {
@@ -191,7 +191,7 @@
 
 	.argumentaire h2 {
 		margin: 2rem 0 0.5rem;
-		font-size: 1.5rem;
+		font-size: var(--pas-titre-bloc);
 	}
 
 	.argumentaire > h2:first-child {
@@ -203,7 +203,7 @@
 	   assez grands pour se distinguer du texte. */
 	.argumentaire h3 {
 		margin: 2rem 0 0.5rem;
-		font-size: 1.3rem;
+		font-size: var(--pas-titre-carte);
 		font-weight: 700;
 		color: var(--text);
 	}

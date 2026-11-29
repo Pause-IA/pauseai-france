@@ -119,7 +119,7 @@
 
 	h2 {
 		margin: 0 0 1rem;
-		font-size: clamp(1.4rem, 3vw, 1.75rem);
+		font-size: var(--pas-titre-bloc);
 	}
 
 	.intro {

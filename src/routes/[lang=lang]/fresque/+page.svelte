@@ -540,7 +540,7 @@
 
 	.interet h3 {
 		margin: 0 0 0.75rem;
-		font-size: 1.25rem;
+		font-size: var(--pas-titre-carte);
 		color: var(--text);
 	}
 
@@ -561,7 +561,7 @@
 
 	.duo h3 {
 		margin: 0 0 0.75rem;
-		font-size: 1.5rem;
+		font-size: var(--pas-titre-bloc);
 		font-weight: 700;
 		line-height: 1.25;
 		color: var(--text);
@@ -630,9 +630,6 @@
 			padding: 1.25rem;
 		}
 
-		.duo h3 {
-			font-size: 1.35rem;
-		}
 	}
 
 	@media (max-width: 820px) {

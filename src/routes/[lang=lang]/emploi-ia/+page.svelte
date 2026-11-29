@@ -245,7 +245,7 @@
 
 	.survey-block h3 {
 		margin: 0 0 0.5rem;
-		font-size: 1.25rem;
+		font-size: var(--pas-titre-carte);
 	}
 
 	/* ── Lead callout ── */

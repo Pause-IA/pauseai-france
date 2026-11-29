@@ -276,7 +276,7 @@
 	}
 
 	h2 {
-		font-size: 1.75rem;
+		font-size: var(--pas-titre-bloc);
 		margin-top: 0;
 		margin-bottom: 1rem;
 		color: var(--text);
@@ -343,7 +343,7 @@
 	}
 
 	.modal-header h2 {
-		font-size: 1.5rem;
+		font-size: var(--pas-titre-bloc);
 		margin-top: 0.75rem;
 		margin-bottom: 0.25rem;
 	}
@@ -471,9 +471,6 @@
 	}
 
 	@media (max-width: 600px) {
-		h2 {
-			font-size: 1.4rem;
-		}
 
 		.campaigns-list :global(.campaign-card) {
 			padding: 1.5rem;

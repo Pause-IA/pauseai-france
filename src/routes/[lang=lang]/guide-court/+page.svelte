@@ -289,7 +289,7 @@
 <style>
 	.guide-content :global(h3) {
 		margin: 2.5rem 0 1rem;
-		font-size: 1.4rem;
+		font-size: var(--pas-titre-bloc);
 		color: var(--text);
 	}
 

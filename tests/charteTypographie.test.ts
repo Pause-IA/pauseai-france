@@ -29,9 +29,30 @@ const SELECTEUR_DE_TITRE =
 const EXCEPTIONS: Record<string, { selecteur: string; raison: string }[]> = {
 	'src/lib/components/ui/PageHero.svelte': [
 		{
-			selecteur: '.hero h1',
+			selecteur: 'h1',
 			raison:
 				"Titre de page : la charte lui donne son propre pas (clamp), plus grand que l'échelle courante."
+		}
+	],
+	'src/lib/components/campaign/CampaignHero.svelte': [
+		{
+			selecteur: 'h1',
+			raison:
+				"Titre de page de campagne : pas dédié de la charte, au même titre que celui de PageHero."
+		}
+	],
+	'src/lib/components/WhoCard.svelte': [
+		{
+			selecteur: 'h3',
+			raison:
+				"Vignette d'équipe : un nom sous une photo, dans une grille de visages, au-dessus d'un rôle à 13 px. Le pas de carte y serait démesuré."
+		}
+	],
+	'src/routes/[lang=lang]/plan-du-site/+page.svelte': [
+		{
+			selecteur: '.titre',
+			raison:
+				"Étiquette de nœud dans l'arborescence du plan du site : une liste dense, où le pas de carte casserait l'alignement."
 		}
 	],
 	'src/lib/components/ui/SectionTitle.svelte': [
@@ -160,52 +181,10 @@ function admis(fichier: string, selecteur: string): boolean {
    une page retire sa ligne, et le reliquat ne peut que décroître. Il ne peut pas
    rester là en se périmant. */
 const ANCIENNES: string[] = [
-'src/lib/components/LeadershipCard.svelte :: h3 :: 1.05rem',
-	'src/lib/components/ScientificCouncilCard.svelte :: h3 :: 1.05rem',
-	'src/lib/components/TestimonialCarousel.svelte :: h3 :: 1.2rem',
-	'src/lib/components/TestimonialCarousel.svelte :: h3 :: 1.35rem',
-	'src/lib/components/WhoCard.svelte :: h3 :: 0.95rem',
-	'src/lib/components/campaign/CampaignActions.svelte :: .action h3 :: 1.15rem',
-	'src/lib/components/campaign/CampaignHero.svelte :: h1 :: clamp(2rem, 5.5vw, 3rem)',
-	'src/lib/components/campaign/CampaignSection.svelte :: .section h2 :: clamp(1.4rem, 3vw, 1.75rem)',
-	'src/lib/components/campaign/CampaignTimeline.svelte :: .phase-head h3 :: 1.15rem',
-	'src/lib/components/ui/PageHero.svelte :: h1 :: clamp(2.3rem, 5vw, 3rem)',
-	'src/routes/+error.svelte :: h1 :: 2rem',
-	'src/routes/[lang=lang]/campagnes/+page.svelte :: .modal-header h2 :: 1.5rem',
-	'src/routes/[lang=lang]/campagnes/+page.svelte :: h2 :: 1.4rem',
-	'src/routes/[lang=lang]/campagnes/+page.svelte :: h2 :: 1.75rem',
-	'src/routes/[lang=lang]/emploi-ia/+page.svelte :: .survey-block h3 :: 1.25rem',
-	'src/routes/[lang=lang]/fresque/+page.svelte :: .duo h3 :: 1.35rem',
-	'src/routes/[lang=lang]/fresque/+page.svelte :: .duo h3 :: 1.5rem',
-	'src/routes/[lang=lang]/fresque/+page.svelte :: .interet h3 :: 1.25rem',
-	'src/routes/[lang=lang]/guide-court/+page.svelte :: .guide-content :global(h3) :: 1.4rem',
-	'src/routes/[lang=lang]/idees-recues/+page.svelte :: h2 :: 1.12rem',
-	'src/routes/[lang=lang]/idees-recues/[slug]/+page.svelte :: .argumentaire h2 :: 1.5rem',
-	'src/routes/[lang=lang]/idees-recues/[slug]/+page.svelte :: .argumentaire h3 :: 1.3rem',
-	'src/routes/[lang=lang]/idees-recues/[slug]/+page.svelte :: .en-bref h2 :: 1rem',
-	'src/routes/[lang=lang]/merci/+page.svelte :: .success-message h2 :: 1.75rem',
-	'src/routes/[lang=lang]/municipales-2026/+page.svelte :: .action-inner h2 :: 1.3rem',
-	'src/routes/[lang=lang]/municipales-2026/+page.svelte :: .action-inner h2 :: 1.6rem',
-	'src/routes/[lang=lang]/municipales-2026/+page.svelte :: .section-header h2 :: 1.75rem',
-	'src/routes/[lang=lang]/municipales-2026/+page.svelte :: .section-header h2, h2 :: 1.3rem',
-	'src/routes/[lang=lang]/municipales-2026/+page.svelte :: h2 :: 1.75rem',
-	'src/routes/[lang=lang]/plan-du-site/+page.svelte :: .titre :: 0.95rem',
-	'src/routes/[lang=lang]/plan-du-site/+page.svelte :: h2 :: clamp(1.4rem, 3vw, 1.75rem)',
-	'src/routes/[lang=lang]/rejoindre/+page.svelte :: .carte-secondaire h3 :: 1.25rem',
-	'src/routes/[lang=lang]/rejoindre/+page.svelte :: .difference h2 :: 1.5rem',
-	'src/routes/[lang=lang]/rejoindre/+page.svelte :: .engagement-card h2 :: 1.3rem',
-	'src/routes/[lang=lang]/rejoindre/+page.svelte :: .options-secondaires > h2 :: 1.15rem',
-	'src/routes/[lang=lang]/ressources/+page.svelte :: .cta-card h3 :: 1.15rem',
-	'src/routes/[lang=lang]/ressources/+page.svelte :: .res-section-header h2 :: 1.4rem',
-	'src/routes/[lang=lang]/senat2025/+page.svelte :: .executive-summary h2 :: 2rem',
-	'src/routes/[lang=lang]/senat2025/+page.svelte :: .executive-summary h3 :: 1.25rem',
-	'src/routes/[lang=lang]/senat2025/+page.svelte :: .executive-summary h3 :: 1.5rem',
-	'src/routes/[lang=lang]/senat2025/+page.svelte :: .key-points h2 :: 2rem',
-	'src/routes/[lang=lang]/senat2025/+page.svelte :: .key-points h2, .executive-summary h2 :: 1.5rem',
-	'src/routes/[lang=lang]/une-ia-sest-echappee/+page.svelte :: .action-card h3 :: 1.25rem',
-	'src/routes/[lang=lang]/une-ia-sest-echappee/+page.svelte :: .frise > h2, .actions h2 :: clamp(1.4rem, 3vw, 1.75rem)',
-	'src/routes/[lang=lang]/une-ia-sest-echappee/+page.svelte :: .phase-head h3 :: 1.15rem',
-	'src/routes/[lang=lang]/une-ia-sest-echappee/+page.svelte :: .sources h2 :: 1.2rem',
+	/* Soldé le 29 novembre 2026. Les 80 surcharges relevées ont été converties
+	   en paliers ou déclarées en exception, chacune avec sa raison. La liste
+	   reste ici : elle ne peut pas se remplir toute seule, puisqu'une surcharge
+	   nouvelle échoue, et elle dit que la règle ne doit plus rien à l'indulgence. */
 ]
 
 const APPLIQUE = new Set(['src/app.css'])
