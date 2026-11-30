@@ -913,12 +913,22 @@ details.depliable > summary:focus-visible {
 	outline-offset: 4px;
 }
 
-/* Au survol, le titre s'assombrit vers l'orange de texte : on voit qu'il se
-   clique. Pas --brand, qui ne fait que 2,21:1 sur fond clair ; --accent en
-   donne 4,9. Sur fond sombre, la page qui l'utilise rétablit --brand. */
+/* Au survol, l'orange de marque revient, mais par le trait et non par le
+   texte. Le titre en plein --brand ne fait que 2,21:1 sur fond clair, très
+   au-dessous du minimum lisible ; --accent en donne 5,34 mais tire vers le
+   brun, et l'orange le plus vif qui tienne 4,5:1 à la même teinte serait
+   #b46100, à peine plus clair. C'est donc le soulignement qui porte la
+   couleur, comme pour le titre du héros d'accueil (voir Mark.svelte) : une
+   décoration n'a aucune contrainte de contraste, et l'orange y est franc.
+   Sur fond sombre, la page qui l'utilise rétablit --brand sur le texte, où
+   il donne 7,20. */
 details.depliable > summary:hover,
 details.depliable > summary:hover > :is(h2, h3, h4) {
 	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-color: var(--brand);
+	text-decoration-thickness: 0.09em;
+	text-underline-offset: 0.22em;
 }
 
 /* Le contenu ouvert est décalé sous le chevron, avec un filet de couleur sur
