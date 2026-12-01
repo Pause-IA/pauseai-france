@@ -8,6 +8,11 @@
 /dons  /fr/dons  301!
 /rejoindre  /fr/rejoindre  301!
 /qui-sommes-nous  /fr/qui-sommes-nous  301!
+# Les fichiers du kit presse sont des fichiers, pas des pages : la règle
+# /presse/* ci-dessous est forcée (le « ! »), donc sans cette exception elle
+# redirige aussi /presse/logos/xxx.png vers une page de langue qui n'existe
+# pas, et le logo ne s'affiche nulle part.
+/presse/logos/*  /presse/logos/:splat  200
 /presse  /fr/presse  301!
 /presse/*  /fr/presse/:splat  301!
 /newsletters  /fr/newsletters  301!

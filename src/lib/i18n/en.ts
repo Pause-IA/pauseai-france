@@ -248,10 +248,11 @@ export default {
 			'Free to reuse to illustrate an article about Pause IA, with the credit “Pause IA”. For any other use, write to us.',
 		ressources_link: 'Logos and photos to download',
 		photos_title: 'Photos of our actions',
-		photos_note: 'Click the arrow to download the full-size photo.',
+		photos_note: 'Click a photo to enlarge it, click the arrow to download it.',
 		photos_rules:
 			'Editorial use, with the credit “Photo: Pause IA”. No commercial or advertising reuse: volunteers appear in these photos, and they agreed to appear in our own communications, not elsewhere.',
 		photos_download: 'Download',
+		photos_zoom: 'Enlarge',
 		photos_empty: 'No photo available at the moment.',
 		kit_title: 'Logos to download',
 		kit_note: 'Free to use to illustrate an article. Transparent PNG.',

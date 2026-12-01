@@ -250,10 +250,11 @@ export default {
 			'Libres de reprise pour illustrer un article sur Pause IA, avec la mention « Pause IA ». Pour un autre usage, écrivez-nous.',
 		ressources_link: 'Logos et photos à télécharger',
 		photos_title: 'Photos de nos actions',
-		photos_note: 'Cliquez sur la flèche pour télécharger la photo en pleine taille.',
+		photos_note: 'Cliquez sur une photo pour l’agrandir, sur la flèche pour la télécharger.',
 		photos_rules:
 			'Usage éditorial, avec la mention « Photo : Pause IA ». Pas de reprise commerciale ni publicitaire : des bénévoles y figurent, qui ont accepté de paraître dans nos communications, pas ailleurs.',
 		photos_download: 'Télécharger',
+		photos_zoom: 'Agrandir',
 		photos_empty: 'Aucune photo disponible pour le moment.',
 		kit_title: 'Logos à télécharger',
 		kit_note: 'Libres d’usage pour illustrer un article. PNG à fond transparent.',

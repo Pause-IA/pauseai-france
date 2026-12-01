@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Download } from 'lucide-svelte'
+	import Visionneuse from '$components/Visionneuse.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { Card, Page } from '$components/ui'
 	import { getT } from '$lib/i18n'
@@ -38,6 +39,12 @@
 			year: 'numeric'
 		})
 	}
+
+	// Toutes les photos de la page à la suite : la visionneuse fait défiler
+	// l'ensemble, et non la seule action sur laquelle on a cliqué. Un
+	// journaliste parcourt la photothèque, il ne reste pas dans un dossier.
+	$: toutes = data.actions.flatMap((a) => a.images)
+	let visionneuse: Visionneuse
 
 	const logos = [
 		{ base: 'pause-ia-logo-couleur', cle: 'kit_usage_couleur', sombre: false },
@@ -90,12 +97,19 @@
 					<ul class="photos">
 						{#each a.images as src (src)}
 							<li>
-								<img
-									src={vignette(src)}
-									alt="{a.title}{a.city ? ` (${a.city})` : ''}"
-									loading="lazy"
-									decoding="async"
-								/>
+								<button
+									type="button"
+									class="agrandir"
+									on:click={() => visionneuse.ouvrir(toutes, toutes.indexOf(src), a.title)}
+									aria-label="{t.presse.photos_zoom} : {a.title}"
+								>
+									<img
+										src={vignette(src)}
+										alt="{a.title}{a.city ? ` (${a.city})` : ''}"
+										loading="lazy"
+										decoding="async"
+									/>
+								</button>
 								<a
 									class="telecharger"
 									href={src}
@@ -113,6 +127,8 @@
 		</Card>
 	</section>
 </Page>
+
+<Visionneuse bind:this={visionneuse} {isEn} />
 
 <style>
 	.chapo {
@@ -215,6 +231,15 @@
 
 	.photos li {
 		position: relative;
+	}
+
+	.agrandir {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
 	}
 
 	.photos img {

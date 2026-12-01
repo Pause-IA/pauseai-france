@@ -1,5 +1,6 @@
 <script lang="ts">
 	import RetourAgir from '$components/RetourAgir.svelte'
+	import Visionneuse from '$components/Visionneuse.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { Page } from '$components/ui'
 	import Button from '$components/Button.svelte'
@@ -92,36 +93,11 @@
 		galleryIdx = { ...galleryIdx, [id]: (cur + dir + len) % len }
 	}
 
-	// Visionneuse plein écran. <dialog> natif plutôt qu'une bibliothèque : le
-	// navigateur donne le calque supérieur, le fond modal, le piège de focus et
-	// la fermeture par Échap, soit tout ce qu'une visionneuse doit faire et
-	// qu'on rate souvent à la main.
-	//
-	// Les vignettes de la frise font 400 px et la grande photo 1100 : sans
-	// agrandissement, on ne voit ni une banderole ni le monde présent. Le
-	// fichier versionné fait 2000 px (scripts/photos-evenements.mjs) et n'est
-	// demandé qu'au clic, donc la page ne s'alourdit pas.
-	let visionneuse: HTMLDialogElement | undefined
-	let plein: { images: string[]; i: number; titre: string } | null = null
-	function ouvrirPlein(images: string[], i: number, titre: string) {
-		if (!images.length) return
-		plein = { images, i, titre }
-	}
-	$: if (visionneuse && plein && !visionneuse.open) visionneuse.showModal()
-	function fermerPlein() {
-		plein = null
-		visionneuse?.close()
-	}
-	function pleinStep(dir: number) {
-		if (!plein) return
-		const n = plein.images.length
-		plein = { ...plein, i: (plein.i + dir + n) % n }
-	}
-	function pleinClavier(ev: KeyboardEvent) {
-		if (!plein || plein.images.length < 2) return
-		if (ev.key === 'ArrowLeft') pleinStep(-1)
-		if (ev.key === 'ArrowRight') pleinStep(1)
-	}
+	// Visionneuse plein écran : composant partagé avec l'espace presse, pour que
+	// les deux pages ne divergent pas.
+	let visionneuse: Visionneuse
+	const ouvrirPlein = (images: string[], i: number, titre: string) =>
+		visionneuse.ouvrir(images, i, titre)
 
 	// Icône selon le type d'action, pour un repérage visuel rapide.
 	function typeIcon(t: string): ComponentType {
@@ -642,48 +618,7 @@
 	<RetourAgir lang={data.lang} />
 </Page>
 
-<!-- Visionneuse. Hors de <Page> : un <dialog> modal vit dans le calque
-     supérieur du navigateur, il n'a rien à faire dans le flux de la page. -->
-<dialog
-	class="visionneuse"
-	bind:this={visionneuse}
-	on:close={() => (plein = null)}
-	on:keydown={pleinClavier}
-	on:click={(ev) => {
-		if (ev.target === visionneuse) fermerPlein()
-	}}
->
-	{#if plein}
-		<img
-			src={cdnImg(plein.images[plein.i], 2000)}
-			data-raw={plein.images[plein.i]}
-			on:error={cdnFallback}
-			alt={plein.images.length > 1
-				? `${plein.titre} (${plein.i + 1}/${plein.images.length})`
-				: plein.titre}
-		/>
-		<button class="v-fermer" on:click={fermerPlein} aria-label={isEn ? 'Close' : 'Fermer'}>
-			<X size="1.4em" />
-		</button>
-		{#if plein.images.length > 1}
-			<button
-				class="v-nav prev"
-				on:click={() => pleinStep(-1)}
-				aria-label={isEn ? 'Previous photo' : 'Photo précédente'}
-			>
-				<ChevronLeft size="1.6em" />
-			</button>
-			<button
-				class="v-nav next"
-				on:click={() => pleinStep(1)}
-				aria-label={isEn ? 'Next photo' : 'Photo suivante'}
-			>
-				<ChevronRight size="1.6em" />
-			</button>
-			<span class="v-compteur">{plein.i + 1}/{plein.images.length}</span>
-		{/if}
-	{/if}
-</dialog>
+<Visionneuse bind:this={visionneuse} {isEn} />
 
 <style>
 	/* Repère de temps de fin de page : volontairement sobre (pas de carte, pas
@@ -1068,76 +1003,6 @@
 	.feature-main .gallery-nav,
 	.feature-main .gallery-counter {
 		z-index: 2;
-	}
-
-	.visionneuse {
-		max-width: 96vw;
-		max-height: 94vh;
-		padding: 0;
-		border: 0;
-		background: none;
-		overflow: visible;
-	}
-
-	.visionneuse::backdrop {
-		background: rgba(var(--ink-rgb), 0.92);
-	}
-
-	.visionneuse img {
-		display: block;
-		max-width: 96vw;
-		max-height: 94vh;
-		width: auto;
-		height: auto;
-		border-radius: var(--radius-md);
-	}
-
-	.v-fermer,
-	.v-nav {
-		position: absolute;
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border: 0;
-		border-radius: var(--radius-pill);
-		background: rgba(var(--ink-rgb), 0.55);
-		color: var(--on-dark);
-		cursor: pointer;
-	}
-
-	.v-fermer:hover,
-	.v-nav:hover {
-		background: rgba(var(--ink-rgb), 0.8);
-	}
-
-	.v-fermer {
-		top: 0.6rem;
-		right: 0.6rem;
-	}
-
-	.v-nav.prev {
-		top: 50%;
-		left: 0.6rem;
-		transform: translateY(-50%);
-	}
-
-	.v-nav.next {
-		top: 50%;
-		right: 0.6rem;
-		transform: translateY(-50%);
-	}
-
-	.v-compteur {
-		position: absolute;
-		bottom: 0.7rem;
-		left: 50%;
-		transform: translateX(-50%);
-		padding: 0.15rem 0.6rem;
-		border-radius: var(--radius-pill);
-		background: rgba(var(--ink-rgb), 0.6);
-		color: var(--on-dark);
-		font-size: 0.8rem;
 	}
 
 	/* ── Actions passées ──────────────────────────────────────────────── */
