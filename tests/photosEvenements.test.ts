@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import sharp from 'sharp'
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { slug, cleDuFichier } from '../scripts/photos-evenements.mjs'
+import { slug, cleDuFichier, nomDeFichier } from '../scripts/photos-evenements.mjs'
 
 describe('photos des actions locales', () => {
 	it('fabrique un nom de fichier lisible et sans accent', () => {
@@ -106,5 +106,28 @@ describe('instantané des actions locales', () => {
 
 		const images = actions.flatMap((a: { images: string[] }) => a.images)
 		expect(new Set(images).size).toBe(images.length)
+	})
+})
+
+describe('nom de fichier d’une photo d’action', () => {
+	it('distingue deux actions de même date et de même titre', () => {
+		// Le cas réel : trois manifestations du 1er mai 2026, à Périgueux,
+		// Grenoble et Paris, sous le même titre. Les photos de la dernière
+		// traitée écrasaient les deux autres.
+		const perigueux = nomDeFichier('2026-05-01', 'Manifestation du 1er mai', 'aaaa1111-2222', 0)
+		const paris = nomDeFichier('2026-05-01', 'Manifestation du 1er mai', 'bbbb3333-4444', 0)
+		expect(perigueux).not.toBe(paris)
+	})
+
+	it('distingue deux photos d’une même action', () => {
+		const un = nomDeFichier('2026-05-01', 'Manifestation', 'aaaa1111', 0)
+		const deux = nomDeFichier('2026-05-01', 'Manifestation', 'aaaa1111', 1)
+		expect(un).not.toBe(deux)
+	})
+
+	it('ne change pas d’un passage à l’autre', () => {
+		expect(nomDeFichier('2026-05-01', 'Manifestation', 'aaaa1111-2222-3333', 0)).toBe(
+			nomDeFichier('2026-05-01', 'Manifestation', 'aaaa1111-2222-3333', 0)
+		)
 	})
 })

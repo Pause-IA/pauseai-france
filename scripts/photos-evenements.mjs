@@ -59,6 +59,28 @@ const CLE = process.env.NOTION_API_KEY
 const BASE = process.env.NOTION_EVENTS_DATABASE_ID
 
 /**
+ * Nom du fichier d'une photo d'action.
+ *
+ * La date et le titre ne suffisent pas à identifier une action : trois
+ * manifestations du 1er mai 2026, à Périgueux, Grenoble et Paris, portaient le
+ * même titre et produisaient donc les mêmes noms de fichiers. La dernière
+ * traitée écrasait les autres, et les trois fiches finissaient par montrer les
+ * photos de Paris. L'identifiant Notion, réduit à huit caractères, lève
+ * l'ambiguïté sans rendre le dossier illisible : il est propre à la fiche et ne
+ * change pas d'un déploiement à l'autre.
+ *
+ * @param {string} quand date de l'action (AAAA-MM-JJ)
+ * @param {string} titre titre de l'action
+ * @param {string} id identifiant Notion de la fiche
+ * @param {number} rang rang de la photo dans la fiche, à partir de 0
+ * @returns {string}
+ */
+export function nomDeFichier(quand, titre, id, rang) {
+	const court = String(id).replace(/-/g, '').slice(0, 8) || 'sansid'
+	return `/evenements/${quand}-${slug(titre)}-${court}-${rang + 1}.webp`
+}
+
+/**
  * @param {string} nom
  * @returns {string}
  */
@@ -263,9 +285,10 @@ async function main() {
 
 		for (const [i, url] of urls.entries()) {
 			const cle = cleDuFichier(url)
-			// Le rang est dans le nom : deux photos d'une même action ne peuvent
-			// pas se recouvrir, et le dossier reste lisible à l'œil.
-			const fichier = `/evenements/${quand}-${slug(titre)}-${i + 1}.webp`
+			// Le rang et l'identifiant de la fiche sont dans le nom : deux photos
+			// d'une même action ne peuvent pas se recouvrir, et deux actions de
+			// même date et de même titre non plus.
+			const fichier = nomDeFichier(quand, titre, page.id, i)
 			const chemin = join(RACINE, 'static', fichier)
 
 			if (precedente?.cles?.[i] === cle && precedente.images[i] === fichier && existsSync(chemin)) {
