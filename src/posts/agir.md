@@ -31,6 +31,8 @@ Les IA les plus puissantes sont développées plus vite qu'on ne sait les contr�
 
 Une large majorité de Français veut ralentir ou mieux encadrer cette course : seuls 8 % souhaitent l'accélérer ([enquête OpinionWay pour le CeSIA](https://cesia.org/fr/publications/sondage-ia-2026/), avril 2026). Pourtant, peu de personnes passent à l'action. **C'est cet écart que vous pouvez combler.**
 
+C'est aussi ce qui donne à vos actions plus de poids que vous ne l'imaginez : sur un sujet où presque personne n'écrit à son élu, ne relaie ni ne se déplace, celles et ceux qui le font pèsent lourd.
+
 Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souvent.
 
 <a class="action-card vedette" href="/{lang}/ecrire-a-mes-elus">
