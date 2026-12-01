@@ -109,6 +109,7 @@
 					</ul>
 				{/each}
 			{/if}
+			<p class="note regles">{t.presse.photos_rules}</p>
 		</Card>
 	</section>
 </Page>

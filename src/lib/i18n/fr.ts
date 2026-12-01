@@ -247,10 +247,12 @@ export default {
 		ressources_title: 'Logos et photos',
 		ressources_meta: 'Les logos de Pause IA et les photos de nos actions, à télécharger.',
 		ressources_lede:
-			'Tout est libre de reprise avec la mention « Pause IA », sous licence CC BY 4.0.',
+			'Libres de reprise pour illustrer un article sur Pause IA, avec la mention « Pause IA ». Pour un autre usage, écrivez-nous.',
 		ressources_link: 'Logos et photos à télécharger',
 		photos_title: 'Photos de nos actions',
 		photos_note: 'Cliquez sur la flèche pour télécharger la photo en pleine taille.',
+		photos_rules:
+			'Usage éditorial, avec la mention « Photo : Pause IA ». Pas de reprise commerciale ni publicitaire : des bénévoles y figurent, qui ont accepté de paraître dans nos communications, pas ailleurs.',
 		photos_download: 'Télécharger',
 		photos_empty: 'Aucune photo disponible pour le moment.',
 		kit_title: 'Logos à télécharger',

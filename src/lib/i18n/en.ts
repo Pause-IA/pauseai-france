@@ -245,10 +245,12 @@ export default {
 		ressources_title: 'Logos and photos',
 		ressources_meta: 'Pause IA logos and photos of our actions, to download.',
 		ressources_lede:
-			'Everything is free to reuse with the credit “Pause IA”, under a CC BY 4.0 licence.',
+			'Free to reuse to illustrate an article about Pause IA, with the credit “Pause IA”. For any other use, write to us.',
 		ressources_link: 'Logos and photos to download',
 		photos_title: 'Photos of our actions',
 		photos_note: 'Click the arrow to download the full-size photo.',
+		photos_rules:
+			'Editorial use, with the credit “Photo: Pause IA”. No commercial or advertising reuse: volunteers appear in these photos, and they agreed to appear in our own communications, not elsewhere.',
 		photos_download: 'Download',
 		photos_empty: 'No photo available at the moment.',
 		kit_title: 'Logos to download',
