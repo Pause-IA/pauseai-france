@@ -36,7 +36,8 @@ Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souven
 <a class="action-card vedette" href="/{lang}/ecrire-a-mes-elus">
   <span class="ac-emoji">✉️</span>
   <strong>Écrire à vos élus</strong>
-  <small>Un modèle d'e-mail est prêt à être personnalisé. Un message personnel, venu d'un électeur de sa circonscription, retient plus l'attention qu'un courrier générique.</small>
+  <small>Un modèle d'e-mail prêt à personnaliser, pour votre député, votre sénateur ou votre eurodéputé.</small>
+  <em class="ac-why"><strong>Pourquoi :</strong> Un message personnel, venu d'un électeur de sa circonscription, retient plus l'attention qu'un courrier générique. Et sur l'IA, les parlementaires en reçoivent encore très peu.</em>
   <span class="ac-cta">Écrire mon message</span>
 </a>
 
@@ -47,17 +48,20 @@ Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souven
     <span class="ac-emoji">✍️</span>
     <strong>Signer l'appel</strong>
     <span class="ac-duree">1 min</span>
-    <small>{#if signataires}Rejoignez les {nombre(signataires)} signataires qui demandent une pause sur le développement des IA les plus dangereuses. Face à un décideur, ce nombre est notre premier argument.{:else}Ajoutez votre nom à l'appel pour une pause sur le développement des IA les plus dangereuses. Face à un décideur, le nombre de signatures est notre premier argument.{/if}</small>
+    <small>{#if signataires}Rejoignez les {nombre(signataires)} signataires qui demandent une pause sur le développement des IA les plus dangereuses.{:else}Ajoutez votre nom à l'appel pour une pause sur le développement des IA les plus dangereuses.{/if}</small>
+    <em class="ac-why"><strong>Pourquoi :</strong> Face à un décideur, le nombre de signatures est l'argument qu'on pose sur la table. Un appel porté par des milliers de personnes n'est plus l'avis d'une association.</em>
   </a>
   <a class="action-card" href="/{lang}/dons">
     <span class="ac-emoji">💶</span>
     <strong>Faire un don</strong>
-    <small>Votre don finance des déplacements, du matériel de campagne et du temps de travail. Nous n'acceptons aucun financement des entreprises d'IA ni des États engagés dans la course : c'est ce qui garantit notre indépendance.</small>
+    <small>Votre don finance des déplacements, du matériel de campagne et du temps de travail.</small>
+    <em class="ac-why"><strong>Pourquoi :</strong> Nous n'acceptons aucun financement des entreprises d'IA ni des États engagés dans la course. C'est ce qui garantit notre indépendance, et ça repose sur vous.</em>
   </a>
   <a class="action-card" href="/{lang}/relayer-nos-messages">
     <span class="ac-emoji">📣</span>
     <strong>Relayer nos messages</strong>
-    <small>Un contenu partagé par vous touche bien plus de personnes que s'il reste sur notre page.</small>
+    <small>Partager nos publications, là où vous êtes déjà.</small>
+    <em class="ac-why"><strong>Pourquoi :</strong> Un contenu partagé par une personne réelle touche bien plus de monde que s'il reste sur notre page.</em>
   </a>
 </div>
 
@@ -67,23 +71,27 @@ Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souven
   <a class="action-card" href="/{lang}/rejoindre">
     <span class="ac-emoji">✊</span>
     <strong>Rejoindre Pause IA</strong>
-    <small>Chaque membre de plus rend notre voix plus difficile à ignorer, pour les élus comme pour les journalistes.</small>
+    <small>Adhérer à l'association : la cotisation la plus fréquente est de 2 € par mois.</small>
+    <em class="ac-why"><strong>Pourquoi :</strong> Chaque membre de plus rend notre voix plus difficile à ignorer, pour les élus comme pour les journalistes.</em>
   </a>
   <a class="action-card" href="/{lang}/groupes-locaux">
     <span class="ac-emoji">📍</span>
     <strong>Agir près de chez vous</strong>
-    <small>Rejoignez un groupe local ou créez le vôtre. Une action de rue touche des gens qu'on ne croise pas sur les réseaux, et intéresse la presse locale.</small>
+    <small>Rejoindre un groupe local, ou créer le vôtre.</small>
+    <em class="ac-why"><strong>Pourquoi :</strong> Une action de rue touche des gens qu'on ne croise pas sur les réseaux, et la presse locale la couvre.</em>
   </a>
   <a class="action-card" href="/{lang}/fresque">
     <span class="ac-emoji">🧩</span>
     <strong>Animer la Fresque des risques de l'IA</strong>
     <span class="ac-duree">3 h</span>
-    <small>Un atelier en groupe, autour d'un jeu de cartes, pour comprendre ce qu'est l'IA, ses risques et les solutions possibles. Les participants repartent capables de l'expliquer à leur tour.</small>
+    <small>Un atelier en groupe autour d'un jeu de cartes, des capacités de l'IA à ses risques, jusqu'aux solutions.</small>
+    <em class="ac-why"><strong>Pourquoi :</strong> Trois heures autour d'une table font comprendre ce qu'un article ne fait pas comprendre, et les participants repartent capables de l'expliquer à leur tour.</em>
   </a>
   <a class="action-card" href="/sensibiliser-votre-entourage">
     <span class="ac-emoji">🗣️</span>
     <strong>Sensibiliser votre entourage</strong>
-    <small>Nos guides vous aident à aborder le sujet avec vos proches, qui vous écouteront plus volontiers qu'un article écrit par un inconnu.</small>
+    <small>Nos guides pour aborder le sujet autour de vous.</small>
+    <em class="ac-why"><strong>Pourquoi :</strong> On change rarement d'avis en lisant un inconnu. On en change en parlant à quelqu'un en qui on a confiance.</em>
   </a>
 </div>
 

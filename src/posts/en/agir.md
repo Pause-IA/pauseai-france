@@ -35,7 +35,8 @@ You do not need to spend hours on it: a few minutes are often enough.
 <a class="action-card vedette" href="/{lang}/ecrire-a-mes-elus">
   <span class="ac-emoji">✉️</span>
   <strong>Write to your representatives</strong>
-  <small>A draft email is ready for you to personalise. A personal message from a voter in their constituency gets more attention than a generic letter.</small>
+  <small>A draft email ready to personalise, for your MP, your senator or your MEP.</small>
+  <em class="ac-why"><strong>Why it matters:</strong> A personal message from a voter in their constituency gets more attention than a generic letter. And on AI, parliamentarians still receive very few.</em>
   <span class="ac-cta">Write my message</span>
 </a>
 
@@ -46,17 +47,20 @@ You do not need to spend hours on it: a few minutes are often enough.
     <span class="ac-emoji">✍️</span>
     <strong>Sign the statement</strong>
     <span class="ac-duree">1 min</span>
-    <small>{#if signataires}Join the {nombre(signataires)} people calling for a pause on the development of the most dangerous AI systems. In front of a decision-maker, that number is our first argument.{:else}Add your name to the call for a pause on the development of the most dangerous AI systems. In front of a decision-maker, the number of signatures is our first argument.{/if}</small>
+    <small>{#if signataires}Join the {nombre(signataires)} people calling for a pause on the development of the most dangerous AI systems.{:else}Add your name to the call for a pause on the development of the most dangerous AI systems.{/if}</small>
+    <em class="ac-why"><strong>Why it matters:</strong> In front of a decision-maker, the number of signatures is the argument you put on the table. A call carried by thousands of people is no longer one association's opinion.</em>
   </a>
   <a class="action-card" href="/{lang}/dons">
     <span class="ac-emoji">💶</span>
     <strong>Make a donation</strong>
-    <small>Your donation pays for travel, campaign materials and working time. We take no money from AI companies, nor from states racing to build AI: that is what keeps us independent.</small>
+    <small>Your donation pays for travel, campaign materials and working time.</small>
+    <em class="ac-why"><strong>Why it matters:</strong> We take no money from AI companies, nor from states racing to build AI. That is what keeps us independent, and it rests on you.</em>
   </a>
   <a class="action-card" href="/{lang}/relayer-nos-messages">
     <span class="ac-emoji">📣</span>
     <strong>Relay our messages</strong>
-    <small>Content shared by you reaches far more people than it does sitting on our own page.</small>
+    <small>Share our posts, where you already are.</small>
+    <em class="ac-why"><strong>Why it matters:</strong> Content shared by a real person reaches far more people than it does sitting on our own page.</em>
   </a>
 </div>
 
@@ -66,23 +70,27 @@ You do not need to spend hours on it: a few minutes are often enough.
   <a class="action-card" href="/{lang}/rejoindre">
     <span class="ac-emoji">✊</span>
     <strong>Join Pause IA</strong>
-    <small>Each additional member makes our voice harder to ignore, for elected officials and journalists alike.</small>
+    <small>Become a member: the most common subscription is €2 a month.</small>
+    <em class="ac-why"><strong>Why it matters:</strong> Each additional member makes our voice harder to ignore, for elected officials and journalists alike.</em>
   </a>
   <a class="action-card" href="/{lang}/groupes-locaux">
     <span class="ac-emoji">📍</span>
     <strong>Act near you</strong>
-    <small>Join a local group or start your own. Street action reaches people we never meet online, and local press covers it.</small>
+    <small>Join a local group, or start your own.</small>
+    <em class="ac-why"><strong>Why it matters:</strong> Street action reaches people we never meet online, and the local press covers it.</em>
   </a>
   <a class="action-card" href="/{lang}/fresque">
     <span class="ac-emoji">🧩</span>
     <strong>Run the AI Risk Fresco</strong>
     <span class="ac-duree">3 h</span>
-    <small>A group workshop built around a card game, to understand what AI is, what its risks are and what the possible answers look like. Participants leave able to explain it themselves.</small>
+    <small>A group workshop built around a card game, from what AI can do to its risks and the possible answers.</small>
+    <em class="ac-why"><strong>Why it matters:</strong> Three hours around a table make clear what an article does not, and participants leave able to explain it themselves.</em>
   </a>
   <a class="action-card" href="/sensibiliser-votre-entourage">
     <span class="ac-emoji">🗣️</span>
     <strong>Talk to people around you</strong>
-    <small>Our guides help you raise the subject with people close to you, who will listen to you more readily than to an article by a stranger.</small>
+    <small>Our guides for raising the subject with those close to you.</small>
+    <em class="ac-why"><strong>Why it matters:</strong> People rarely change their mind reading a stranger. They change it talking to someone they trust.</em>
   </a>
 </div>
 
