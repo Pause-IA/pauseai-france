@@ -244,6 +244,7 @@ export default {
 		no_dept_release: 'Aucun communiqué pour le département',
 		no_local_release: 'Aucun communiqué départemental disponible pour le moment.',
 		coverage_title: 'Ils parlent de nous',
+		back_to_press: 'Espace presse',
 		ressources_title: 'Logos et photos',
 		ressources_meta: 'Les logos de Pause IA et les photos de nos actions, à télécharger.',
 		ressources_lede:
@@ -252,7 +253,7 @@ export default {
 		photos_title: 'Photos de nos actions',
 		photos_note: 'Cliquez sur une photo pour l’agrandir, sur la flèche pour la télécharger.',
 		photos_rules:
-			'Usage éditorial, avec la mention « Photo : Pause IA ». Pas de reprise commerciale ni publicitaire : des bénévoles y figurent, qui ont accepté de paraître dans nos communications, pas ailleurs.',
+			'Usage éditorial : reprenez-les pour illustrer un article, un reportage ou une émission sur Pause IA, avec la mention « Photo : Pause IA ». Pas d’usage publicitaire ou promotionnel, et pas de revente : des bénévoles y figurent. Pour tout autre usage, écrivez-nous.',
 		photos_download: 'Télécharger',
 		photos_zoom: 'Agrandir',
 		photos_empty: 'Aucune photo disponible pour le moment.',
@@ -261,7 +262,6 @@ export default {
 		kit_rules: 'Ne pas modifier les couleurs ni les proportions. Autre format : écrivez-nous.',
 		kit_usage_couleur: 'Fonds clairs',
 		kit_usage_sombre: 'Fonds sombres',
-		kit_usage_mot: 'Sans la pastille',
 		kit_usage_symbole: 'Pastille seule, format carré',
 		kit_full: 'Pleine résolution',
 		kit_small: '600 px',

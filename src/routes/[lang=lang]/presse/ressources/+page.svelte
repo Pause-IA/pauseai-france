@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Download } from 'lucide-svelte'
+	import { ArrowLeft, Download } from 'lucide-svelte'
 	import Visionneuse from '$components/Visionneuse.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { Card, Page } from '$components/ui'
@@ -19,6 +19,7 @@
 	$: lang = data.lang
 	$: t = getT(lang)
 	$: isEn = lang === 'en'
+	$: prefix = `/${lang}`
 
 	// Vignette servie par le CDN d'images de Netlify : les photos font 2000 px
 	// de large, inutile de les envoyer entières pour une case de 200.
@@ -49,7 +50,6 @@
 	const logos = [
 		{ base: 'pause-ia-logo-couleur', cle: 'kit_usage_couleur', sombre: false },
 		{ base: 'pause-ia-logo-fond-sombre', cle: 'kit_usage_sombre', sombre: true },
-		{ base: 'pause-ia-mot-noir', cle: 'kit_usage_mot', sombre: false },
 		{ base: 'pause-ia-symbole', cle: 'kit_usage_symbole', sombre: false }
 	] as const
 </script>
@@ -57,6 +57,10 @@
 <PostMeta title={t.presse.ressources_title} description={t.presse.ressources_meta} />
 
 <Page title={t.presse.ressources_title}>
+	<p class="retour">
+		<a href="{prefix}/presse"><ArrowLeft size="0.95em" />{t.presse.back_to_press}</a>
+	</p>
+
 	<p class="chapo">{t.presse.ressources_lede}</p>
 
 	<section aria-labelledby="titre-logos">
@@ -131,6 +135,26 @@
 <Visionneuse bind:this={visionneuse} {isEn} />
 
 <style>
+	.retour {
+		margin: 0 0 1.25rem;
+		font-size: 0.9rem;
+		font-weight: 700;
+	}
+
+	.retour a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--accent);
+	}
+
+	.retour a:hover {
+		text-decoration: underline;
+		text-decoration-color: var(--brand);
+		text-decoration-thickness: 0.09em;
+		text-underline-offset: 0.18em;
+	}
+
 	.chapo {
 		max-width: var(--width-texte, 42rem);
 		margin: 0 0 2rem;

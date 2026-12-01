@@ -93,13 +93,27 @@
 </dialog>
 
 <style>
+	/* Le <dialog> occupe tout l'écran et centre la photo lui-même : à la taille
+	   de son contenu, il était calé par le navigateur et une photo très large
+	   ou très haute se retrouvait décentrée. Le fond vide ferme la visionneuse,
+	   ce qui donne au passage une cible de fermeture bien plus grande. */
 	.visionneuse {
-		max-width: 96vw;
-		max-height: 94vh;
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		max-width: 100vw;
+		height: 100dvh;
+		max-height: 100dvh;
 		padding: 0;
 		overflow: visible;
 		border: 0;
 		background: none;
+	}
+
+	.visionneuse[open] {
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.visionneuse::backdrop {
@@ -111,7 +125,7 @@
 		width: auto;
 		max-width: 96vw;
 		height: auto;
-		max-height: 94vh;
+		max-height: 94dvh;
 		border-radius: var(--radius-md);
 	}
 

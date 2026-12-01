@@ -15,27 +15,6 @@
 	$: t = getT(lang)
 	$: prefix = `/${lang}`
 
-	// Kit presse : les fichiers vivent dans static/presse/logos/, nommés par leur
-	// usage. Chaque entrée porte son fond d'aperçu, parce qu'un logo blanc sur
-	// blanc ne se voit pas et qu'une rédaction doit pouvoir juger avant de
-	// télécharger.
-	$: logos = [
-		{
-			base: 'pause-ia-logo-couleur',
-			nom: 'Pause IA',
-			usage: t.presse.kit_usage_couleur,
-			sombre: false
-		},
-		{
-			base: 'pause-ia-logo-fond-sombre',
-			nom: 'Pause IA',
-			usage: t.presse.kit_usage_sombre,
-			sombre: true
-		},
-		{ base: 'pause-ia-mot-noir', nom: 'Pause IA', usage: t.presse.kit_usage_mot, sombre: false },
-		{ base: 'pause-ia-symbole', nom: 'Pause IA', usage: t.presse.kit_usage_symbole, sombre: false }
-	]
-
 	$: pressCoverage = [...data.pressCoverage].sort((a, b) => {
 		if (!a.date && !b.date) return 0
 		if (!a.date) return 1
