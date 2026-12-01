@@ -509,8 +509,9 @@ Copy `template.env` to `.env` and configure:
   il n'échoue jamais. À lancer à la main (`pnpm run photos-evenements`, puis
   committer `static/evenements/` et `src/lib/data/evenements.json`) seulement
   pour rafraîchir le dépôt sans attendre un déploiement. Les photos sont
-  ramenées à 1200 px de large en WebP (la page n'en demande jamais plus de
-  1100 au CDN) et ne sont retéléchargées que si elles ont changé, la clé de
+  ramenées à 2000 px de large en WebP. La page n'en demande que 400 ou 1100 au
+  CDN ; les 2000 px servent à la visionneuse plein écran, qui ne charge la
+  grande version qu'au clic et ne sont retéléchargées que si elles ont changé, la clé de
   comparaison étant le chemin S3 hors signature. `getLocalEvents()` sert les
   photos versionnées plutôt que celles de Notion, et retombe entièrement sur
   l'instantané si Notion ne répond pas ou ne renvoie rien. Vérifié par

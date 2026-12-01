@@ -50,7 +50,7 @@ const MANIFESTE = join(RACINE, 'src/lib/data/evenements.json')
 // que personne ne voit, dans un dépôt git. En dessous, la galerie des actions à
 // la une serait floue. La qualité est basse à dessein : le CDN recompresse,
 // c'est donc une source, pas un rendu final.
-const LARGEUR = 1200
+const LARGEUR = 2000
 const QUALITE = 72
 
 const BUILD = process.argv.includes('--build')
@@ -267,7 +267,7 @@ async function main() {
 				// `.rotate()` sans angle applique l'orientation EXIF : une photo
 				// prise au téléphone en portrait arrivait couchée.
 				.rotate()
-				// `withoutEnlargement` : une photo déjà plus petite que 1200 px
+				// `withoutEnlargement` : une photo déjà plus petite que 2000 px
 				// n'est pas agrandie, ce qui ne ferait qu'alourdir le dépôt.
 				.resize({ width: LARGEUR, withoutEnlargement: true })
 				.webp({ quality: QUALITE })

@@ -84,7 +84,7 @@ export default {
 		legal_title: 'Informations légales',
 		legal: 'Mentions légales',
 		privacy: 'Politique de confidentialité',
-		license: 'Licence CC-BY 4.0',
+		license: 'Textes sous licence CC-BY 4.0',
 		switch_lang_label: 'Switch to English'
 	},
 	home: {

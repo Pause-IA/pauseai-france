@@ -79,18 +79,18 @@ You do not need to spend hours on it: a few minutes are often enough.
     <small>Join a local group, or start your own.</small>
     <em class="ac-why"><strong>Why it matters:</strong> Street action reaches people we never meet online, and the local press covers it.</em>
   </a>
+  <a class="action-card" href="/sensibiliser-votre-entourage">
+    <span class="ac-emoji">🗣️</span>
+    <strong>Talk to people around you</strong>
+    <small>Our guides for raising the subject with those close to you.</small>
+    <em class="ac-why"><strong>Why it matters:</strong> People rarely change their mind reading a stranger. They change it talking to someone they trust.</em>
+  </a>
   <a class="action-card" href="/{lang}/fresque">
     <span class="ac-emoji">🧩</span>
     <strong>Run the AI Risk Fresco</strong>
     <span class="ac-duree">3 h</span>
     <small>A group workshop built around a card game, from what AI can do to its risks and the possible answers.</small>
     <em class="ac-why"><strong>Why it matters:</strong> Three hours around a table make clear what an article does not, and participants leave able to explain it themselves.</em>
-  </a>
-  <a class="action-card" href="/sensibiliser-votre-entourage">
-    <span class="ac-emoji">🗣️</span>
-    <strong>Talk to people around you</strong>
-    <small>Our guides for raising the subject with those close to you.</small>
-    <em class="ac-why"><strong>Why it matters:</strong> People rarely change their mind reading a stranger. They change it talking to someone they trust.</em>
   </a>
 </div>
 

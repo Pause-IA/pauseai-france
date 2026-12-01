@@ -80,18 +80,18 @@ Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souven
     <small>Rejoindre un groupe local, ou créer le vôtre.</small>
     <em class="ac-why"><strong>Pourquoi :</strong> Une action de rue touche des gens qu'on ne croise pas sur les réseaux, et la presse locale la couvre.</em>
   </a>
+  <a class="action-card" href="/sensibiliser-votre-entourage">
+    <span class="ac-emoji">🗣️</span>
+    <strong>Sensibiliser votre entourage</strong>
+    <small>Nos guides pour aborder le sujet autour de vous.</small>
+    <em class="ac-why"><strong>Pourquoi :</strong> On change rarement d'avis en lisant un inconnu. On en change en parlant à quelqu'un en qui on a confiance.</em>
+  </a>
   <a class="action-card" href="/{lang}/fresque">
     <span class="ac-emoji">🧩</span>
     <strong>Animer la Fresque des risques de l'IA</strong>
     <span class="ac-duree">3 h</span>
     <small>Un atelier en groupe autour d'un jeu de cartes, des capacités de l'IA à ses risques, jusqu'aux solutions.</small>
     <em class="ac-why"><strong>Pourquoi :</strong> Trois heures autour d'une table font comprendre ce qu'un article ne fait pas comprendre, et les participants repartent capables de l'expliquer à leur tour.</em>
-  </a>
-  <a class="action-card" href="/sensibiliser-votre-entourage">
-    <span class="ac-emoji">🗣️</span>
-    <strong>Sensibiliser votre entourage</strong>
-    <small>Nos guides pour aborder le sujet autour de vous.</small>
-    <em class="ac-why"><strong>Pourquoi :</strong> On change rarement d'avis en lisant un inconnu. On en change en parlant à quelqu'un en qui on a confiance.</em>
   </a>
 </div>
 
