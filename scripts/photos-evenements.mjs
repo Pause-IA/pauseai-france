@@ -50,13 +50,35 @@ const MANIFESTE = join(RACINE, 'src/lib/data/evenements.json')
 // que personne ne voit, dans un dépôt git. En dessous, la galerie des actions à
 // la une serait floue. La qualité est basse à dessein : le CDN recompresse,
 // c'est donc une source, pas un rendu final.
-const LARGEUR = 1200
+const LARGEUR = 2000
 const QUALITE = 72
 
 const BUILD = process.argv.includes('--build')
 
 const CLE = process.env.NOTION_API_KEY
 const BASE = process.env.NOTION_EVENTS_DATABASE_ID
+
+/**
+ * Nom du fichier d'une photo d'action.
+ *
+ * La date et le titre ne suffisent pas à identifier une action : trois
+ * manifestations du 1er mai 2026, à Périgueux, Grenoble et Paris, portaient le
+ * même titre et produisaient donc les mêmes noms de fichiers. La dernière
+ * traitée écrasait les autres, et les trois fiches finissaient par montrer les
+ * photos de Paris. L'identifiant Notion, réduit à huit caractères, lève
+ * l'ambiguïté sans rendre le dossier illisible : il est propre à la fiche et ne
+ * change pas d'un déploiement à l'autre.
+ *
+ * @param {string} quand date de l'action (AAAA-MM-JJ)
+ * @param {string} titre titre de l'action
+ * @param {string} id identifiant Notion de la fiche
+ * @param {number} rang rang de la photo dans la fiche, à partir de 0
+ * @returns {string}
+ */
+export function nomDeFichier(quand, titre, id, rang) {
+	const court = String(id).replace(/-/g, '').slice(0, 8) || 'sansid'
+	return `/evenements/${quand}-${slug(titre)}-${court}-${rang + 1}.webp`
+}
 
 /**
  * @param {string} nom
@@ -170,7 +192,8 @@ async function fiches() {
 /**
  * @typedef {{ id: string, title: string, date: string, city: string, type: string,
  *   url: string, time: string, place: string, description: string, images: string[],
- *   cles: string[], featured: boolean, volunteers: number }} Action
+ *   cles: string[], featured: boolean, volunteers: number,
+ *   exclureDePresse: boolean }} Action
  */
 
 async function main() {
@@ -204,6 +227,28 @@ async function main() {
 		return
 	}
 
+	// Même tolérance que src/lib/notion.ts sur le nom de la colonne : accents,
+	// casse et ponctuation ignorés, plusieurs intitulés acceptés.
+	/** @param {unknown} nom */
+	const rapprocher = (nom) =>
+		String(nom)
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '')
+
+	/**
+	 * @param {Record<string, any> | undefined} properties
+	 * @param {...string} intitules
+	 */
+	function propriete(properties, ...intitules) {
+		const voulus = intitules.map(rapprocher)
+		for (const [nom, valeur] of Object.entries(properties ?? {})) {
+			if (voulus.includes(rapprocher(nom))) return valeur
+		}
+		return undefined
+	}
+
 	for (const page of pages) {
 		if (!coche(page.properties?.Visible)) continue
 		const titre = texte(page.properties?.Titre)
@@ -226,7 +271,12 @@ async function main() {
 			images: [],
 			cles: [],
 			featured: coche(page.properties?.['À la une']),
-			volunteers: nombre(page.properties?.['Bénévoles'])
+			volunteers: nombre(page.properties?.['Bénévoles']),
+			// Recopié dans l'instantané : sans lui, une panne de Notion ferait
+			// réapparaître dans l'espace presse une action qu'on en avait sortie.
+			exclureDePresse: coche(
+				propriete(page.properties, 'Exclure de l’espace presse', 'Hors presse', 'Exclure presse')
+			)
 		}
 		nouvelles.push(action)
 
@@ -235,9 +285,10 @@ async function main() {
 
 		for (const [i, url] of urls.entries()) {
 			const cle = cleDuFichier(url)
-			// Le rang est dans le nom : deux photos d'une même action ne peuvent
-			// pas se recouvrir, et le dossier reste lisible à l'œil.
-			const fichier = `/evenements/${quand}-${slug(titre)}-${i + 1}.webp`
+			// Le rang et l'identifiant de la fiche sont dans le nom : deux photos
+			// d'une même action ne peuvent pas se recouvrir, et deux actions de
+			// même date et de même titre non plus.
+			const fichier = nomDeFichier(quand, titre, page.id, i)
 			const chemin = join(RACINE, 'static', fichier)
 
 			if (precedente?.cles?.[i] === cle && precedente.images[i] === fichier && existsSync(chemin)) {
@@ -267,7 +318,7 @@ async function main() {
 				// `.rotate()` sans angle applique l'orientation EXIF : une photo
 				// prise au téléphone en portrait arrivait couchée.
 				.rotate()
-				// `withoutEnlargement` : une photo déjà plus petite que 1200 px
+				// `withoutEnlargement` : une photo déjà plus petite que 2000 px
 				// n'est pas agrandie, ce qui ne ferait qu'alourdir le dépôt.
 				.resize({ width: LARGEUR, withoutEnlargement: true })
 				.webp({ quality: QUALITE })

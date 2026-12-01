@@ -57,7 +57,7 @@ const fr: Contenu = {
 	description:
 		'Pourquoi des centaines de chercheurs, et les dirigeants des laboratoires eux-mêmes, alertent sur un risque d’extinction lié à l’intelligence artificielle, et ce qu’il est possible de faire.',
 	eyebrow: 'Comprendre',
-	lede: 'Les grands laboratoires d’intelligence artificielle ont un objectif affiché : construire des systèmes capables d’agir seuls, sans qu’un humain les dirige. Plusieurs de leurs dirigeants estiment que de tels systèmes pourraient arriver avant 2030. Personne, aujourd’hui, ne sait garantir qu’une intelligence artificielle de ce niveau resterait sous contrôle humain.',
+	lede: 'Les grands laboratoires d’intelligence artificielle ont un objectif affiché : construire des systèmes plus compétents que l’humain sur presque toutes les tâches, capables d’agir sans direction humaine et de travailler bien plus vite que nous. C’est ce qu’ils appellent la superintelligence, et plusieurs de leurs dirigeants l’estiment possible avant 2030. Personne, aujourd’hui, ne sait comment garder sous contrôle une intelligence de ce niveau.',
 	declaration: {
 		titre: 'Ce n’est pas une inquiétude marginale',
 		citation:
@@ -85,7 +85,7 @@ const fr: Contenu = {
 			'Un système d’intelligence artificielle moderne n’est pas programmé ligne par ligne, comme un logiciel ordinaire. Il est entraîné.',
 		avant: [
 			'On lui montre d’énormes quantités de données, et il ajuste tout seul des milliards de paramètres jusqu’à produire les bons résultats. Personne, pas même ses concepteurs, ne sait <a href=\"https://www.anthropic.com/news/mapping-mind-language-model\" target=\"_blank\" rel=\"noopener noreferrer\">lire le détail de ce qu’il a appris<span class=\"en-anglais\">\u00a0(en anglais)</span></a>.',
-			'De là, deux difficultés. La première : on ne sait pas lui <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">fixer le bon objectif<span class=\"en-anglais\">\u00a0(en anglais)</span></a> de façon fiable. La seconde : quel que soit son objectif, un système assez capable écarte de lui-même ce qui pourrait l’arrêter, quitte à <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">mentir ou à se dupliquer<span class=\"en-anglais\">\u00a0(en anglais)</span></a>. Chacune suffit à la catastrophe, et on ne sait supprimer ni l’une ni l’autre.'
+			'De là, deux difficultés. La première : on ne sait pas garantir que <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">le but qu’il poursuit vraiment est celui qu’on voulait lui donner<span class=\"en-anglais\">\u00a0(en anglais)</span></a>. La seconde : quel que soit son objectif, un système assez capable écarte de lui-même ce qui pourrait l’arrêter, quitte à <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">mentir ou à se dupliquer<span class=\"en-anglais\">\u00a0(en anglais)</span></a>. Chacune suffit à la catastrophe, et on ne sait supprimer ni l’une ni l’autre.'
 		],
 		observe: {
 			resume: 'Des comportements déjà observés en test',
@@ -145,7 +145,7 @@ const en: Contenu = {
 	description:
 		'Why hundreds of researchers, and the heads of the laboratories themselves, warn of an extinction risk from artificial intelligence, and what can be done about it.',
 	eyebrow: 'Understand',
-	lede: 'The major artificial intelligence laboratories have a stated goal: to build systems that can act on their own, with no human directing them. Several of their leaders expect such systems before 2030. Nobody today knows how to guarantee that an artificial intelligence at that level would stay under human control.',
+	lede: 'The major artificial intelligence laboratories have a stated goal: to build systems more capable than humans at almost every task, able to act without human direction and to work far faster than we do. This is what they call superintelligence, and several of their leaders expect it before 2030. Nobody today knows how to keep an intelligence at that level under control.',
 	declaration: {
 		titre: 'This is not a fringe worry',
 		// Le texte d'origine de la déclaration, en anglais. Il sert déjà, mot
@@ -173,7 +173,7 @@ const en: Contenu = {
 			'A modern artificial intelligence system is not programmed line by line, like ordinary software. It is trained.',
 		avant: [
 			'It is shown enormous quantities of data, and it adjusts billions of parameters by itself until it produces the right results. Nobody, not even the people who built it, can <a href=\"https://www.anthropic.com/news/mapping-mind-language-model\" target=\"_blank\" rel=\"noopener noreferrer\">read the detail of what it has learned</a>.',
-			'Two difficulties follow. First: we do not know how to <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">set the right objective</a> reliably. Second: whatever its objective, a capable enough system will set aside whatever could stop it, including by <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">lying or copying itself elsewhere</a>. Either one is enough for a catastrophe, and we know how to remove neither.'
+			'Two difficulties follow. First: we cannot guarantee that <a href=\"https://deepmind.google/discover/blog/how-undesired-goals-can-arise-with-correct-rewards/\" target=\"_blank\" rel=\"noopener noreferrer\">the goal it actually pursues is the one we meant to give it</a>. Second: whatever its objective, a capable enough system will set aside whatever could stop it, including by <a href=\"https://arxiv.org/abs/2412.04984\" target=\"_blank\" rel=\"noopener noreferrer\">lying or copying itself elsewhere</a>. Either one is enough for a catastrophe, and we know how to remove neither.'
 		],
 		observe: {
 			resume: 'Behaviour already observed in testing',

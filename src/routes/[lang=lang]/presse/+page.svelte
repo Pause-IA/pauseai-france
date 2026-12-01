@@ -378,6 +378,10 @@
 		</Card>
 	</section>
 
+	<p class="ressources-lien">
+		<a href="{prefix}/presse/ressources">{t.presse.ressources_link}</a>
+	</p>
+
 	<section class="press-releases-section">
 		<h2 id="press-releases-top">{t.presse.releases_title}</h2>
 
@@ -698,6 +702,19 @@
 </Page>
 
 <style>
+	.ressources-lien {
+		margin: 0 0 2rem;
+		font-weight: 700;
+	}
+
+	.ressources-lien a {
+		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-color: var(--brand);
+		text-decoration-thickness: 0.09em;
+		text-underline-offset: 0.18em;
+	}
+
 	/* Contact section */
 	.contact-section {
 		margin-bottom: 3rem;

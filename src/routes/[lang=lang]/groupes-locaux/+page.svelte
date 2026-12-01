@@ -1,5 +1,6 @@
 <script lang="ts">
 	import RetourAgir from '$components/RetourAgir.svelte'
+	import Visionneuse from '$components/Visionneuse.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { Page } from '$components/ui'
 	import Button from '$components/Button.svelte'
@@ -18,7 +19,8 @@
 		FileText,
 		Clock,
 		ChevronLeft,
-		ChevronRight
+		ChevronRight,
+		X
 	} from 'lucide-svelte'
 	import type { ComponentType } from 'svelte'
 	import {
@@ -72,7 +74,7 @@
 	// Les photos sont maintenant versionnées dans static/evenements/ par
 	// scripts/photos-evenements.mjs, donc servies par un chemin RELATIF. Le CDN
 	// sait les transformer aussi, et c'est utile : la vignette de la frise en
-	// demande 400 px là où le fichier versionné en fait 1200. Mais il n'existe
+	// demande 400 px là où le fichier versionné en fait 2000. Mais il n'existe
 	// pas devant le serveur de développement, d'où le `DEV`.
 	function cdnImg(url: string, w: number, fit?: 'cover'): string {
 		if (!url) return url
@@ -90,6 +92,12 @@
 		const cur = galleryIdx[id] ?? 0
 		galleryIdx = { ...galleryIdx, [id]: (cur + dir + len) % len }
 	}
+
+	// Visionneuse plein écran : composant partagé avec l'espace presse, pour que
+	// les deux pages ne divergent pas.
+	let visionneuse: Visionneuse
+	const ouvrirPlein = (images: string[], i: number, titre: string) =>
+		visionneuse.ouvrir(images, i, titre)
 
 	// Icône selon le type d'action, pour un repérage visuel rapide.
 	function typeIcon(t: string): ComponentType {
@@ -166,6 +174,16 @@
 	// plus récentes, puis un bouton déroule le reste.
 	const PAST_PREVIEW = 8
 	let showAllPast = false
+	// La description d'une action de la frise est ramenée à deux lignes pour ne
+	// pas noyer la liste. Sans bouton, le reste du texte était simplement
+	// inatteignable : on ouvre donc la carte au clic, et on ne propose le bouton
+	// que lorsqu'il y a vraiment de la suite à lire.
+	const LONGUEUR_DESC_COURTE = 130
+	let depliees: Record<string, boolean> = {}
+	function basculerDesc(id: string) {
+		depliees = { ...depliees, [id]: !depliees[id] }
+	}
+
 	$: pastShown = showAllPast ? pastAll : pastAll.slice(0, PAST_PREVIEW)
 
 	function fmtDate(d: string): string {
@@ -395,151 +413,187 @@
 				{/if}
 			</div>
 
-			<div class="section-title-row">
-				<Megaphone size="1.2em" class="section-icon" />
-				<h2>{isEn ? 'Recent actions' : 'Actions passées'}</h2>
-			</div>
+			<!-- Section nommée pour qu'on puisse y renvoyer directement :
+			     /groupes-locaux#actions. L'adresse circule hors du site (réseaux,
+			     messages aux bénévoles), donc l'ancre fait partie du contrat. -->
+			<section id="actions" aria-labelledby="titre-actions">
+				<div class="section-title-row">
+					<Megaphone size="1.2em" class="section-icon" />
+					<h2 id="titre-actions">{isEn ? 'Recent actions' : 'Actions passées'}</h2>
+				</div>
 
-			<!-- Frise chronologique : un rail unique, les actions « à la une » en grands nœuds -->
-			<div class="timeline">
-				{#each pastShown as e (e.id)}
-					{@const gi = galleryIdx[e.id] ?? 0}
-					<div class="tl-item" class:featured={e.featured}>
-						<div class="tl-rail">
-							<time class="tl-date" datetime={e.date}>{fmtDate(e.date)}</time>
-							{#if e.city}<span class="tl-city">{e.city}</span>{/if}
-						</div>
-						<div class="tl-marker" aria-hidden="true">
-							<span class="tl-dot">
-								{#if e.featured}<svelte:component this={typeIcon(e.type)} size="0.85em" />{/if}
-							</span>
-						</div>
-						<div class="tl-card">
-							{#if e.featured && e.images.length}
-								<div class="feature-main">
-									<div
-										class="feature-main-bg"
-										style="background-image:url('{cdnImg(e.images[gi], 1100)}')"
-									></div>
-									<img
-										src={cdnImg(e.images[gi], 1100)}
-										data-raw={e.images[gi]}
-										on:error={cdnFallback}
-										alt={e.images.length > 1
-											? `${e.title} (${gi + 1}/${e.images.length})`
-											: e.title}
-										loading="lazy"
-										decoding="async"
-									/>
-									{#if e.images.length > 1}
-										<button
-											class="gallery-nav prev"
-											on:click={() => {
-												galStep(e.id, e.images.length, -1)
-											}}
-											aria-label={isEn ? 'Previous photo' : 'Photo précédente'}
-										>
-											<ChevronLeft size="1.2em" />
-										</button>
-										<button
-											class="gallery-nav next"
-											on:click={() => {
-												galStep(e.id, e.images.length, 1)
-											}}
-											aria-label={isEn ? 'Next photo' : 'Photo suivante'}
-										>
-											<ChevronRight size="1.2em" />
-										</button>
-										<span class="gallery-counter">{gi + 1}/{e.images.length}</span>
-									{/if}
-								</div>
-								{#if e.images.length > 1}
-									<div class="feature-thumbs">
-										{#each e.images.slice(0, 5) as src, idx}
-											<button
-												class="feature-thumb"
-												class:active={idx === gi}
-												on:click={() => (galleryIdx = { ...galleryIdx, [e.id]: idx })}
-												aria-label={`${e.title}, photo ${idx + 1}`}
-											>
-												<img
-													src={cdnImg(src, 240, 'cover')}
-													data-raw={src}
-													on:error={cdnFallback}
-													alt=""
-													loading="lazy"
-													decoding="async"
-												/>
-											</button>
-										{/each}
-									</div>
-								{/if}
-							{:else if !e.featured}
-								<div class="tl-thumb">
-									{#if e.images.length}
+				<!-- Frise chronologique : un rail unique, les actions « à la une » en grands nœuds -->
+				<div class="timeline">
+					{#each pastShown as e (e.id)}
+						{@const gi = galleryIdx[e.id] ?? 0}
+						<div class="tl-item" class:featured={e.featured}>
+							<div class="tl-rail">
+								<time class="tl-date" datetime={e.date}>{fmtDate(e.date)}</time>
+								{#if e.city}<span class="tl-city">{e.city}</span>{/if}
+							</div>
+							<div class="tl-marker" aria-hidden="true">
+								<span class="tl-dot">
+									{#if e.featured}<svelte:component this={typeIcon(e.type)} size="0.85em" />{/if}
+								</span>
+							</div>
+							<div class="tl-card">
+								{#if e.featured && e.images.length}
+									<div class="feature-main">
+										<div
+											class="feature-main-bg"
+											style="background-image:url('{cdnImg(e.images[gi], 1100)}')"
+										></div>
 										<img
-											class="tl-thumb-img"
-											src={cdnImg(e.images[0], 400)}
-											data-raw={e.images[0]}
+											src={cdnImg(e.images[gi], 1100)}
+											data-raw={e.images[gi]}
 											on:error={cdnFallback}
-											alt={e.title}
+											alt={e.images.length > 1
+												? `${e.title} (${gi + 1}/${e.images.length})`
+												: e.title}
 											loading="lazy"
 											decoding="async"
 										/>
-									{:else}
-										<span class="tl-thumb-icon" aria-hidden="true">
-											<svelte:component this={typeIcon(e.type)} size="1.6rem" />
+										<button
+											class="zoom"
+											on:click={() => ouvrirPlein(e.images, gi, e.title)}
+											aria-label={isEn ? 'View full screen' : 'Voir en plein écran'}
+										></button>
+										{#if e.images.length > 1}
+											<button
+												class="gallery-nav prev"
+												on:click={() => {
+													galStep(e.id, e.images.length, -1)
+												}}
+												aria-label={isEn ? 'Previous photo' : 'Photo précédente'}
+											>
+												<ChevronLeft size="1.2em" />
+											</button>
+											<button
+												class="gallery-nav next"
+												on:click={() => {
+													galStep(e.id, e.images.length, 1)
+												}}
+												aria-label={isEn ? 'Next photo' : 'Photo suivante'}
+											>
+												<ChevronRight size="1.2em" />
+											</button>
+											<span class="gallery-counter">{gi + 1}/{e.images.length}</span>
+										{/if}
+									</div>
+									{#if e.images.length > 1}
+										<div class="feature-thumbs">
+											{#each e.images.slice(0, 5) as src, idx}
+												<button
+													class="feature-thumb"
+													class:active={idx === gi}
+													on:click={() => (galleryIdx = { ...galleryIdx, [e.id]: idx })}
+													aria-label={`${e.title}, photo ${idx + 1}`}
+												>
+													<img
+														src={cdnImg(src, 240, 'cover')}
+														data-raw={src}
+														on:error={cdnFallback}
+														alt=""
+														loading="lazy"
+														decoding="async"
+													/>
+												</button>
+											{/each}
+										</div>
+									{/if}
+								{:else if !e.featured}
+									<div class="tl-thumb">
+										{#if e.images.length}
+											<button
+												class="zoom"
+												on:click={() => ouvrirPlein(e.images, 0, e.title)}
+												aria-label={isEn ? 'View full screen' : 'Voir en plein écran'}
+											></button>
+											<img
+												class="tl-thumb-img"
+												src={cdnImg(e.images[0], 400)}
+												data-raw={e.images[0]}
+												on:error={cdnFallback}
+												alt={e.title}
+												loading="lazy"
+												decoding="async"
+											/>
+										{:else}
+											<span class="tl-thumb-icon" aria-hidden="true">
+												<svelte:component this={typeIcon(e.type)} size="1.6rem" />
+											</span>
+										{/if}
+									</div>
+								{/if}
+								<div class="tl-body">
+									<span class="tl-meta">
+										{#if e.type}
+											<span class="tl-tag">
+												<svelte:component this={typeIcon(e.type)} size="0.78em" />
+												{e.type}
+											</span>
+										{/if}
+										<span class="tl-when">{fmtDate(e.date)}{e.city ? ` · ${e.city}` : ''}</span>
+									</span>
+									<h3 class="tl-title">{e.title}</h3>
+									{#if e.volunteers > 0}
+										<span class="volunteers">
+											<Users size="0.9em" />
+											{e.volunteers}
+											{isEn ? (e.volunteers > 1 ? 'volunteers' : 'volunteer') : 'bénévoles'}
 										</span>
+									{/if}
+									{#if e.description}
+										<p class="tl-desc" class:deplie={depliees[e.id]} id={`desc-${e.id}`}>
+											{e.description}
+										</p>
+										{#if !e.featured && e.description.length > LONGUEUR_DESC_COURTE}
+											<button
+												type="button"
+												class="tl-plus"
+												aria-expanded={!!depliees[e.id]}
+												aria-controls={`desc-${e.id}`}
+												on:click={() => basculerDesc(e.id)}
+											>
+												{depliees[e.id]
+													? isEn
+														? 'Show less'
+														: 'Réduire'
+													: isEn
+														? 'Read more'
+														: 'Lire la suite'}
+											</button>
+										{/if}
+									{/if}
+									{#if e.url}
+										<a
+											class="tl-link"
+											href={e.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label={`${isEn ? 'Read more' : 'En savoir plus'} : ${e.title}`}
+										>
+											{isEn ? 'Read more ↗' : 'En savoir plus ↗'}
+										</a>
 									{/if}
 								</div>
-							{/if}
-							<div class="tl-body">
-								<span class="tl-meta">
-									{#if e.type}
-										<span class="tl-tag">
-											<svelte:component this={typeIcon(e.type)} size="0.78em" />
-											{e.type}
-										</span>
-									{/if}
-									<span class="tl-when">{fmtDate(e.date)}{e.city ? ` · ${e.city}` : ''}</span>
-								</span>
-								<h3 class="tl-title">{e.title}</h3>
-								{#if e.volunteers > 0}
-									<span class="volunteers">
-										<Users size="0.9em" />
-										{e.volunteers}
-										{isEn ? (e.volunteers > 1 ? 'volunteers' : 'volunteer') : 'bénévoles'}
-									</span>
-								{/if}
-								{#if e.description}<p class="tl-desc">{e.description}</p>{/if}
-								{#if e.url}
-									<a
-										class="tl-link"
-										href={e.url}
-										target="_blank"
-										rel="noopener noreferrer"
-										aria-label={`${isEn ? 'Read more' : 'En savoir plus'} : ${e.title}`}
-									>
-										{isEn ? 'Read more ↗' : 'En savoir plus ↗'}
-									</a>
-								{/if}
 							</div>
 						</div>
-					</div>
-				{/each}
-			</div>
+					{/each}
+				</div>
 
-			{#if pastAll.length > PAST_PREVIEW}
-				<button class="show-all-btn" on:click={() => (showAllPast = !showAllPast)}>
-					{#if showAllPast}
-						{isEn ? 'Show less' : 'Voir moins'}
-					{:else}
-						{isEn
-							? `See all actions (${pastAll.length})`
-							: `Voir toutes les actions (${pastAll.length})`}
-					{/if}
-				</button>
-			{/if}
+				{#if pastAll.length > PAST_PREVIEW}
+					<button class="show-all-btn" on:click={() => (showAllPast = !showAllPast)}>
+						{#if showAllPast}
+							{isEn ? 'Show less' : 'Voir moins'}
+						{:else}
+							{isEn
+								? `See all actions (${pastAll.length})`
+								: `Voir toutes les actions (${pastAll.length})`}
+						{/if}
+					</button>
+				{/if}
+			</section>
 		</section>
 	{/if}
 
@@ -563,6 +617,8 @@
 
 	<RetourAgir lang={data.lang} />
 </Page>
+
+<Visionneuse bind:this={visionneuse} {isEn} />
 
 <style>
 	/* Repère de temps de fin de page : volontairement sobre (pas de carte, pas
@@ -923,7 +979,39 @@
 		filter: brightness(0.95);
 	}
 
+	/* ── Visionneuse plein écran ─────────────────────────────────────────
+	   Le déclencheur est un bouton transparent posé sur la photo, et non la
+	   photo elle-même : l'image garde sa mise en page, et le clavier obtient
+	   une cible réelle. Les flèches de galerie restent au-dessus. */
+	.zoom {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
+	}
+
+	.zoom:focus-visible {
+		outline: 2px solid var(--brand);
+		outline-offset: -4px;
+	}
+
+	.feature-main .gallery-nav,
+	.feature-main .gallery-counter {
+		z-index: 2;
+	}
+
 	/* ── Actions passées ──────────────────────────────────────────────── */
+
+	/* Sans cette marge, l'arrivée par #actions place le titre sous l'en-tête
+	   collant et le lecteur croit avoir atterri au mauvais endroit. */
+	#actions {
+		scroll-margin-top: 5.5rem;
+	}
 
 	.past-section {
 		margin-bottom: 5rem;
@@ -1161,8 +1249,36 @@
 		line-height: 1.45;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
+	}
+
+	/* Dépliée, la description se lit en entier : on retire la limite de lignes. */
+	.tl-item:not(.featured) .tl-desc.deplie {
+		display: block;
+		-webkit-line-clamp: none;
+		line-clamp: none;
+		overflow: visible;
+	}
+
+	.tl-plus {
+		align-self: flex-start;
+		padding: 0;
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: var(--accent);
+		background: none;
+		border: 0;
+		cursor: pointer;
+		text-decoration: underline;
+		text-decoration-color: var(--brand);
+		text-decoration-thickness: 0.09em;
+		text-underline-offset: 0.18em;
+	}
+
+	.tl-plus:hover {
+		text-decoration-color: var(--accent);
 	}
 
 	.tl-link {
