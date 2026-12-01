@@ -170,7 +170,8 @@ async function fiches() {
 /**
  * @typedef {{ id: string, title: string, date: string, city: string, type: string,
  *   url: string, time: string, place: string, description: string, images: string[],
- *   cles: string[], featured: boolean, volunteers: number }} Action
+ *   cles: string[], featured: boolean, volunteers: number,
+ *   exclureDePresse: boolean }} Action
  */
 
 async function main() {
@@ -226,7 +227,10 @@ async function main() {
 			images: [],
 			cles: [],
 			featured: coche(page.properties?.['À la une']),
-			volunteers: nombre(page.properties?.['Bénévoles'])
+			volunteers: nombre(page.properties?.['Bénévoles']),
+			// Recopié dans l'instantané : sans lui, une panne de Notion ferait
+			// réapparaître dans l'espace presse une action qu'on en avait sortie.
+			exclureDePresse: coche(page.properties?.['Exclure de l’espace presse'])
 		}
 		nouvelles.push(action)
 

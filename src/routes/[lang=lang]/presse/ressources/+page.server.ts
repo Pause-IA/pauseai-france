@@ -1,4 +1,5 @@
 import { getLocalEvents } from '$lib/notion'
+import { actionsPourLaPresse } from '$lib/presse'
 import type { PageServerLoad } from './$types'
 
 // Non prérendu, comme /presse : une action ajoutée dans Notion doit apparaître
@@ -11,16 +12,7 @@ export const load: PageServerLoad = async () => {
 	// Les photos de la page des groupes locaux, les plus récentes d'abord. Rien
 	// à tenir à jour ici : ajouter une action dans Notion la met du même coup à
 	// disposition de la presse.
-	const actions = events
-		.filter((e) => e.images?.length)
-		.sort((a, b) => b.date.localeCompare(a.date))
-		.map((e) => ({
-			id: e.id,
-			title: e.title,
-			city: e.city,
-			date: e.date,
-			images: e.images
-		}))
+	const actions = actionsPourLaPresse(events)
 
 	return { actions }
 }

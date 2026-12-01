@@ -139,6 +139,10 @@ export interface LocalEvent {
 	description: string
 	/** Une ou plusieurs photos (la colonne Notion « Image » accepte plusieurs fichiers). */
 	images: string[]
+	/** Case Notion « Exclure de l'espace presse » : cochée, les photos de
+	 *  l'action restent sur le site mais ne sont pas proposées aux journalistes.
+	 *  Prévu pour un portrait où une personne est nettement reconnaissable. */
+	exclureDePresse: boolean
 	/** Action « à la une » : affichée plus grande, avec galerie. */
 	featured: boolean
 	/** Nombre de bénévoles présents (facultatif, affiché si > 0). */
@@ -797,6 +801,7 @@ interface ActionVersionnee {
 	cles: string[]
 	featured: boolean
 	volunteers: number
+	exclureDePresse?: boolean
 }
 
 /** Instantané des actions versionné dans le dépôt, produit par
@@ -818,6 +823,10 @@ function actionsDeSecours(): LocalEvent[] {
 			place: a.place,
 			description: a.description,
 			images: a.images,
+			// Repli prudent : un instantané antérieur à la colonne ne dit rien de
+			// l'exclusion. Une photo absente à tort de l'espace presse ne coûte
+			// rien ; une photo présente à tort ne se rattrape pas.
+			exclureDePresse: a.exclureDePresse ?? true,
 			featured: a.featured,
 			volunteers: a.volunteers,
 			visible: true
@@ -856,6 +865,10 @@ export async function getLocalEvents(): Promise<LocalEvent[]> {
 					// build n'est pas encore versionnée : on sert alors l'URL Notion,
 					// valable jusqu'au déploiement suivant.
 					images: photos.get(page.id) ?? getFileUrls(page.properties.Image),
+					// Colonne absente de Notion : getCheckbox renvoie false, donc les
+					// photos restent disponibles. C'est le comportement d'avant,
+					// ajouter la colonne ne change rien tant que rien n'est coché.
+					exclureDePresse: getCheckbox(page.properties['Exclure de l’espace presse']),
 					featured: getCheckbox(page.properties['À la une']),
 					volunteers: getNumber(page.properties['Bénévoles']),
 					visible

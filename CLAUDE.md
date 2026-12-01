@@ -211,6 +211,38 @@ sur le site. **Ces deux règles sont appliquées à l'import**, pas seulement da
 Notion. Vérifié par `tests/groupesLocaux.test.ts` (données versionnées) et
 `tests/groupesLocauxNotion.test.ts` (import, sans appel réseau).
 
+#### Espace presse : logos et photos (`/{lang}/presse/ressources`)
+
+Les logos sont des fichiers versionnés (`static/presse/logos/`). Les photos
+sont **celles des actions de la page des groupes locaux**, reprises
+automatiquement : rien à tenir à jour en double, une action ajoutée dans Notion
+est du même coup proposée aux journalistes.
+
+**Une action peut être sortie de l'espace presse sans disparaître du site** :
+colonne Notion à cocher « Exclure de l'espace presse », pensée pour une photo où
+une personne est nettement reconnaissable. Cochée, les photos restent sur
+`/groupes-locaux` et ne sont plus proposées à la reprise. La règle tient dans
+`actionsPourLaPresse()` (`src/lib/presse.ts`), testée par `tests/presse.test.ts`.
+Le drapeau est **recopié dans l'instantané** par `photos-evenements.mjs` : sans
+cela, une panne de Notion ferait réapparaître une action qu'on en avait sortie.
+Un instantané antérieur à la colonne ne dit rien, et vaut alors exclusion : une
+photo absente à tort de l'espace presse ne coûte rien, une photo présente à tort
+ne se rattrape pas.
+
+Licence : les photos **ne sont pas** sous la licence CC-BY du site. Une licence
+Creative Commons ne couvre que le droit d'auteur, pas le droit à l'image des
+personnes photographiées, et elle est irrévocable. La page annonce donc un usage
+éditorial avec la mention « Photo : Pause IA », sans publicité ni revente. Le
+crédit est aussi inscrit dans le fichier (métadonnées XMP) par
+`scripts/credits-photos.mjs`, lancé par `pnpm build` : un filigrane visible se
+fait recadrer ou fait écarter la photo, les métadonnées sont lues par les outils
+de rédaction. Une photo déjà créditée n'est jamais retraitée, un WebP réencodé à
+chaque déploiement finirait par s'abîmer.
+
+**Attention à `static/_redirects`** : la règle `/presse/*` est forcée (`301!`),
+donc tout fichier servi sous `/presse/` a besoin d'une exception avant elle,
+sans quoi il part vers une page de langue qui n'existe pas.
+
 #### Local groups → Discord #bienvenue (`/api/bienvenue-groupe-local`)
 
 When someone fills the Notion form « Inscriptions aux groupes locaux », a Notion database automation (« Send webhook », configured by an admin, no personal token) POSTs the new row here; the endpoint posts one line in Discord #bienvenue: `bob_dupont souhaite rejoindre un groupe local dans le département "Ain" (01)`.
