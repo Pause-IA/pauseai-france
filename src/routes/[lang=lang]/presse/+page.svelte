@@ -399,27 +399,9 @@
 		</Card>
 	</section>
 
-	<section class="kit-section" id="logos" aria-labelledby="titre-logos">
-		<Card>
-			<h2 id="titre-logos">{t.presse.kit_title}</h2>
-			<p class="kit-note">{t.presse.kit_note}</p>
-			<ul class="kit-logos">
-				{#each logos as l (l.base)}
-					<li>
-						<div class="kit-apercu" class:sombre={l.sombre}>
-							<img src="/presse/logos/{l.base}-600.png" alt={l.nom} loading="lazy" />
-						</div>
-						<p class="kit-usage">{l.usage}</p>
-						<p class="kit-liens">
-							<a href="/presse/logos/{l.base}.png" download>{t.presse.kit_full}</a>
-							<a href="/presse/logos/{l.base}-600.png" download>{t.presse.kit_small}</a>
-						</p>
-					</li>
-				{/each}
-			</ul>
-			<p class="kit-regles">{t.presse.kit_rules}</p>
-		</Card>
-	</section>
+	<p class="ressources-lien">
+		<a href="{prefix}/presse/ressources">{t.presse.ressources_link}</a>
+	</p>
 
 	<section class="press-releases-section">
 		<h2 id="press-releases-top">{t.presse.releases_title}</h2>
@@ -741,73 +723,17 @@
 </Page>
 
 <style>
-	/* Kit presse */
-	.kit-note {
-		margin: 0 0 1.1rem;
-		color: var(--text-2);
-	}
-
-	.kit-logos {
-		display: grid;
-		gap: 1rem;
-		grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.kit-apercu {
-		display: flex;
-		/* Hauteur commune : le symbole est carré et les verrouillages très
-		   larges, sans quoi la pastille occupait trois fois la case des autres. */
-		height: 4.5rem;
-		align-items: center;
-		justify-content: center;
-		padding: 0.75rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		background: var(--fond-logo);
-	}
-
-	/* Le logo à poser sur fond sombre est invisible sur blanc : son aperçu
-	   prend le bleu nuit de la charte, sinon la case paraît vide. */
-	.kit-apercu.sombre {
-		background: var(--surface-sombre);
-		border-color: var(--surface-sombre);
-	}
-
-	.kit-apercu img {
-		max-width: 100%;
-		max-height: 100%;
-		object-fit: contain;
-	}
-
-	.kit-usage {
-		margin: 0.5rem 0 0.15rem;
-		font-size: 0.82rem;
-		color: var(--text-2);
-	}
-
-	.kit-liens {
-		display: flex;
-		gap: 0.75rem;
-		margin: 0;
-		font-size: 0.82rem;
+	.ressources-lien {
+		margin: 0 0 2rem;
 		font-weight: 700;
 	}
 
-	.kit-liens a {
+	.ressources-lien a {
 		color: var(--accent);
 		text-decoration: underline;
 		text-decoration-color: var(--brand);
 		text-decoration-thickness: 0.09em;
 		text-underline-offset: 0.18em;
-	}
-
-	.kit-regles {
-		margin: 1.1rem 0 0;
-		font-size: 0.82rem;
-		color: var(--text-2);
 	}
 
 	/* Contact section */
