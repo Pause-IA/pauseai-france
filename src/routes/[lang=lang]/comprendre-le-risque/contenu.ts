@@ -57,7 +57,7 @@ const fr: Contenu = {
 	description:
 		'Pourquoi des centaines de chercheurs, et les dirigeants des laboratoires eux-mêmes, alertent sur un risque d’extinction lié à l’intelligence artificielle, et ce qu’il est possible de faire.',
 	eyebrow: 'Comprendre',
-	lede: 'Les grands laboratoires d’intelligence artificielle ont un objectif affiché : construire des systèmes capables d’agir seuls, sans qu’un humain les dirige. Plusieurs de leurs dirigeants estiment que de tels systèmes pourraient arriver avant 2030. Personne, aujourd’hui, ne sait garantir qu’une intelligence artificielle de ce niveau resterait sous contrôle humain.',
+	lede: 'Les grands laboratoires d’intelligence artificielle ont un objectif affiché : construire des systèmes plus compétents que l’humain sur presque toutes les tâches, capables d’agir sans direction humaine et de travailler bien plus vite que nous. C’est ce qu’ils appellent la superintelligence, et plusieurs de leurs dirigeants l’estiment possible avant 2030. Personne, aujourd’hui, ne sait comment garder sous contrôle une intelligence de ce niveau.',
 	declaration: {
 		titre: 'Ce n’est pas une inquiétude marginale',
 		citation:
@@ -145,7 +145,7 @@ const en: Contenu = {
 	description:
 		'Why hundreds of researchers, and the heads of the laboratories themselves, warn of an extinction risk from artificial intelligence, and what can be done about it.',
 	eyebrow: 'Understand',
-	lede: 'The major artificial intelligence laboratories have a stated goal: to build systems that can act on their own, with no human directing them. Several of their leaders expect such systems before 2030. Nobody today knows how to guarantee that an artificial intelligence at that level would stay under human control.',
+	lede: 'The major artificial intelligence laboratories have a stated goal: to build systems more capable than humans at almost every task, able to act without human direction and to work far faster than we do. This is what they call superintelligence, and several of their leaders expect it before 2030. Nobody today knows how to keep an intelligence at that level under control.',
 	declaration: {
 		titre: 'This is not a fringe worry',
 		// Le texte d'origine de la déclaration, en anglais. Il sert déjà, mot
