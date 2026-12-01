@@ -743,14 +743,14 @@
 <style>
 	/* Kit presse */
 	.kit-note {
-		margin: 0 0 1.5rem;
+		margin: 0 0 1.1rem;
 		color: var(--text-2);
 	}
 
 	.kit-logos {
 		display: grid;
-		gap: 1.5rem;
-		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: 1rem;
+		grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -760,10 +760,10 @@
 		display: flex;
 		/* Hauteur commune : le symbole est carré et les verrouillages très
 		   larges, sans quoi la pastille occupait trois fois la case des autres. */
-		height: 7.5rem;
+		height: 4.5rem;
 		align-items: center;
 		justify-content: center;
-		padding: 1.25rem;
+		padding: 0.75rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
 		background: var(--fond-logo);
@@ -783,16 +783,16 @@
 	}
 
 	.kit-usage {
-		margin: 0.6rem 0 0.2rem;
-		font-size: 0.92rem;
+		margin: 0.5rem 0 0.15rem;
+		font-size: 0.82rem;
 		color: var(--text-2);
 	}
 
 	.kit-liens {
 		display: flex;
-		gap: 0.9rem;
+		gap: 0.75rem;
 		margin: 0;
-		font-size: 0.9rem;
+		font-size: 0.82rem;
 		font-weight: 700;
 	}
 
@@ -805,8 +805,8 @@
 	}
 
 	.kit-regles {
-		margin: 1.5rem 0 0;
-		font-size: 0.92rem;
+		margin: 1.1rem 0 0;
+		font-size: 0.82rem;
 		color: var(--text-2);
 	}
 
