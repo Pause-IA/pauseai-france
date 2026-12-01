@@ -205,6 +205,28 @@ async function main() {
 		return
 	}
 
+	// Même tolérance que src/lib/notion.ts sur le nom de la colonne : accents,
+	// casse et ponctuation ignorés, plusieurs intitulés acceptés.
+	/** @param {unknown} nom */
+	const rapprocher = (nom) =>
+		String(nom)
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '')
+
+	/**
+	 * @param {Record<string, any> | undefined} properties
+	 * @param {...string} intitules
+	 */
+	function propriete(properties, ...intitules) {
+		const voulus = intitules.map(rapprocher)
+		for (const [nom, valeur] of Object.entries(properties ?? {})) {
+			if (voulus.includes(rapprocher(nom))) return valeur
+		}
+		return undefined
+	}
+
 	for (const page of pages) {
 		if (!coche(page.properties?.Visible)) continue
 		const titre = texte(page.properties?.Titre)
@@ -230,7 +252,9 @@ async function main() {
 			volunteers: nombre(page.properties?.['Bénévoles']),
 			// Recopié dans l'instantané : sans lui, une panne de Notion ferait
 			// réapparaître dans l'espace presse une action qu'on en avait sortie.
-			exclureDePresse: coche(page.properties?.['Exclure de l’espace presse'])
+			exclureDePresse: coche(
+				propriete(page.properties, 'Exclure de l’espace presse', 'Hors presse', 'Exclure presse')
+			)
 		}
 		nouvelles.push(action)
 
