@@ -7,33 +7,59 @@ description: The most useful actions to help keep AI under control, from 5 minut
 
 <script lang="ts">
   import { page } from '$app/stores'
+  import { onMount } from 'svelte'
+  import { counts } from '$lib/declaration'
   $: lang = $page.params.lang ?? 'en'
+
+  // Read at display time, never hard-coded: a frozen number goes stale
+  // silently. The card reads fine without it, so an API outage breaks nothing.
+  let signataires: number | null = null
+  onMount(async () => {
+    try {
+      const r = await fetch('/api/declaration')
+      if (!r.ok) return
+      signataires = counts(await r.json()).worldCount
+    } catch {
+      // Keep the wording without the figure.
+    }
+  })
+  const nombre = (n: number) => new Intl.NumberFormat('en-GB').format(n)
 </script>
 
-The number of people aware of AI risks is still small. You are now one of them, and **your actions carry more weight than you imagine.**
+The most powerful AI systems are being developed faster than anyone knows how to control them. Pause IA is asking for a pause on that development, long enough to put safe rules in place.
 
-You don't need to devote your life to it: here are the most useful actions, from five minutes to a deeper commitment.
+A large majority of French people want this race slowed down or better regulated: only 8% want it to go faster ([OpinionWay survey for CeSIA](https://cesia.org/fr/publications/sondage-ia-2026/), April 2026). Yet few people take action. **That is the gap you can close.**
+
+You do not need to spend hours on it: a few minutes are often enough.
+
+<a class="action-card vedette" href="/{lang}/ecrire-a-mes-elus">
+  <span class="ac-emoji">✉️</span>
+  <strong>Write to your MP</strong>
+  <small>A draft email is ready for you to personalise. A personal message from a voter in their constituency gets more attention than a generic letter.</small>
+  <span class="ac-cta">Write my message</span>
+</a>
 
 ## In a few minutes
 
 <div class="action-grid">
-  <a class="action-card primaire" href="/{lang}/ecrire-a-mes-elus">
-    <span class="ac-emoji">✉️</span>
-    <strong>Write to your representatives</strong>
-    <small>A ready-to-personalise email for your MP or your senator. It's short, and far more effective than a petition: a message from a real citizen gets read and counted.</small>
-    <em class="ac-why"><strong>Why :</strong> Representatives count the messages they receive on a topic. On AI they receive very few, so yours carries real weight.</em>
-  </a>
   <a class="action-card" href="/{lang}/declaration">
     <span class="ac-emoji">✍️</span>
-    <strong>Sign the statement</strong>
-    <small>Add your name to the call for a moratorium on the most dangerous AI systems.</small>
-    <em class="ac-why"><strong>Why :</strong> In front of a decision-maker, the number of signatures is the argument you put on the table. A call carried by thousands is no longer one association’s opinion.</em>
+    <strong>Sign the call for a pause</strong>
+    <span class="ac-duree">1 min</span>
+    <small>{#if signataires}Join the {nombre(signataires)} people calling for a pause on the development of the most dangerous AI systems. In front of a decision-maker, that number is our first argument.{:else}Add your name to the call for a pause on the development of the most dangerous AI systems. In front of a decision-maker, the number of signatures is our first argument.{/if}</small>
+    <span class="ac-cta">Sign</span>
   </a>
   <a class="action-card" href="/{lang}/dons">
     <span class="ac-emoji">💶</span>
-    <strong>Make a donation</strong>
-    <small>Every euro helps us act more, and faster.</small>
-    <em class="ac-why"><strong>Why :</strong> We live on our members and donors. Every euro buys working time, travel, campaign materials.</em>
+    <strong>Fund the campaign</strong>
+    <small>Your donation pays for travel, campaign materials and working time. Pause IA lives on donations and membership fees alone, which is what keeps it independent.</small>
+    <span class="ac-cta">Donate</span>
+  </a>
+  <a class="action-card" href="/{lang}/relayer-nos-messages">
+    <span class="ac-emoji">📣</span>
+    <strong>Share our messages</strong>
+    <small>Content shared by you reaches far more people than it does sitting on our own page.</small>
+    <span class="ac-cta">See what to share</span>
   </a>
 </div>
 
@@ -42,38 +68,36 @@ You don't need to devote your life to it: here are the most useful actions, from
 <div class="action-grid">
   <a class="action-card" href="/{lang}/rejoindre">
     <span class="ac-emoji">✊</span>
-    <strong>Join Pause AI</strong>
-    <small>Join the movement and help us grow.</small>
-    <em class="ac-why"><strong>Why :</strong> A movement is measured first by its size. That is what makes an official grant a meeting and a journalist call back.</em>
+    <strong>Become a member</strong>
+    <small>Each additional member makes our voice harder to ignore, for elected officials and journalists alike.</small>
+    <span class="ac-cta">Join</span>
   </a>
   <a class="action-card" href="/{lang}/groupes-locaux">
     <span class="ac-emoji">📍</span>
     <strong>Act near you</strong>
-    <small>Join or start a local group.</small>
-    <em class="ac-why"><strong>Why :</strong> A street action reaches people our posts never will, and the local press covers what national media ignore.</em>
+    <small>Join a local group or start your own. Street action reaches people we never meet online, and local press covers it.</small>
+    <span class="ac-cta">See the map</span>
   </a>
   <a class="action-card" href="/{lang}/fresque">
     <span class="ac-emoji">🧩</span>
-    <strong>Run the AI Risks Fresk</strong>
-    <small>A collaborative card workshop, from what AI can do to the risks it carries, through to the possible solutions.</small>
-    <em class="ac-why"><strong>Why:</strong> Three hours around a table teach what an article cannot, and participants leave able to explain it to others.</em>
-  </a>
-  <a class="action-card" href="/{lang}/relayer-nos-messages">
-    <span class="ac-emoji">📣</span>
-    <strong>Share our messages</strong>
-    <small>Share our posts, join Pause Action.</small>
-    <em class="ac-why"><strong>Why :</strong> Shared by a real person, a message travels much further than one posted by a page. Your account is worth more than ours.</em>
+    <strong>Run an AI Risk Fresco workshop</strong>
+    <span class="ac-duree">3 h</span>
+    <small>A group workshop built around a card game, to understand what AI is, what its risks are and what the possible answers look like. Participants leave able to explain it themselves.</small>
+    <span class="ac-cta">Discover the Fresco</span>
   </a>
   <a class="action-card" href="/sensibiliser-votre-entourage">
     <span class="ac-emoji">🗣️</span>
-    <strong>Raise awareness around you</strong>
-    <small>Our guides to mobilise effectively around you.</small>
-    <em class="ac-why"><strong>Why :</strong> People rarely change their mind reading a stranger. They change it talking to someone they trust.</em>
+    <strong>Talk about it around you</strong>
+    <small>Our guides help you raise the subject with people close to you, who will listen to you more readily than to an article by a stranger.</small>
+    <span class="ac-cta">Read the guides</span>
   </a>
 </div>
 
 <style>
-  /* Trois cartes par ligne, cf. la version française. */
+  /* Trois cartes par ligne : la grille en auto-fill en donnait trois sur
+     grand écran mais deux dès qu'on réduisait un peu la fenêtre, ce qui
+     cassait l'alignement des deux blocs de la page. Le nombre de colonnes
+     est donc fixé, et ne tombe qu'à deux puis une sur les petits écrans. */
   .action-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -108,11 +132,51 @@ You don't need to devote your life to it: here are the most useful actions, from
       box-shadow 0.15s ease;
   }
 
-  /* Reprend le cadre de l'ancienne carte vedette : dans un bloc de trois,
-     l'écriture aux élus reste l'action la plus efficace. */
-  .action-card.primaire {
+  /* L'action la plus efficace sort de la grille et prend toute la largeur,
+     au-dessus des deux blocs. Dans une grille de trois, elle ne se
+     distinguait que par sa bordure, et un visiteur qui balaie la page n'a
+     pas de raison de commencer par elle plutôt que par ses voisines. */
+  .action-card.vedette {
     border: 2px solid var(--brand);
     background: var(--panneau-bg);
+    margin: 1.5rem 0 0;
+  }
+
+  @media (min-width: 720px) {
+    .action-card.vedette {
+      padding: 1.5rem 1.75rem;
+    }
+
+    .action-card.vedette strong {
+      font-size: var(--pas-titre-carte);
+    }
+  }
+
+  /* Appel à l'action : la carte entière est cliquable, mais rien ne le
+     disait. Le lien se lit, au lieu de se deviner au survol. */
+  .ac-cta {
+    margin-top: 0.6rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .action-card:hover .ac-cta {
+    text-decoration: underline;
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.22em;
+  }
+
+  /* Le temps que ça prend, quand il est court ou qu'il faut le savoir. */
+  .ac-duree {
+    align-self: flex-start;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--brand-rgb), 0.14);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
   }
 
   .action-card:hover {

@@ -7,33 +7,60 @@ description: Les actions les plus utiles pour aider à garder l’IA sous contr�
 
 <script lang="ts">
   import { page } from '$app/stores'
+  import { onMount } from 'svelte'
+  import { counts } from '$lib/declaration'
   $: lang = $page.params.lang ?? 'fr'
+
+  // Le nombre de signataires est lu à l'affichage, jamais écrit en dur : un
+  // chiffre figé se périme en silence et finit par mentir. La carte se lit
+  // très bien sans lui, donc une panne de l'API ne casse rien.
+  let signataires: number | null = null
+  onMount(async () => {
+    try {
+      const r = await fetch('/api/declaration')
+      if (!r.ok) return
+      signataires = counts(await r.json()).worldCount
+    } catch {
+      // On garde la formulation sans chiffre.
+    }
+  })
+  const nombre = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 </script>
 
-Le nombre de personnes conscientes des risques liés à l'IA est encore restreint. Vous en faites désormais partie, et **vos actions ont plus de poids que vous ne l'imaginez.**
+Les IA les plus puissantes sont développées plus vite qu'on ne sait les contrôler. Pause IA demande une pause sur leur développement, le temps d'établir des règles sûres.
 
-Pas besoin d'y consacrer votre vie : voici les actions les plus utiles, de cinq minutes à un engagement plus durable.
+Une large majorité de Français veut ralentir ou mieux encadrer cette course : seuls 8 % souhaitent l'accélérer ([enquête OpinionWay pour le CeSIA](https://cesia.org/fr/publications/sondage-ia-2026/), avril 2026). Pourtant, peu de personnes passent à l'action. **C'est cet écart que vous pouvez combler.**
+
+Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souvent.
+
+<a class="action-card vedette" href="/{lang}/ecrire-a-mes-elus">
+  <span class="ac-emoji">✉️</span>
+  <strong>Écrivez à votre député</strong>
+  <small>Un modèle d'e-mail est prêt à être personnalisé. Un message personnel, venu d'un électeur de sa circonscription, retient plus l'attention qu'un courrier générique.</small>
+  <span class="ac-cta">Écrire mon message</span>
+</a>
 
 ## En quelques minutes
 
 <div class="action-grid">
-  <a class="action-card primaire" href="/{lang}/ecrire-a-mes-elus">
-    <span class="ac-emoji">✉️</span>
-    <strong>Écrire à mes élus</strong>
-    <small>Un email prêt à personnaliser pour votre député ou votre sénateur. C'est court, et bien plus efficace qu'une pétition : un message d'un vrai citoyen est lu et compté.</small>
-    <em class="ac-why"><strong>Pourquoi :</strong> Les parlementaires comptent les messages reçus sur un sujet. Sur l’IA, ils en reçoivent très peu : le vôtre pèse donc lourd.</em>
-  </a>
   <a class="action-card" href="/{lang}/declaration">
     <span class="ac-emoji">✍️</span>
-    <strong>Signer l'appel</strong>
-    <small>Ajoutez votre nom à l'appel pour un moratoire sur les IA les plus dangereuses.</small>
-    <em class="ac-why"><strong>Pourquoi :</strong> Face à un décideur, le nombre de signatures est l’argument qu’on pose sur la table. Un appel porté par des milliers de personnes n’est plus l’avis d’une association.</em>
+    <strong>Signez l'appel pour une pause</strong>
+    <span class="ac-duree">1 min</span>
+    <small>{#if signataires}Rejoignez les {nombre(signataires)} signataires qui demandent une pause sur le développement des IA les plus dangereuses. Face à un décideur, ce nombre est notre premier argument.{:else}Ajoutez votre nom à l'appel pour une pause sur le développement des IA les plus dangereuses. Face à un décideur, le nombre de signatures est notre premier argument.{/if}</small>
+    <span class="ac-cta">Signer</span>
   </a>
   <a class="action-card" href="/{lang}/dons">
     <span class="ac-emoji">💶</span>
-    <strong>Faire un don</strong>
-    <small>Chaque euro nous aide à agir plus et plus vite.</small>
-    <em class="ac-why"><strong>Pourquoi :</strong> Nous vivons de nos membres et de nos donateurs. Chaque euro achète du temps de travail, des déplacements, du matériel de campagne.</em>
+    <strong>Financez la campagne</strong>
+    <small>Votre don finance des déplacements, du matériel de campagne et du temps de travail. Pause IA ne vit que de dons et de cotisations : c'est ce qui garantit son indépendance.</small>
+    <span class="ac-cta">Faire un don</span>
+  </a>
+  <a class="action-card" href="/{lang}/relayer-nos-messages">
+    <span class="ac-emoji">📣</span>
+    <strong>Partagez nos messages</strong>
+    <small>Un contenu partagé par vous touche bien plus de personnes que s'il reste sur notre page.</small>
+    <span class="ac-cta">Voir quoi partager</span>
   </a>
 </div>
 
@@ -42,33 +69,28 @@ Pas besoin d'y consacrer votre vie : voici les actions les plus utiles, de cinq 
 <div class="action-grid">
   <a class="action-card" href="/{lang}/rejoindre">
     <span class="ac-emoji">✊</span>
-    <strong>Rejoindre Pause IA</strong>
-    <small>Rejoignez le mouvement et aidez-nous à prendre de l'ampleur.</small>
-    <em class="ac-why"><strong>Pourquoi :</strong> Un mouvement se mesure d’abord à son nombre. C’est ce qui fait qu’un élu accepte un rendez-vous et qu’un journaliste rappelle.</em>
+    <strong>Devenez membre</strong>
+    <small>Chaque membre de plus rend notre voix plus difficile à ignorer, pour les élus comme pour les journalistes.</small>
+    <span class="ac-cta">Rejoindre</span>
   </a>
   <a class="action-card" href="/{lang}/groupes-locaux">
     <span class="ac-emoji">📍</span>
-    <strong>Agir près de chez vous</strong>
-    <small>Rejoignez ou lancez un groupe local.</small>
-    <em class="ac-why"><strong>Pourquoi :</strong> Une action de rue touche des gens que nos publications n’atteindront jamais, et la presse locale couvre ce que la presse nationale ignore.</em>
+    <strong>Agissez près de chez vous</strong>
+    <small>Rejoignez un groupe local ou créez le vôtre. Une action de rue touche des gens qu'on ne croise pas sur les réseaux, et intéresse la presse locale.</small>
+    <span class="ac-cta">Voir la carte</span>
   </a>
   <a class="action-card" href="/{lang}/fresque">
     <span class="ac-emoji">🧩</span>
-    <strong>Animer la Fresque des risques de l’IA</strong>
-    <small>Un atelier collaboratif autour d’un jeu de cartes, des capacités de l’IA à ses risques, jusqu’aux solutions.</small>
-    <em class="ac-why"><strong>Pourquoi :</strong> Trois heures autour d’une table font comprendre ce qu’un article ne fait pas comprendre, et les participants repartent en l’expliquant à leur tour.</em>
-  </a>
-  <a class="action-card" href="/{lang}/relayer-nos-messages">
-    <span class="ac-emoji">📣</span>
-    <strong>Relayer nos messages</strong>
-    <small>Partager nos publications, rejoindre Pause Action.</small>
-    <em class="ac-why"><strong>Pourquoi :</strong> Partagé par une personne réelle, un message va bien plus loin que publié par une page. Votre compte vaut mieux que le nôtre.</em>
+    <strong>Animez une Fresque des risques de l'IA</strong>
+    <span class="ac-duree">3 h</span>
+    <small>Un atelier en groupe, autour d'un jeu de cartes, pour comprendre ce qu'est l'IA, ses risques et les solutions possibles. Les participants repartent capables de l'expliquer à leur tour.</small>
+    <span class="ac-cta">Découvrir la Fresque</span>
   </a>
   <a class="action-card" href="/sensibiliser-votre-entourage">
     <span class="ac-emoji">🗣️</span>
-    <strong>Sensibiliser votre entourage</strong>
-    <small>Nos guides pour mobiliser efficacement autour de vous.</small>
-    <em class="ac-why"><strong>Pourquoi :</strong> On change rarement d’avis en lisant un inconnu. On en change en parlant à quelqu’un en qui on a confiance.</em>
+    <strong>Parlez-en autour de vous</strong>
+    <small>Nos guides vous aident à aborder le sujet avec vos proches, qui vous écouteront plus volontiers qu'un article écrit par un inconnu.</small>
+    <span class="ac-cta">Lire les guides</span>
   </a>
 </div>
 
@@ -111,11 +133,51 @@ Pas besoin d'y consacrer votre vie : voici les actions les plus utiles, de cinq 
       box-shadow 0.15s ease;
   }
 
-  /* Reprend le cadre de l'ancienne carte vedette : dans un bloc de trois,
-     l'écriture aux élus reste l'action la plus efficace. */
-  .action-card.primaire {
+  /* L'action la plus efficace sort de la grille et prend toute la largeur,
+     au-dessus des deux blocs. Dans une grille de trois, elle ne se
+     distinguait que par sa bordure, et un visiteur qui balaie la page n'a
+     pas de raison de commencer par elle plutôt que par ses voisines. */
+  .action-card.vedette {
     border: 2px solid var(--brand);
     background: var(--panneau-bg);
+    margin: 1.5rem 0 0;
+  }
+
+  @media (min-width: 720px) {
+    .action-card.vedette {
+      padding: 1.5rem 1.75rem;
+    }
+
+    .action-card.vedette strong {
+      font-size: var(--pas-titre-carte);
+    }
+  }
+
+  /* Appel à l'action : la carte entière est cliquable, mais rien ne le
+     disait. Le lien se lit, au lieu de se deviner au survol. */
+  .ac-cta {
+    margin-top: 0.6rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .action-card:hover .ac-cta {
+    text-decoration: underline;
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.22em;
+  }
+
+  /* Le temps que ça prend, quand il est court ou qu'il faut le savoir. */
+  .ac-duree {
+    align-self: flex-start;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--brand-rgb), 0.14);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
   }
 
   .action-card:hover {
