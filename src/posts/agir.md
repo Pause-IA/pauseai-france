@@ -35,7 +35,7 @@ Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souven
 
 <a class="action-card vedette" href="/{lang}/ecrire-a-mes-elus">
   <span class="ac-emoji">✉️</span>
-  <strong>Écrivez à votre député</strong>
+  <strong>Écrire à vos élus</strong>
   <small>Un modèle d'e-mail est prêt à être personnalisé. Un message personnel, venu d'un électeur de sa circonscription, retient plus l'attention qu'un courrier générique.</small>
   <span class="ac-cta">Écrire mon message</span>
 </a>
@@ -45,22 +45,19 @@ Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souven
 <div class="action-grid">
   <a class="action-card" href="/{lang}/declaration">
     <span class="ac-emoji">✍️</span>
-    <strong>Signez l'appel pour une pause</strong>
+    <strong>Signer l'appel</strong>
     <span class="ac-duree">1 min</span>
     <small>{#if signataires}Rejoignez les {nombre(signataires)} signataires qui demandent une pause sur le développement des IA les plus dangereuses. Face à un décideur, ce nombre est notre premier argument.{:else}Ajoutez votre nom à l'appel pour une pause sur le développement des IA les plus dangereuses. Face à un décideur, le nombre de signatures est notre premier argument.{/if}</small>
-    <span class="ac-cta">Signer</span>
   </a>
   <a class="action-card" href="/{lang}/dons">
     <span class="ac-emoji">💶</span>
-    <strong>Financez la campagne</strong>
+    <strong>Faire un don</strong>
     <small>Votre don finance des déplacements, du matériel de campagne et du temps de travail. Nous n'acceptons aucun financement des entreprises d'IA ni des États engagés dans la course : c'est ce qui garantit notre indépendance.</small>
-    <span class="ac-cta">Faire un don</span>
   </a>
   <a class="action-card" href="/{lang}/relayer-nos-messages">
     <span class="ac-emoji">📣</span>
-    <strong>Partagez nos messages</strong>
+    <strong>Relayer nos messages</strong>
     <small>Un contenu partagé par vous touche bien plus de personnes que s'il reste sur notre page.</small>
-    <span class="ac-cta">Voir quoi partager</span>
   </a>
 </div>
 
@@ -69,28 +66,24 @@ Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souven
 <div class="action-grid">
   <a class="action-card" href="/{lang}/rejoindre">
     <span class="ac-emoji">✊</span>
-    <strong>Devenez membre</strong>
+    <strong>Rejoindre Pause IA</strong>
     <small>Chaque membre de plus rend notre voix plus difficile à ignorer, pour les élus comme pour les journalistes.</small>
-    <span class="ac-cta">Rejoindre</span>
   </a>
   <a class="action-card" href="/{lang}/groupes-locaux">
     <span class="ac-emoji">📍</span>
-    <strong>Agissez près de chez vous</strong>
+    <strong>Agir près de chez vous</strong>
     <small>Rejoignez un groupe local ou créez le vôtre. Une action de rue touche des gens qu'on ne croise pas sur les réseaux, et intéresse la presse locale.</small>
-    <span class="ac-cta">Voir la carte</span>
   </a>
   <a class="action-card" href="/{lang}/fresque">
     <span class="ac-emoji">🧩</span>
-    <strong>Animez une Fresque des risques de l'IA</strong>
+    <strong>Animer la Fresque des risques de l'IA</strong>
     <span class="ac-duree">3 h</span>
     <small>Un atelier en groupe, autour d'un jeu de cartes, pour comprendre ce qu'est l'IA, ses risques et les solutions possibles. Les participants repartent capables de l'expliquer à leur tour.</small>
-    <span class="ac-cta">Découvrir la Fresque</span>
   </a>
   <a class="action-card" href="/sensibiliser-votre-entourage">
     <span class="ac-emoji">🗣️</span>
-    <strong>Parlez-en autour de vous</strong>
+    <strong>Sensibiliser votre entourage</strong>
     <small>Nos guides vous aident à aborder le sujet avec vos proches, qui vous écouteront plus volontiers qu'un article écrit par un inconnu.</small>
-    <span class="ac-cta">Lire les guides</span>
   </a>
 </div>
 

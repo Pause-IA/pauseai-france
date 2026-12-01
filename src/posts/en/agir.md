@@ -34,7 +34,7 @@ You do not need to spend hours on it: a few minutes are often enough.
 
 <a class="action-card vedette" href="/{lang}/ecrire-a-mes-elus">
   <span class="ac-emoji">✉️</span>
-  <strong>Write to your MP</strong>
+  <strong>Write to your representatives</strong>
   <small>A draft email is ready for you to personalise. A personal message from a voter in their constituency gets more attention than a generic letter.</small>
   <span class="ac-cta">Write my message</span>
 </a>
@@ -44,22 +44,19 @@ You do not need to spend hours on it: a few minutes are often enough.
 <div class="action-grid">
   <a class="action-card" href="/{lang}/declaration">
     <span class="ac-emoji">✍️</span>
-    <strong>Sign the call for a pause</strong>
+    <strong>Sign the statement</strong>
     <span class="ac-duree">1 min</span>
     <small>{#if signataires}Join the {nombre(signataires)} people calling for a pause on the development of the most dangerous AI systems. In front of a decision-maker, that number is our first argument.{:else}Add your name to the call for a pause on the development of the most dangerous AI systems. In front of a decision-maker, the number of signatures is our first argument.{/if}</small>
-    <span class="ac-cta">Sign</span>
   </a>
   <a class="action-card" href="/{lang}/dons">
     <span class="ac-emoji">💶</span>
-    <strong>Fund the campaign</strong>
+    <strong>Make a donation</strong>
     <small>Your donation pays for travel, campaign materials and working time. We take no money from AI companies, nor from states racing to build AI: that is what keeps us independent.</small>
-    <span class="ac-cta">Donate</span>
   </a>
   <a class="action-card" href="/{lang}/relayer-nos-messages">
     <span class="ac-emoji">📣</span>
-    <strong>Share our messages</strong>
+    <strong>Relay our messages</strong>
     <small>Content shared by you reaches far more people than it does sitting on our own page.</small>
-    <span class="ac-cta">See what to share</span>
   </a>
 </div>
 
@@ -68,28 +65,24 @@ You do not need to spend hours on it: a few minutes are often enough.
 <div class="action-grid">
   <a class="action-card" href="/{lang}/rejoindre">
     <span class="ac-emoji">✊</span>
-    <strong>Become a member</strong>
+    <strong>Join Pause IA</strong>
     <small>Each additional member makes our voice harder to ignore, for elected officials and journalists alike.</small>
-    <span class="ac-cta">Join</span>
   </a>
   <a class="action-card" href="/{lang}/groupes-locaux">
     <span class="ac-emoji">📍</span>
     <strong>Act near you</strong>
     <small>Join a local group or start your own. Street action reaches people we never meet online, and local press covers it.</small>
-    <span class="ac-cta">See the map</span>
   </a>
   <a class="action-card" href="/{lang}/fresque">
     <span class="ac-emoji">🧩</span>
-    <strong>Run an AI Risk Fresco workshop</strong>
+    <strong>Run the AI Risk Fresco</strong>
     <span class="ac-duree">3 h</span>
     <small>A group workshop built around a card game, to understand what AI is, what its risks are and what the possible answers look like. Participants leave able to explain it themselves.</small>
-    <span class="ac-cta">Discover the Fresco</span>
   </a>
   <a class="action-card" href="/sensibiliser-votre-entourage">
     <span class="ac-emoji">🗣️</span>
-    <strong>Talk about it around you</strong>
+    <strong>Talk to people around you</strong>
     <small>Our guides help you raise the subject with people close to you, who will listen to you more readily than to an article by a stranger.</small>
-    <span class="ac-cta">Read the guides</span>
   </a>
 </div>
 
