@@ -31,7 +31,7 @@ Les IA les plus puissantes sont développées plus vite qu'on ne sait les contr�
 
 Une large majorité de Français veut ralentir ou mieux encadrer cette course : seuls 8 % souhaitent l'accélérer ([enquête OpinionWay pour le CeSIA](https://cesia.org/fr/publications/sondage-ia-2026/), avril 2026). Pourtant, peu de personnes passent à l'action. **C'est cet écart que vous pouvez combler.**
 
-Nous sommes encore peu nombreux à agir, et c'est précisément ce qui rend votre action utile : sur l'IA, les lettres aux élus, les relais et les rassemblements se comptent encore un par un.
+Toutes les façons d'agir ne se valent pas : celles qui suivent sont les plus utiles, et chacune dit ce qu'elle change.
 
 Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souvent.
 
