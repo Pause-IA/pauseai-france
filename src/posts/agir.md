@@ -53,7 +53,7 @@ Vous n'avez pas besoin d'y passer des heures : quelques minutes suffisent souven
   <a class="action-card" href="/{lang}/dons">
     <span class="ac-emoji">💶</span>
     <strong>Financez la campagne</strong>
-    <small>Votre don finance des déplacements, du matériel de campagne et du temps de travail. Pause IA ne vit que de dons et de cotisations : c'est ce qui garantit son indépendance.</small>
+    <small>Votre don finance des déplacements, du matériel de campagne et du temps de travail. Nous n'acceptons aucun financement des entreprises d'IA ni des États engagés dans la course : c'est ce qui garantit notre indépendance.</small>
     <span class="ac-cta">Faire un don</span>
   </a>
   <a class="action-card" href="/{lang}/relayer-nos-messages">

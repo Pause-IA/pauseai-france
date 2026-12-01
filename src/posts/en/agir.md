@@ -52,7 +52,7 @@ You do not need to spend hours on it: a few minutes are often enough.
   <a class="action-card" href="/{lang}/dons">
     <span class="ac-emoji">💶</span>
     <strong>Fund the campaign</strong>
-    <small>Your donation pays for travel, campaign materials and working time. Pause IA lives on donations and membership fees alone, which is what keeps it independent.</small>
+    <small>Your donation pays for travel, campaign materials and working time. We take no money from AI companies, nor from states racing to build AI: that is what keeps us independent.</small>
     <span class="ac-cta">Donate</span>
   </a>
   <a class="action-card" href="/{lang}/relayer-nos-messages">
