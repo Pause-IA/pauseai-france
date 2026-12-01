@@ -30,9 +30,7 @@ The most powerful AI systems are being developed faster than anyone knows how to
 
 A large majority of French people want this race slowed down or better regulated: only 8% want it to go faster ([OpinionWay survey for CeSIA](https://cesia.org/fr/publications/sondage-ia-2026/), April 2026). Yet few people take action. **That is the gap you can close.**
 
-A political decision does not turn because an idea is right, but because enough people carry it. The actions below are the ones that weigh most.
-
-You do not need to spend hours on it: a few minutes are often enough.
+A political decision turns when enough people carry it. The actions below are the ones that weigh most, and most of them take a few minutes.
 
 <a class="action-card vedette" href="/{lang}/ecrire-a-mes-elus">
   <span class="ac-emoji">✉️</span>
