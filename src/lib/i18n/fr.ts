@@ -244,6 +244,17 @@ export default {
 		no_dept_release: 'Aucun communiqué pour le département',
 		no_local_release: 'Aucun communiqué départemental disponible pour le moment.',
 		coverage_title: 'Ils parlent de nous',
+		kit_title: 'Logos à télécharger',
+		kit_note:
+			'Les logos de Pause IA, libres d’usage pour illustrer un article qui parle de nous. PNG à fond transparent.',
+		kit_rules:
+			'Merci de ne pas modifier les couleurs ni les proportions, et de ne pas recomposer le logo. Pour un autre format, écrivez-nous.',
+		kit_usage_couleur: 'Fonds clairs. Version principale.',
+		kit_usage_sombre: 'Fonds sombres et photos.',
+		kit_usage_mot: 'Le nom seul, sans la pastille.',
+		kit_usage_symbole: 'La pastille seule : avatar, vignette, format carré.',
+		kit_full: 'Pleine résolution',
+		kit_small: '600 px',
 		about_title: 'À propos de Pause IA',
 		about_p1:
 			'Pause IA est une association de bénévoles qui alerte les citoyens et les pouvoirs publics français sur les graves dangers que la course à l’intelligence artificielle fait courir à la société humaine, et les incite à agir à leur niveau pour s’y opposer.',

@@ -242,6 +242,16 @@ export default {
 		no_dept_release: 'No press release for department',
 		no_local_release: 'No local press release available at the moment.',
 		coverage_title: 'They talk about us',
+		kit_title: 'Logos to download',
+		kit_note: 'Pause IA logos, free to use to illustrate an article about us. Transparent PNG.',
+		kit_rules:
+			'Please do not alter the colours or the proportions, and do not rebuild the logo. For another format, write to us.',
+		kit_usage_couleur: 'Light backgrounds. Main version.',
+		kit_usage_sombre: 'Dark backgrounds and photographs.',
+		kit_usage_mot: 'The name alone, without the mark.',
+		kit_usage_symbole: 'The mark alone: avatar, thumbnail, square format.',
+		kit_full: 'Full resolution',
+		kit_small: '600 px',
 		about_title: 'About Pause AI',
 		about_p1:
 			'Pause AI is a volunteer association that alerts French citizens and public authorities about the grave dangers that the race towards artificial intelligence poses to human society, and encourages them to act at their level to oppose it.',

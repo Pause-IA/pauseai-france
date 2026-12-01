@@ -15,6 +15,27 @@
 	$: t = getT(lang)
 	$: prefix = `/${lang}`
 
+	// Kit presse : les fichiers vivent dans static/presse/logos/, nommés par leur
+	// usage. Chaque entrée porte son fond d'aperçu, parce qu'un logo blanc sur
+	// blanc ne se voit pas et qu'une rédaction doit pouvoir juger avant de
+	// télécharger.
+	$: logos = [
+		{
+			base: 'pause-ia-logo-couleur',
+			nom: 'Pause IA',
+			usage: t.presse.kit_usage_couleur,
+			sombre: false
+		},
+		{
+			base: 'pause-ia-logo-fond-sombre',
+			nom: 'Pause IA',
+			usage: t.presse.kit_usage_sombre,
+			sombre: true
+		},
+		{ base: 'pause-ia-mot-noir', nom: 'Pause IA', usage: t.presse.kit_usage_mot, sombre: false },
+		{ base: 'pause-ia-symbole', nom: 'Pause IA', usage: t.presse.kit_usage_symbole, sombre: false }
+	]
+
 	$: pressCoverage = [...data.pressCoverage].sort((a, b) => {
 		if (!a.date && !b.date) return 0
 		if (!a.date) return 1
@@ -378,6 +399,28 @@
 		</Card>
 	</section>
 
+	<section class="kit-section" id="logos" aria-labelledby="titre-logos">
+		<Card>
+			<h2 id="titre-logos">{t.presse.kit_title}</h2>
+			<p class="kit-note">{t.presse.kit_note}</p>
+			<ul class="kit-logos">
+				{#each logos as l (l.base)}
+					<li>
+						<div class="kit-apercu" class:sombre={l.sombre}>
+							<img src="/presse/logos/{l.base}-600.png" alt={l.nom} loading="lazy" />
+						</div>
+						<p class="kit-usage">{l.usage}</p>
+						<p class="kit-liens">
+							<a href="/presse/logos/{l.base}.png" download>{t.presse.kit_full}</a>
+							<a href="/presse/logos/{l.base}-600.png" download>{t.presse.kit_small}</a>
+						</p>
+					</li>
+				{/each}
+			</ul>
+			<p class="kit-regles">{t.presse.kit_rules}</p>
+		</Card>
+	</section>
+
 	<section class="press-releases-section">
 		<h2 id="press-releases-top">{t.presse.releases_title}</h2>
 
@@ -698,6 +741,75 @@
 </Page>
 
 <style>
+	/* Kit presse */
+	.kit-note {
+		margin: 0 0 1.5rem;
+		color: var(--text-2);
+	}
+
+	.kit-logos {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.kit-apercu {
+		display: flex;
+		/* Hauteur commune : le symbole est carré et les verrouillages très
+		   larges, sans quoi la pastille occupait trois fois la case des autres. */
+		height: 7.5rem;
+		align-items: center;
+		justify-content: center;
+		padding: 1.25rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--fond-logo);
+	}
+
+	/* Le logo à poser sur fond sombre est invisible sur blanc : son aperçu
+	   prend le bleu nuit de la charte, sinon la case paraît vide. */
+	.kit-apercu.sombre {
+		background: var(--surface-sombre);
+		border-color: var(--surface-sombre);
+	}
+
+	.kit-apercu img {
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+	}
+
+	.kit-usage {
+		margin: 0.6rem 0 0.2rem;
+		font-size: 0.92rem;
+		color: var(--text-2);
+	}
+
+	.kit-liens {
+		display: flex;
+		gap: 0.9rem;
+		margin: 0;
+		font-size: 0.9rem;
+		font-weight: 700;
+	}
+
+	.kit-liens a {
+		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-color: var(--brand);
+		text-decoration-thickness: 0.09em;
+		text-underline-offset: 0.18em;
+	}
+
+	.kit-regles {
+		margin: 1.5rem 0 0;
+		font-size: 0.92rem;
+		color: var(--text-2);
+	}
+
 	/* Contact section */
 	.contact-section {
 		margin-bottom: 3rem;

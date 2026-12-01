@@ -53,6 +53,12 @@
 	   s'inversent en thème sombre, et une page imprimée depuis le thème sombre
 	   sortirait en blanc sur blanc. */
 	--encre-impression: #000;
+	/* Fond d'aperçu d'un logo. Fixe dans les deux thèmes, comme l'encre
+	   d'impression : un logo est dessiné pour un fond blanc, et le montrer sur
+	   le fond sombre du thème nuit donnerait une idée fausse de ce qu'on
+	   télécharge. */
+	--fond-logo: #fff;
+
 	--filet-impression: #999;
 
 	--surface-sombre-rgb: 14, 36, 51;
