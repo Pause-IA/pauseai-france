@@ -943,6 +943,151 @@ export const declarations: Declaration[] = [
 		}
 	},
 	{
+		id: 'gates-2023',
+		auteur: 'Bill Gates',
+		fonction: 'Cofondateur et ancien PDG de Microsoft',
+		categorie: 'personnalites',
+		date: '2023-03',
+		citation:
+			'Il y a ensuite la possibilité que les IA échappent à tout contrôle. Une machine pourrait-elle décider que les humains sont une menace, conclure que ses intérêts diffèrent des nôtres, ou simplement cesser de se soucier de nous ?',
+		original:
+			'Then there’s the possibility that AIs will run out of control. Could a machine decide that humans are a threat, conclude that its interests are different from ours, or simply stop caring about us?',
+		source: {
+			titre: 'Billet « The Age of AI Has Begun », blog personnel.',
+			url: 'https://www.gatesnotes.com/The-Age-of-AI-Has-Begun',
+			lien: 'gatesnotes.com'
+		}
+	},
+	{
+		id: 'brockman-2018',
+		auteur: 'Greg Brockman',
+		fonction: 'Cofondateur et président d’OpenAI',
+		categorie: 'labos',
+		date: '2018-06',
+		citation:
+			'Le danger fondamental de l’IA générale, c’est qu’elle peut provoquer un changement rapide. Nous pourrions donc nous retrouver dans un environnement indésirable avant même d’avoir eu la possibilité de comprendre où nous allions.',
+		original:
+			'The core danger with AGI is that it has the potential to cause rapid change. This means we could end up in an undesirable environment before we have a chance to realize where we’re even heading.',
+		source: {
+			titre: 'Audition devant une commission du Congrès américain (C-SPAN).',
+			url: 'https://www.c-span.org/video/?447599-1/artificial-intelligence',
+			lien: 'C-SPAN'
+		}
+	},
+	{
+		id: 'schulman-2024',
+		auteur: 'John Schulman',
+		fonction: 'Cofondateur d’OpenAI, ancien chercheur',
+		categorie: 'labos',
+		date: '2024-05',
+		citation:
+			'Il faudrait aussi s’assurer que ce sur quoi vous entraînez le modèle ne lui donne aucune raison de se retourner contre vous.',
+		original:
+			'You’d also want to make sure that whatever you’re training on doesn’t have any reason to make the model turn against you.',
+		source: {
+			titre: 'Entretien vidéo.',
+			url: 'https://www.youtube.com/watch?v=Wo95ob_s_NI',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'wang-2025',
+		auteur: 'Alexandr Wang',
+		fonction: 'Directeur de l’IA chez Meta, fondateur et ancien PDG de Scale AI',
+		categorie: 'labos',
+		date: '2025-03',
+		citation:
+			'L’issue habituelle d’un projet Manhattan de la superintelligence, c’est une escalade extrême, et l’omnicide en est le pire aboutissement prévisible.',
+		original:
+			'The typical outcome of a Superintelligence Manhattan Project is extreme escalation, and omnicide is the worst foreseeable outcome.',
+		source: {
+			titre: 'Rapport « Superintelligence Strategy », cosigné avec Eric Schmidt et Dan Hendrycks.',
+			url: 'https://drive.google.com/file/d/1JVPc3ObMP1L2a53T5LA1xxKXM6DAwEiC/view',
+			lien: 'Le rapport'
+		}
+	},
+	{
+		id: 'hogarth-2023',
+		auteur: 'Ian Hogarth',
+		fonction:
+			'Investisseur, président du conseil de l’AI Safety Institute britannique à sa création',
+		categorie: 'politiques',
+		date: '2023-04',
+		citation:
+			'La course que se livrent quelques entreprises pour créer une IA divine s’est récemment accélérée. Elles ne savent pas encore comment poursuivre cet objectif en toute sécurité et ne sont soumises à aucun contrôle. Elles foncent vers une ligne d’arrivée sans comprendre ce qu’il y a de l’autre côté.',
+		original:
+			'Recently the contest between a few companies to create God-like AI has rapidly accelerated. They do not yet know how to pursue their aim safely and have no oversight. They are running towards a finish line without an understanding of what lies on the other side.',
+		source: {
+			titre: 'Tribune dans le Financial Times.',
+			url: 'https://www.ft.com/content/03895dc4-a3b7-481e-95cc-336a524f2ac2',
+			lien: 'Financial Times'
+		}
+	},
+	{
+		id: 'matheny-2023',
+		auteur: 'Jason Matheny',
+		fonction: 'PDG de la RAND Corporation, ancien directeur de l’IARPA',
+		categorie: 'politiques',
+		date: '2023-08',
+		citation:
+			'L’IA apportera de nombreux bénéfices, mais elle est aussi potentiellement dangereuse : elle pourrait servir à créer des armes cyber ou biologiques, ou à lancer des attaques massives de désinformation. Et s’il suffit qu’une IA soit volée ou divulguée une seule fois, il pourrait devenir impossible d’empêcher sa diffusion dans le monde entier.',
+		original:
+			'While AI will bring many benefits, it is also potentially dangerous; it could be used to create cyber or bio weapons or to launch massive disinformation attacks. And if an AI is stolen or leaked even once, it could be impossible to prevent it from spreading throughout the world.',
+		source: {
+			titre: 'Tribune publiée par la RAND Corporation.',
+			url: 'https://www.rand.org/pubs/commentary/2023/08/a-model-for-regulating-ai.html',
+			lien: 'RAND'
+		}
+	},
+	{
+		id: 'clifford-2022',
+		auteur: 'Matt Clifford',
+		fonction: 'Vice-président du conseil consultatif de l’AI Safety Institute britannique',
+		categorie: 'politiques',
+		date: '2022-01',
+		citation:
+			'L’idée que des IA surhumaines représentent une menace existentielle pour l’humanité est facile à tourner en dérision… mais elle paraît plausiblement l’un des problèmes les plus importants auxquels le monde fera face dans les décennies qui viennent.',
+		original:
+			'The idea that superhuman AIs pose an existential threat to humanity is easy to mock… but seems plausibly one of the most important problems facing the world in the coming decades.',
+		source: {
+			titre: 'Billet sur son blog.',
+			url: 'https://tib.matthewclifford.com/blog/1004901',
+			lien: 'Son blog'
+		}
+	},
+	{
+		id: 'moskovitz-2024',
+		auteur: 'Dustin Moskovitz',
+		fonction: 'Cofondateur de Facebook et d’Asana',
+		categorie: 'personnalites',
+		date: '2024-02',
+		citation:
+			'Au début, je croyais savoir que l’IA se déploierait sans danger, et j’ai même contribué à l’accélérer. Mais j’ai essayé de regarder les arguments et les preuves le plus objectivement possible, et j’en ai conclu que les risques étaient assez grands et assez réels pour être pris bien plus au sérieux que l’humanité ne le fait aujourd’hui.',
+		original:
+			'At the beginning, I thought I knew AI would unfold safely and even helped to build it faster, but I have tried to look as objectively as possible at the arguments and the evidence and concluded that the risks were big enough and real enough to be taken much more seriously than humanity currently does.',
+		source: {
+			titre: 'Billet « Works in Progress », blog personnel.',
+			url: 'https://medium.com/@moskov/works-in-progress-the-long-journey-to-doing-good-better-9dfb68e50868',
+			lien: 'Son blog'
+		}
+	},
+	{
+		id: 'karnofsky-2023',
+		auteur: 'Holden Karnofsky',
+		fonction: 'Codirecteur d’Open Philanthropy',
+		categorie: 'personnalites',
+		date: '2023-07',
+		citation:
+			'Quand on se demande si des IA pourraient vaincre l’humanité… elles n’ont pas besoin d’être plus capables que les humains. Elles pourraient l’être autant, et être simplement plus nombreuses.',
+		original:
+			'And when we talk about whether AI could defeat humanity… they don’t have to be more capable than humans. They could be equally capable, and there could be more of them.',
+		source: {
+			titre: 'Podcast de 80 000 Hours.',
+			url: 'https://80000hours.org/podcast/episodes/holden-karnofsky-how-ai-could-take-over-the-world/',
+			lien: '80,000 Hours'
+		}
+	},
+	{
 		id: 'robinson-2026',
 		auteur: 'Mary Robinson',
 		fonction:

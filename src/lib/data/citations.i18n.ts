@@ -68,6 +68,20 @@ export const FONCTIONS: Record<string, string> = {
 	'Responsable de l’interprétabilité mécaniste chez Google DeepMind':
 		'Head of mechanistic interpretability at Google DeepMind',
 	'Secrétaire général des Nations unies': 'Secretary-General of the United Nations',
+	'Cofondateur et ancien PDG de Microsoft': 'Co-founder and former CEO of Microsoft',
+	'Cofondateur et président d’OpenAI': 'Co-founder and president of OpenAI',
+	'Cofondateur d’OpenAI, ancien chercheur': 'Co-founder of OpenAI, former researcher',
+	'Directeur de l’IA chez Meta, fondateur et ancien PDG de Scale AI':
+		'Chief AI officer at Meta, founder and former CEO of Scale AI',
+	'Investisseur, président du conseil de l’AI Safety Institute britannique à sa création':
+		'Investor, founding chair of the UK AI Safety Institute',
+	'PDG de la RAND Corporation, ancien directeur de l’IARPA':
+		'CEO of the RAND Corporation, former director of IARPA',
+	'Vice-président du conseil consultatif de l’AI Safety Institute britannique':
+		'Vice-chair of the UK AI Safety Institute’s external advisory board',
+	'Cofondateur de Facebook et d’Asana': 'Co-founder of Facebook and Asana',
+	'Codirecteur d’Open Philanthropy': 'Co-CEO of Open Philanthropy',
+
 	'Ancienne présidente de l’Irlande, ancienne haute-commissaire des Nations unies aux droits de l’homme, membre des Elders':
 		'Former President of Ireland, former UN High Commissioner for Human Rights, member of The Elders',
 	'Ancien secrétaire d’État à la Défense du Royaume-Uni':
@@ -119,6 +133,19 @@ export const SOURCES: Record<string, string> = {
 	'Entretien de la série From Inside AI, produite par Palisade Research.':
 		'Interview in the From Inside AI series, produced by Palisade Research.',
 	'Entretien à la BBC.': 'Interview with the BBC.',
+	'Billet « The Age of AI Has Begun », blog personnel.':
+		'Post “The Age of AI Has Begun”, personal blog.',
+	'Audition devant une commission du Congrès américain (C-SPAN).':
+		'Hearing before a US Congress committee (C-SPAN).',
+	'Entretien vidéo.': 'Video interview.',
+	'Rapport « Superintelligence Strategy », cosigné avec Eric Schmidt et Dan Hendrycks.':
+		'Report “Superintelligence Strategy”, co-signed with Eric Schmidt and Dan Hendrycks.',
+	'Tribune dans le Financial Times.': 'Op-ed in the Financial Times.',
+	'Tribune publiée par la RAND Corporation.': 'Commentary published by the RAND Corporation.',
+	'Billet sur son blog.': 'Post on his blog.',
+	'Billet « Works in Progress », blog personnel.': 'Post “Works in Progress”, personal blog.',
+	'Podcast de 80 000 Hours.': 'The 80,000 Hours Podcast.',
+
 	'Entretien au Tucker Carlson Show.': 'Interview on the Tucker Carlson Show.',
 	'Soutien à la campagne de ControlAI.': 'Endorsement of ControlAI’s campaign.',
 	'Entretien à NBC Nightly News, avec Lester Holt.':
