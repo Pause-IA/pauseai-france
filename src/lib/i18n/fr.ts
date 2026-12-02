@@ -18,6 +18,7 @@ export default {
 		fresque: 'La fresque des risques de l’IA',
 		toutes_facons_agir: 'Toutes les façons d’agir',
 		idees_recues: 'Idées reçues',
+		declarations: 'Déclarations',
 		comment_agir: 'Comment agir ?',
 		groupes_locaux: 'Groupes locaux',
 		toutes_campagnes: 'Toutes nos campagnes',

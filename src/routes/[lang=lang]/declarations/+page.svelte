@@ -1,0 +1,118 @@
+<script lang="ts">
+	/**
+	 * Déclarations : ce que disent des risques de perte de contrôle de l'IA
+	 * ceux qui la connaissent le mieux, dans leurs propres mots.
+	 *
+	 * Volontairement épurée : une carte par personne (ses citations de la plus
+	 * récente à la plus ancienne), un filtre par catégorie, pas de recherche ni
+	 * de tri. Les données vivent dans src/lib/data/declarations.ts (vérifiées
+	 * une à une, source à l'appui) ; la carte est celle de /comprendre-le-risque.
+	 */
+	import PostMeta from '$components/PostMeta.svelte'
+	import CarteCitation from '$components/CarteCitation.svelte'
+	import { FilterChips, Page } from '$components/ui'
+	import { portraitComplet, type Portrait } from '$lib/data/comprendre-le-risque'
+	import { CATEGORIES, declarations, parPersonne } from '$lib/data/declarations'
+
+	const title = 'Déclarations'
+	const lede =
+		'Scientifiques, dirigeants des laboratoires d’IA, personnalités : ce qu’ils disent des risques de perte de contrôle de l’IA.'
+	const description =
+		'Hinton, Bengio, Altman, Amodei, Hassabis… Ce que les scientifiques et les dirigeants des laboratoires d’IA disent des risques de perte de contrôle, citations sourcées.'
+
+	// Aucun filtre au départ : tout s'affiche. Un clic sur une catégorie la
+	// sélectionne, un second clic sur la même la désélectionne (pas de bouton
+	// « Toutes », qui ne faisait que revenir à l'état de départ).
+	let categorie = ''
+
+	function basculer(e: CustomEvent<string>) {
+		categorie = e.detail === categorie ? '' : e.detail
+	}
+
+	// Les compteurs comptent des cartes, donc des personnes.
+	const options = CATEGORIES.map((c) => ({
+		value: c.value,
+		label: c.label,
+		count: parPersonne(declarations.filter((d) => d.categorie === c.value)).length
+	})).filter((o) => o.count > 0)
+
+	$: cartes = parPersonne(declarations.filter((d) => !categorie || d.categorie === categorie))
+
+	// Crédits des portraits (licences Creative Commons : l'attribution est due).
+	const credits = parPersonne(declarations)
+		.map(({ citation: c }) => ({ nom: c.nom, portrait: c.portrait }))
+		.filter((e): e is { nom: string; portrait: Portrait } => portraitComplet(e.portrait))
+		.filter((e) => !e.portrait.logo)
+		.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+</script>
+
+<PostMeta {title} {description} />
+
+<Page {title} {lede} eyebrow="Comprendre">
+	<FilterChips {options} selected={categorie} on:select={basculer} />
+
+	<ul class="liste">
+		{#each cartes as { id, citation } (id)}
+			<li {id}><CarteCitation c={citation} initiales={false} /></li>
+		{/each}
+	</ul>
+
+	<!-- Les licences CC BY et CC BY-SA imposent de créditer l'auteur ; un lien
+	     replié suffit (« de toute manière raisonnable compte tenu du support »). -->
+	{#if credits.length}
+		<details class="credits">
+			<summary>Crédits photos</summary>
+			<p>
+				Portraits issus de Wikimedia Commons. {#each credits as c, i (c.nom)}{i > 0 ? ' · ' : ''}<a
+						href={c.portrait.page}
+						target="_blank"
+						rel="noopener noreferrer">{c.nom}</a
+					>{#if c.portrait.auteur}, {c.portrait.auteur}{/if}{#if c.portrait.licence},
+						{#if c.portrait.licenceUrl}<a
+								href={c.portrait.licenceUrl}
+								target="_blank"
+								rel="noopener noreferrer">{c.portrait.licence}</a
+							>{:else}{c.portrait.licence}{/if}{/if}{/each}.
+			</p>
+		</details>
+	{/if}
+</Page>
+
+<style>
+	.liste {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* La carte porte sa propre marge haute : on ne l'ajoute pas au premier. */
+	.liste li:first-child :global(.citation) {
+		margin-top: 0;
+	}
+
+	/* Pied de page replié : petit et gris, hors du fil de lecture. */
+	.credits {
+		margin-top: 2.5rem;
+		font-size: 0.8rem;
+		line-height: 1.6;
+		color: var(--text-2);
+	}
+
+	.credits summary {
+		inline-size: fit-content;
+		cursor: pointer;
+	}
+
+	.credits summary:hover {
+		color: var(--text);
+	}
+
+	.credits p {
+		margin: 0.5rem 0 0;
+	}
+
+	.credits a {
+		color: var(--text-2);
+		text-decoration: underline;
+	}
+</style>

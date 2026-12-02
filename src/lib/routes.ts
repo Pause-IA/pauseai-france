@@ -32,7 +32,7 @@ const EXCLUDED = [
  * contenu vient d’une source française. Seule l'adresse /fr est référencée,
  * pour ne pas proposer aux moteurs une URL anglaise au contenu français.
  */
-const FR_SEULEMENT = ['/idees-recues']
+const FR_SEULEMENT = ['/idees-recues', '/declarations']
 
 /**
  * Chemins sans préfixe de langue redirigés en 301 par static/_redirects : un

@@ -52,3 +52,23 @@ for p in json.load(sys.stdin)['query']['pages'].values():
 | `dario-amodei.jpg`    | https://commons.wikimedia.org/wiki/File:Dario_Amodei_at_TechCrunch_Disrupt_2023_02_(cropped).jpg                |
 | `stuart-russell.jpg`  | https://commons.wikimedia.org/wiki/File:Stuart_Russell_01.jpg                                                   |
 | `max-tegmark.jpg`     | https://commons.wikimedia.org/wiki/File:Max_Tegmark_2024_(cropped).jpg                                          |
+
+## Portraits de /declarations (2 décembre 2026)
+
+Dix portraits ajoutés pour la page Déclarations, même source et même format
+(Commons, 256 px, tête et épaules) : Turing, Wiener, Hawking, Yudkowsky, Musk,
+Suleyman, Guterres, Sunak, von der Leyen, Buterin. Crédits dans la table
+`portraits` de `src/lib/data/comprendre-le-risque.ts`, affichés en pied de page.
+
+Restent en initiales, faute de photo libre exploitable : I. J. Good et Jan Leike
+(rien sur Commons) et Ilya Sutskever (photos floues, prises en groupe). Shane Legg
+aussi : la seule photo sur Commons (`File:Shane_Legg.jpg`) est déclarée « own
+work » mais ressemble à une capture vidéo, donc sa licence est douteuse.
+
+Logos des textes collectifs : `center-for-ai-safety.png` et
+`future-of-life-institute.png` (fournis par l'équipe, PNG transparent 256 px,
+affichés entiers dans le rond, sans ligne de crédit). Pour Sutskever, la seule
+photo libre (`File:Democratizing_Deep_Learning_with_Nervana_and_Google_Brain_(15105407149).jpg`,
+CC BY 2.0, 2014) le montre de profil et flou : écartée.
+
+- Paul Christiano : capture d'une conférence IPAM (UCLA, 2026), CC BY 4.0. Pas de photo libre trouvée pour les chercheurs de la série From Inside AI, ni pour Olah et Hubinger.
