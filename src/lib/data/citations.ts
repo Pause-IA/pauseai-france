@@ -419,6 +419,7 @@ export const declarations: Declaration[] = [
 			'[Au sujet de sa prédiction d’une IA de niveau humain en 2028] Cela me semble toujours à peu près juste. Ce qui signifie désormais 50 % de chances d’IA générale dans les trois prochaines années !',
 		original:
 			'[Speaking about his previous prediction of human level AI by 2028] Still seems about right to me. Of course this now means a 50% chance of AGI in the next 3 years!',
+		portrait: 'shane-legg',
 		source: {
 			titre: 'Message publié sur X.',
 			url: 'https://x.com/ShaneLegg/status/1877726711027990738',
@@ -517,6 +518,7 @@ export const declarations: Declaration[] = [
 			'C’est (le risque existentiel lié à l’IA) mon risque numéro un pour ce siècle, avec un pathogène biologique conçu artificiellement en deuxième position, de peu.',
 		original:
 			'It’s my number 1 risk for this century, with an engineered biological pathogen coming a close second (though I know little about the latter).',
+		portrait: 'shane-legg',
 		source: {
 			titre:
 				'Entretien écrit sur LessWrong, en réponse à une question sur le risque d’extinction le plus sérieux de ce siècle.',
@@ -552,6 +554,7 @@ export const declarations: Declaration[] = [
 			'La superintelligence sera la technologie la plus transformatrice que l’humanité ait jamais inventée […]. Mais l’immense pouvoir de la superintelligence pourrait aussi être très dangereux, et pourrait conduire à la perte de pouvoir de l’humanité, voire à l’extinction humaine.',
 		original:
 			'Superintelligence will be the most impactful technology humanity has ever invented, and could help us solve many of the world’s most important problems. But the vast power of superintelligence could also be very dangerous, and could lead to the disempowerment of humanity or even human extinction.',
+		portrait: 'ilya-sutskever',
 		source: {
 			titre: 'Billet « Introducing Superalignment », OpenAI, cosigné avec Jan Leike.',
 			url: 'https://openai.com/index/introducing-superalignment/',
@@ -672,6 +675,7 @@ export const declarations: Declaration[] = [
 			'Ce n’est pas qu’elle va activement haïr les humains et vouloir leur nuire, mais elle va être trop puissante, et je pense qu’une bonne analogie serait la façon dont les humains traitent les animaux.',
 		original:
 			'It’s not that it’s going to actively hate humans and want to harm them, but it is going to be too powerful, and I think a good analogy would be the way humans treat animals.',
+		portrait: 'ilya-sutskever',
 		source: {
 			titre: 'Documentaire du Guardian, propos filmés entre 2016 et 2019.',
 			url: 'https://www.youtube.com/watch?v=9iqn1HhFJ6c&t=489s',
@@ -986,6 +990,7 @@ export const declarations: Declaration[] = [
 			'Il y a ensuite la possibilité que les IA échappent à tout contrôle. Une machine pourrait-elle décider que les humains sont une menace, conclure que ses intérêts diffèrent des nôtres, ou simplement cesser de se soucier de nous ?',
 		original:
 			'Then there’s the possibility that AIs will run out of control. Could a machine decide that humans are a threat, conclude that its interests are different from ours, or simply stop caring about us?',
+		portrait: 'bill-gates',
 		source: {
 			titre: 'Billet « The Age of AI Has Begun », blog personnel.',
 			url: 'https://www.gatesnotes.com/The-Age-of-AI-Has-Begun',
@@ -1002,6 +1007,7 @@ export const declarations: Declaration[] = [
 			'Le danger fondamental de l’IA générale, c’est qu’elle peut provoquer un changement rapide. Nous pourrions donc nous retrouver dans un environnement indésirable avant même d’avoir eu la possibilité de comprendre où nous allions.',
 		original:
 			'The core danger with AGI is that it has the potential to cause rapid change. This means we could end up in an undesirable environment before we have a chance to realize where we’re even heading.',
+		portrait: 'greg-brockman',
 		source: {
 			titre: 'Audition devant une commission du Congrès américain (C-SPAN).',
 			url: 'https://www.c-span.org/video/?447599-1/artificial-intelligence',
@@ -1034,6 +1040,7 @@ export const declarations: Declaration[] = [
 			'L’issue habituelle d’un projet Manhattan de la superintelligence, c’est une escalade extrême, et l’omnicide en est le pire aboutissement prévisible.',
 		original:
 			'The typical outcome of a Superintelligence Manhattan Project is extreme escalation, and omnicide is the worst foreseeable outcome.',
+		portrait: 'alexandr-wang',
 		source: {
 			titre: 'Rapport « Superintelligence Strategy », cosigné avec Eric Schmidt et Dan Hendrycks.',
 			url: 'https://drive.google.com/file/d/1JVPc3ObMP1L2a53T5LA1xxKXM6DAwEiC/view',
@@ -1099,6 +1106,7 @@ export const declarations: Declaration[] = [
 			'Au début, je croyais savoir que l’IA se déploierait sans danger, et j’ai même contribué à l’accélérer. Mais j’ai essayé de regarder les arguments et les preuves le plus objectivement possible, et j’en ai conclu que les risques étaient assez grands et assez réels pour être pris bien plus au sérieux que l’humanité ne le fait aujourd’hui.',
 		original:
 			'At the beginning, I thought I knew AI would unfold safely and even helped to build it faster, but I have tried to look as objectively as possible at the arguments and the evidence and concluded that the risks were big enough and real enough to be taken much more seriously than humanity currently does.',
+		portrait: 'dustin-moskovitz',
 		source: {
 			titre: 'Billet « Works in Progress », blog personnel.',
 			url: 'https://medium.com/@moskov/works-in-progress-the-long-journey-to-doing-good-better-9dfb68e50868',
@@ -1295,6 +1303,7 @@ export const declarations: Declaration[] = [
 			'À tout compte honnête, Eliezer Yudkowsky avait raison sur ce qui allait être le plus grand défi auquel notre civilisation ferait face de notre vivant, et toi et moi avions tort. Pourquoi j’avais tort est une question que je me poserai chaque jour, pour le temps qu’il me reste.',
 		original:
 			'By any accounting that doesn’t stack the deck, Eliezer Yudkowsky was right about what the greatest challenge facing civilization in our lifetimes was going to be, and you and I were wrong about it. Why I was wrong is a question I’ll ask myself every day in whatever time remains.',
+		portrait: 'scott-aaronson',
 		source: {
 			titre: 'Billet « The Age of Wonders and Terrors », blog Shtetl-Optimized.',
 			url: 'https://scottaaronson.blog/?p=10062',

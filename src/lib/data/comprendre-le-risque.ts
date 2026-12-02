@@ -58,6 +58,54 @@ export interface Signataire {
  * repartage sous la même licence, ce que la ligne de crédits indique.
  */
 export const portraits: Record<string, Portrait> = {
+	'bill-gates': {
+		fichier: '/comprendre-le-risque/bill-gates.jpg',
+		auteur: 'Commission européenne — photo : Lukasz Kobus',
+		licence: 'CC BY 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Bill_Gates_-_2023_-_P062021-967902_(cropped).jpg'
+	},
+	'ilya-sutskever': {
+		fichier: '/comprendre-le-risque/ilya-sutskever.jpg',
+		auteur: 'Eladkarmel',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Ilya_Sutskever_and_Sam_Altman_in_TAU_(cropped).jpg'
+	},
+	'scott-aaronson': {
+		fichier: '/comprendre-le-risque/scott-aaronson.jpg',
+		auteur: 'Easy n',
+		licence: 'Domaine public',
+		page: 'https://commons.wikimedia.org/wiki/File:Scott_Aaronson_retouched.jpg'
+	},
+	'shane-legg': {
+		fichier: '/comprendre-le-risque/shane-legg.jpg',
+		auteur: 'Libor.burian',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Shane_Legg.jpg'
+	},
+	'dustin-moskovitz': {
+		fichier: '/comprendre-le-risque/dustin-moskovitz.jpg',
+		auteur: 'Dustin Moskovitz',
+		licence: 'CC BY-SA 3.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Dustin_Moskovitz_Headshot.jpg'
+	},
+	'alexandr-wang': {
+		fichier: '/comprendre-le-risque/alexandr-wang.jpg',
+		auteur: 'Meta Platforms, Inc.',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Alexandr_Wang,_Chief_A.I._Officer,_Meta.jpg'
+	},
+	'greg-brockman': {
+		fichier: '/comprendre-le-risque/greg-brockman.jpg',
+		auteur: 'Simulation',
+		licence: 'CC BY 3.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/3.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Greg_Brockman,_2019.jpg'
+	},
 	'geoffrey-hinton': {
 		fichier: '/comprendre-le-risque/geoffrey-hinton.jpg',
 		auteur: 'Arthur Petron',
