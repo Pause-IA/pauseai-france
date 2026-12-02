@@ -5,17 +5,17 @@
 > du menu principal, du pied de page et des articles du dépôt, donc il ne
 > peut pas diverger du site.
 >
-> Dernière génération : 2026-11-28.
+> Dernière génération : 2026-12-02.
 
 Ce document décrit le site **réel**. Le plan _souhaité_ est une décision
 d'équipe et se tient ailleurs.
 
 ## En un coup d’œil
 
-- **41 pages** (hors routes dynamiques), chacune en français et en anglais via le préfixe `/fr` ou `/en`
+- **43 pages** (hors routes dynamiques), chacune en français et en anglais via le préfixe `/fr` ou `/en`
 - **7 gabarits dynamiques** (articles, campagnes, dangers…)
 - **37 articles** en Markdown dans `src/posts`
-- **23 pages hors menu** : en ligne, mais qu’aucun menu ni pied de page n’atteint
+- **24 pages hors menu** : en ligne, mais qu’aucun menu ni pied de page n’atteint
 
 ## Arborescence depuis le menu principal
 
@@ -30,66 +30,69 @@ flowchart LR
   g0 --> n2["Ressources<br/><small>/ressources</small>"]
   g0 --> n3["La fresque des risques de l’IA<br/><small>/fresque</small>"]
   g0 --> n4["Idées reçues<br/><small>/idees-recues</small>"]
+  g0 --> n5["Déclarations<br/><small>/declarations</small>"]
   accueil --> g1["Agir"]
-  g1 --> n5["Écrire à vos élus<br/><small>/ecrire-a-mes-elus</small>"]
-  g1 --> n6["Signer l’appel<br/><small>/declaration</small>"]
-  g1 --> n7["Groupes locaux<br/><small>/groupes-locaux</small>"]
-  g1 --> n8["Toutes les façons d’agir<br/><small>/agir</small>"]
+  g1 --> n6["Écrire à vos élus<br/><small>/ecrire-a-mes-elus</small>"]
+  g1 --> n7["Signer l’appel<br/><small>/declaration</small>"]
+  g1 --> n8["Groupes locaux<br/><small>/groupes-locaux</small>"]
+  g1 --> n9["Toutes les façons d’agir<br/><small>/agir</small>"]
   accueil --> g2["Campagnes"]
-  g2 --> n9["Au bord de la perte de contrôle<br/><small>/perte-de-controle</small>"]
-  g2 --> n10["L’IA ne détruira pas QUE votre emploi<br/><small>/emploi-ia</small>"]
-  g2 --> n11["Toutes nos campagnes<br/><small>/campagnes</small>"]
+  g2 --> n10["Au bord de la perte de contrôle<br/><small>/perte-de-controle</small>"]
+  g2 --> n11["L’IA ne détruira pas QUE votre emploi<br/><small>/emploi-ia</small>"]
+  g2 --> n12["Toutes nos campagnes<br/><small>/campagnes</small>"]
   accueil --> g3["À propos"]
-  g3 --> n12["Qui sommes-nous ?<br/><small>/qui-sommes-nous</small>"]
-  g3 --> n13["Que demandons-nous ?<br/><small>/propositions</small>"]
-  g3 --> n14["FAQ<br/><small>/faq</small>"]
+  g3 --> n13["Qui sommes-nous ?<br/><small>/qui-sommes-nous</small>"]
+  g3 --> n14["Que demandons-nous ?<br/><small>/propositions</small>"]
+  g3 --> n15["FAQ<br/><small>/faq</small>"]
   accueil -.-> orph["Hors menu"]
-  orph -.-> n15["/articles/ce-que-lia-fait-au-travail"]
-  class n15 orpheline
-  orph -.-> n16["/articles/pas-de-pilote"]
+  orph -.-> n16["/articles/ce-que-lia-fait-au-travail"]
   class n16 orpheline
-  orph -.-> n17["/articles/remplacer-humain"]
+  orph -.-> n17["/articles/pas-de-pilote"]
   class n17 orpheline
-  orph -.-> n18["/campagne-modele"]
+  orph -.-> n18["/articles/remplacer-humain"]
   class n18 orpheline
-  orph -.-> n19["/declaration/confirmer"]
+  orph -.-> n19["/campagne-modele"]
   class n19 orpheline
-  orph -.-> n20["/declaration/signataires"]
+  orph -.-> n20["/declaration/confirmer"]
   class n20 orpheline
-  orph -.-> n21["/emploi-ia/merci"]
+  orph -.-> n21["/declaration/signataires"]
   class n21 orpheline
-  orph -.-> n22["/emploi-ia/questionnaire"]
+  orph -.-> n22["/emploi-ia/merci"]
   class n22 orpheline
-  orph -.-> n23["/g7-2026"]
+  orph -.-> n23["/emploi-ia/questionnaire"]
   class n23 orpheline
-  orph -.-> n24["/geneve-2026"]
+  orph -.-> n24["/g7-2026"]
   class n24 orpheline
-  orph -.-> n25["/guide"]
+  orph -.-> n25["/geneve-2026"]
   class n25 orpheline
-  orph -.-> n26["/guide-court"]
+  orph -.-> n26["/guide"]
   class n26 orpheline
-  orph -.-> n27["/merci"]
+  orph -.-> n27["/guide-court"]
   class n27 orpheline
-  orph -.-> n28["/modeles"]
+  orph -.-> n28["/merci"]
   class n28 orpheline
-  orph -.-> n29["/municipales-2026"]
+  orph -.-> n29["/modeles"]
   class n29 orpheline
-  orph -.-> n30["/plan-du-site"]
+  orph -.-> n30["/municipales-2026"]
   class n30 orpheline
-  orph -.-> n31["/posts"]
+  orph -.-> n31["/plan-du-site"]
   class n31 orpheline
-  orph -.-> n32["/ressources-decideurs"]
+  orph -.-> n32["/posts"]
   class n32 orpheline
-  orph -.-> n33["/senat2025"]
+  orph -.-> n33["/presse/ressources"]
   class n33 orpheline
-  orph -.-> n34["/sensibiliser-votre-entourage"]
+  orph -.-> n34["/ressources-decideurs"]
   class n34 orpheline
-  orph -.-> n35["/sommet-ia-2026"]
+  orph -.-> n35["/senat2025"]
   class n35 orpheline
-  orph -.-> n36["/tribunes/le-monde-octobre-2026"]
+  orph -.-> n36["/sensibiliser-votre-entourage"]
   class n36 orpheline
-  orph -.-> n37["/une-ia-sest-echappee"]
+  orph -.-> n37["/sommet-ia-2026"]
   class n37 orpheline
+  orph -.-> n38["/tribunes/le-monde-octobre-2026"]
+  class n38 orpheline
+  orph -.-> n39["/une-ia-sest-echappee"]
+  class n39 orpheline
   classDef externe stroke-dasharray: 4 3
   classDef orpheline fill:#fff5e8,stroke:#ff9416
 ```
@@ -104,6 +107,7 @@ flowchart LR
 | Ressources                     | `/ressources`           |
 | La fresque des risques de l’IA | `/fresque`              |
 | Idées reçues                   | `/idees-recues`         |
+| Déclarations                   | `/declarations`         |
 
 ### Agir
 
@@ -197,6 +201,7 @@ campagne, confirmations, remerciements.
 - `/municipales-2026`
 - `/plan-du-site`
 - `/posts`
+- `/presse/ressources`
 - `/ressources-decideurs`
 - `/senat2025`
 - `/sensibiliser-votre-entourage`

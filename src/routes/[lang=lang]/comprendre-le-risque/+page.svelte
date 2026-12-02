@@ -19,7 +19,7 @@
 	 * Ce fichier ne porte plus que la mise en forme.
 	 */
 	import PostMeta from '$components/PostMeta.svelte'
-	import CarteCitation from './CarteCitation.svelte'
+	import CarteCitation from '$components/CarteCitation.svelte'
 	import MentionAnglais from '$components/MentionAnglais.svelte'
 	import Accordion from '$components/Accordion.svelte'
 	import Button from '$components/Button.svelte'

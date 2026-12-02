@@ -2,9 +2,12 @@
 	/**
 	 * Une citation attribuée : portrait, nom, fonction, propos et source.
 	 *
-	 * Composant plutôt que bloc répété : la carte sert à deux endroits de la
-	 * page, dans deux sections différentes. (Sur la branche d'origine c'était
-	 * un snippet Svelte 5 ; le site est en Svelte 4.)
+	 * Composant partagé : il sert sur /comprendre-le-risque (deux sections) et
+	 * sur /declarations, qui en aligne une trentaine. (Sur la branche d'origine
+	 * c'était un snippet Svelte 5 ; le site est en Svelte 4.)
+	 *
+	 * Quand le propos est traduit, `original` porte le texte dans sa langue :
+	 * il s'affiche replié sous la source, pour qui veut vérifier la traduction.
 	 */
 	import MentionAnglais from '$components/MentionAnglais.svelte'
 	import { portraitComplet } from '$lib/data/comprendre-le-risque'
@@ -16,7 +19,7 @@
 <figure class="citation">
 	<div class="qui">
 		{#if portraitComplet(c.portrait)}
-			<img class="pastille" src={c.portrait?.fichier} alt="" loading="lazy" />
+			<img class="pastille" src={c.portrait.fichier} alt="" loading="lazy" />
 		{:else}
 			<span class="pastille" aria-hidden="true">{c.initiales}</span>
 		{/if}
@@ -32,6 +35,12 @@
 			<a href={c.url} target="_blank" rel="noopener noreferrer"
 				>{c.lienTexte ?? 'Source'}<MentionAnglais href={c.url} /></a
 			>
+		{/if}
+		{#if c.original}
+			<details class="original">
+				<summary>Texte original</summary>
+				<p lang="en">{c.original}</p>
+			</details>
 		{/if}
 	</figcaption>
 </figure>
@@ -119,6 +128,29 @@
 	.citation figcaption a {
 		color: var(--accent);
 		text-decoration: underline;
+	}
+
+	/* Repliée par défaut : la traduction suffit à la lecture, l'original est là
+	   pour qui veut vérifier. Même gris discret que la ligne de source. */
+	.original {
+		margin-top: 0.6rem;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--text-2);
+	}
+
+	.original summary {
+		inline-size: fit-content;
+		cursor: pointer;
+	}
+
+	.original summary:hover {
+		color: var(--text);
+	}
+
+	.original p {
+		margin: 0.4rem 0 0;
+		font-style: italic;
 	}
 
 	/* À l'impression, les portraits partent : ils coûtent de l'encre et

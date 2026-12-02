@@ -1,5 +1,5 @@
 {
-	"genere": "2026-11-28",
+	"genere": "2026-12-02",
 	"groupes": [
 		{
 			"label": "Comprendre",
@@ -22,6 +22,11 @@
 				{
 					"href": "/idees-recues",
 					"label": "Idées reçues",
+					"externe": false
+				},
+				{
+					"href": "/declarations",
+					"label": "Déclarations",
 					"externe": false
 				}
 			]
@@ -284,6 +289,10 @@
 			"url": "/fr/posts"
 		},
 		{
+			"chemin": "/presse/ressources",
+			"url": "/fr/presse/ressources"
+		},
+		{
 			"chemin": "/ressources-decideurs",
 			"url": "/fr/ressources-decideurs"
 		},
@@ -468,7 +477,7 @@
 		}
 	],
 	"total": {
-		"pages": 41,
+		"pages": 43,
 		"dynamiques": 7,
 		"articles": 37
 	}

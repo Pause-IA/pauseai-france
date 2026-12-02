@@ -55,7 +55,7 @@ export interface Signataire {
  * (Hinton, Hassabis, Russell) sont sous CC BY-SA : toute version modifiée se
  * repartage sous la même licence, ce que la ligne de crédits indique.
  */
-const portraits: Record<string, Portrait> = {
+export const portraits: Record<string, Portrait> = {
 	'geoffrey-hinton': {
 		fichier: '/comprendre-le-risque/geoffrey-hinton.jpg',
 		auteur: 'Arthur Petron',
@@ -179,6 +179,8 @@ export interface Citation {
 	url?: string
 	/** Texte du lien, quand il complète la source plutôt que de la remplacer. */
 	lienTexte?: string
+	/** Le propos dans sa langue d'origine, quand il est traduit. */
+	original?: string
 }
 
 export const citationHinton: Citation = {
