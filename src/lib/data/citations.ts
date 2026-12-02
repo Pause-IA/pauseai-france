@@ -1,5 +1,5 @@
 /**
- * Déclarations (/fr/declarations) : ce que disent des risques de perte de
+ * Citations (/fr/citations) : ce que disent des risques de perte de
  * contrôle de l'IA les scientifiques, les dirigeants des laboratoires et des
  * personnalités, dans leurs propres mots.
  *
@@ -15,21 +15,24 @@
  *   par […]) ;
  * - la fonction est celle d'aujourd'hui, avec « à l'époque » si elle a changé ;
  * - au plus quatre citations par personne (elles partagent une carte).
- * Le test tests/declarations.test.ts vérifie la forme de chaque entrée.
+ * Le test tests/citations.test.ts vérifie la forme de chaque entrée.
  */
 import { portraits, type Citation } from './comprendre-le-risque'
+import { FONCTIONS, SOURCES, dateLisibleEn } from './citations.i18n'
 
-export type CategorieDeclaration = 'scientifiques' | 'labos' | 'personnalites' | 'collectifs'
+export type CategorieDeclaration =
+	'scientifiques' | 'labos' | 'politiques' | 'personnalites' | 'collectifs'
 
 export const CATEGORIES: { value: CategorieDeclaration; label: string }[] = [
 	{ value: 'scientifiques', label: 'Scientifiques' },
 	{ value: 'labos', label: 'Dirigeants des labos' },
+	{ value: 'politiques', label: 'Responsables politiques' },
 	{ value: 'personnalites', label: 'Personnalités' },
 	{ value: 'collectifs', label: 'Textes collectifs' }
 ]
 
 export interface Declaration {
-	/** Identifiant stable, sert aussi d'ancre : /fr/declarations#hinton-2023. */
+	/** Identifiant stable, sert aussi d'ancre : /fr/citations#hinton-2023. */
 	id: string
 	/** La personne, ou le nom du texte collectif. */
 	auteur: string
@@ -62,17 +65,24 @@ const initiales = (nom: string) =>
 		.join('')
 
 /** Adapte une déclaration à la carte de citation de la charte. */
-export function versCitation(d: Declaration): Citation {
+/**
+ * En anglais, on affiche le texte original de la personne, jamais une
+ * retraduction de notre traduction : sur une page de citations, des mots que
+ * l'intéressé n'a pas prononcés n'ont rien à faire. Nos propres textes
+ * (fonction, intitulé de source) passent par citations.i18n.ts, et retombent
+ * sur le français si la traduction manque, ce qui se voit.
+ */
+export function versCitation(d: Declaration, en = false): Citation {
 	return {
 		initiales: initiales(d.auteur),
 		nom: d.auteur,
-		titre: d.fonction,
+		titre: en ? (FONCTIONS[d.fonction] ?? d.fonction) : d.fonction,
 		portrait: d.portrait ? portraits[d.portrait] : undefined,
-		propos: d.citation,
-		source: d.source.titre,
+		propos: en ? (d.original ?? d.citation) : d.citation,
+		source: en ? (SOURCES[d.source.titre] ?? d.source.titre) : d.source.titre,
 		url: d.source.url,
 		lienTexte: d.source.lien,
-		date: dateLisible(d.date)
+		date: en ? dateLisibleEn(d.date) : dateLisible(d.date)
 	}
 }
 
@@ -102,16 +112,19 @@ export function dateLisible(date: string): string {
  * ancienne, et les personnes rangées selon leur citation la plus récente.
  * La fonction affichée est celle de la citation la plus récente.
  */
-export function parPersonne(liste: Declaration[]): { id: string; citation: Citation }[] {
+export function parPersonne(
+	liste: Declaration[],
+	en = false
+): { id: string; citation: Citation }[] {
 	const recentes = [...liste].sort((a, b) => b.date.localeCompare(a.date))
 	const groupes = new Map<string, Declaration[]>()
 	for (const d of recentes) groupes.set(d.auteur, [...(groupes.get(d.auteur) ?? []), d])
 	return [...groupes.values()].map(([premiere, ...autres]) => ({
 		id: premiere.id,
 		citation: {
-			...versCitation(premiere),
+			...versCitation(premiere, en),
 			autres: autres.map((d) => {
-				const { propos, source, url, lienTexte, date } = versCitation(d)
+				const { propos, source, url, lienTexte, date } = versCitation(d, en)
 				return { propos, source, url, lienTexte, date }
 			})
 		}
@@ -347,6 +360,54 @@ export const declarations: Declaration[] = [
 		portrait: 'sam-altman'
 	},
 	{
+		id: 'amodei-2026',
+		auteur: 'Dario Amodei',
+		fonction: 'PDG et cofondateur d’Anthropic',
+		categorie: 'labos',
+		date: '2026-01',
+		citation:
+			'La technologie, elle, se moque de ce qui est à la mode, et nous sommes considérablement plus proches d’un danger réel en 2026 que nous ne l’étions en 2023.',
+		original:
+			'The technology itself doesn’t care about what is fashionable, and we are considerably closer to real danger in 2026 than we were in 2023.',
+		source: {
+			titre: 'Essai « The Adolescence of Technology », blog personnel.',
+			url: 'https://www.darioamodei.com/essay/the-adolescence-of-technology',
+			lien: 'darioamodei.com'
+		}
+	},
+	{
+		id: 'legg-2025',
+		auteur: 'Shane Legg',
+		fonction: 'Cofondateur de Google DeepMind, où il dirige les recherches sur l’IA générale',
+		categorie: 'labos',
+		date: '2025-01',
+		citation:
+			'[Au sujet de sa prédiction d’une IA de niveau humain en 2028] Cela me semble toujours à peu près juste. Ce qui signifie désormais 50 % de chances d’IA générale dans les trois prochaines années !',
+		original:
+			'[Speaking about his previous prediction of human level AI by 2028] Still seems about right to me. Of course this now means a 50% chance of AGI in the next 3 years!',
+		source: {
+			titre: 'Message publié sur X.',
+			url: 'https://x.com/ShaneLegg/status/1877726711027990738',
+			lien: 'X'
+		}
+	},
+	{
+		id: 'hinton-2026',
+		auteur: 'Geoffrey Hinton',
+		fonction: 'Pionnier de l’apprentissage profond, prix Nobel de physique 2024',
+		categorie: 'scientifiques',
+		date: '2026-01',
+		citation:
+			'Il semble assez probable que, si l’IA prend le dessus sur les humains, il n’y ait pas de retour en arrière.',
+		original:
+			'It seems quite likely that if AI does take over from people, there’s no coming back.',
+		source: {
+			titre: 'Extrait d’entretien vidéo diffusé par ControlAI.',
+			url: 'https://x.com/ControlAI/status/2011756669089280040',
+			lien: 'X'
+		}
+	},
+	{
 		id: 'amodei-2023',
 		auteur: 'Dario Amodei',
 		fonction: 'PDG et cofondateur d’Anthropic',
@@ -484,7 +545,7 @@ export const declarations: Declaration[] = [
 		id: 'guterres-2023',
 		auteur: 'António Guterres',
 		fonction: 'Secrétaire général des Nations unies',
-		categorie: 'personnalites',
+		categorie: 'politiques',
 		date: '2023-07-18',
 		citation:
 			'Ses propres concepteurs n’ont aucune idée de l’endroit où leur stupéfiante percée technologique pourrait mener. […] Ses créateurs eux-mêmes ont averti que des risques bien plus grands, potentiellement catastrophiques et existentiels, nous attendent.',
@@ -501,7 +562,7 @@ export const declarations: Declaration[] = [
 		id: 'sunak-2023',
 		auteur: 'Rishi Sunak',
 		fonction: 'Premier ministre du Royaume-Uni (à l’époque)',
-		categorie: 'personnalites',
+		categorie: 'politiques',
 		date: '2023-10-26',
 		citation:
 			'Et dans les cas les plus improbables mais extrêmes, il existe même le risque que l’humanité perde complètement le contrôle de l’IA, à travers le type d’IA parfois appelée « superintelligence ».',
@@ -518,7 +579,7 @@ export const declarations: Declaration[] = [
 		id: 'von-der-leyen-2023',
 		auteur: 'Ursula von der Leyen',
 		fonction: 'Présidente de la Commission européenne',
-		categorie: 'personnalites',
+		categorie: 'politiques',
 		date: '2023-09-13',
 		citation:
 			'Des centaines de développeurs, d’universitaires et d’experts de premier plan en IA nous ont récemment mis en garde en ces termes : « Réduire le risque d’extinction lié à l’IA devrait être une priorité mondiale, au même titre que d’autres risques à l’échelle de la société, comme les pandémies et la guerre nucléaire. »',
@@ -780,10 +841,44 @@ export const declarations: Declaration[] = [
 		portrait: 'sam-altman'
 	},
 	{
+		id: 'christiano-2026-renverser',
+		auteur: 'Paul Christiano',
+		fonction:
+			'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI',
+		categorie: 'scientifiques',
+		date: '2026-11-16',
+		citation:
+			'Il est insensé que nous soyons peut-être à six mois de systèmes d’IA capables de renverser le gouvernement.',
+		original:
+			'It is insane if we are six months away from AI systems that can overthrow the government.',
+		source: {
+			titre: 'Podcast de Dwarkesh Patel.',
+			url: 'https://www.dwarkesh.com/p/paul-christiano-2',
+			lien: 'Dwarkesh Podcast'
+		}
+	},
+	{
+		id: 'christiano-2026-risque',
+		auteur: 'Paul Christiano',
+		fonction:
+			'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI',
+		categorie: 'scientifiques',
+		date: '2026-11-16',
+		citation:
+			'Nous sommes passés d’un risque hypothétique, situé à un moment indéterminé du futur, à un risque assez grave dès les six à douze prochains mois. […] [Un risque que les IA prennent le pouvoir ou mettent l’humanité hors-jeu dans les six à douze prochains mois ? Où le situeriez-vous ?] Je dirais que nous sommes plutôt autour de 10 % que de 1 % pour l’année qui vient.',
+		original:
+			'We have moved from there being some hypothetical risk at some point in the future to there being a pretty severe risk even over the next 6-12 months. […] [A risk of takeover, of AIs taking over or disempowering humanity within the next 6-12 months? Where would you place that risk?] I would say we are looking more like a 10% risk than a 1% risk over the next year.',
+		source: {
+			titre: 'Podcast de Dwarkesh Patel.',
+			url: 'https://www.dwarkesh.com/p/paul-christiano-2',
+			lien: 'Dwarkesh Podcast'
+		}
+	},
+	{
 		id: 'christiano-2023',
 		auteur: 'Paul Christiano',
 		fonction:
-			'Responsable de la sécurité de l’IA à l’AI Safety Institute américain, fondateur de l’Alignment Research Center, ancien responsable de l’équipe d’alignement d’OpenAI',
+			'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI',
 		categorie: 'scientifiques',
 		date: '2023-10-31',
 		citation:
@@ -801,7 +896,7 @@ export const declarations: Declaration[] = [
 		id: 'christiano-2022',
 		auteur: 'Paul Christiano',
 		fonction:
-			'Responsable de la sécurité de l’IA à l’AI Safety Institute américain, fondateur de l’Alignment Research Center, ancien responsable de l’équipe d’alignement d’OpenAI',
+			'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI',
 		categorie: 'scientifiques',
 		date: '2022-06-19',
 		citation:
@@ -829,6 +924,347 @@ export const declarations: Declaration[] = [
 			titre: 'Podcast de Lex Fridman nº 452.',
 			url: 'https://www.youtube.com/watch?v=ugvHCXCOmm4&t=15482s',
 			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'clark-2024',
+		auteur: 'Jack Clark',
+		fonction: 'Cofondateur d’Anthropic, ancien directeur des politiques publiques d’OpenAI',
+		categorie: 'labos',
+		date: '2024-06',
+		citation:
+			'C’est littéralement ce qui inquiète les gens : ils craignent qu’à un moment, des systèmes d’IA engendrent d’autres systèmes d’IA et s’améliorent eux-mêmes à la vitesse des machines, rendant la supervision humaine difficile, voire impossible. Rien dans la technologie ne l’interdit, aussi fou que cela paraisse.',
+		original:
+			'That is literally what people are worried about - they’re worried that at some point in the future AI systems will spawn other AI systems and will improve themselves at machine speed, making human oversight difficult to impossible. There’s nothing about the technology that forbids this, as crazy as it sounds.',
+		source: {
+			titre: 'Infolettre Import AI nº 375.',
+			url: 'https://importai.substack.com/p/import-ai-375-gpt-2-five-years-later',
+			lien: 'Import AI'
+		}
+	},
+	{
+		id: 'gates-2023',
+		auteur: 'Bill Gates',
+		fonction: 'Cofondateur et ancien PDG de Microsoft',
+		categorie: 'personnalites',
+		date: '2023-03',
+		citation:
+			'Il y a ensuite la possibilité que les IA échappent à tout contrôle. Une machine pourrait-elle décider que les humains sont une menace, conclure que ses intérêts diffèrent des nôtres, ou simplement cesser de se soucier de nous ?',
+		original:
+			'Then there’s the possibility that AIs will run out of control. Could a machine decide that humans are a threat, conclude that its interests are different from ours, or simply stop caring about us?',
+		source: {
+			titre: 'Billet « The Age of AI Has Begun », blog personnel.',
+			url: 'https://www.gatesnotes.com/The-Age-of-AI-Has-Begun',
+			lien: 'gatesnotes.com'
+		}
+	},
+	{
+		id: 'brockman-2018',
+		auteur: 'Greg Brockman',
+		fonction: 'Cofondateur et président d’OpenAI',
+		categorie: 'labos',
+		date: '2018-06',
+		citation:
+			'Le danger fondamental de l’IA générale, c’est qu’elle peut provoquer un changement rapide. Nous pourrions donc nous retrouver dans un environnement indésirable avant même d’avoir eu la possibilité de comprendre où nous allions.',
+		original:
+			'The core danger with AGI is that it has the potential to cause rapid change. This means we could end up in an undesirable environment before we have a chance to realize where we’re even heading.',
+		source: {
+			titre: 'Audition devant une commission du Congrès américain (C-SPAN).',
+			url: 'https://www.c-span.org/video/?447599-1/artificial-intelligence',
+			lien: 'C-SPAN'
+		}
+	},
+	{
+		id: 'schulman-2024',
+		auteur: 'John Schulman',
+		fonction: 'Cofondateur d’OpenAI, ancien chercheur',
+		categorie: 'labos',
+		date: '2024-05',
+		citation:
+			'Il faudrait aussi s’assurer que ce sur quoi vous entraînez le modèle ne lui donne aucune raison de se retourner contre vous.',
+		original:
+			'You’d also want to make sure that whatever you’re training on doesn’t have any reason to make the model turn against you.',
+		source: {
+			titre: 'Entretien vidéo.',
+			url: 'https://www.youtube.com/watch?v=Wo95ob_s_NI',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'wang-2025',
+		auteur: 'Alexandr Wang',
+		fonction: 'Directeur de l’IA chez Meta, fondateur et ancien PDG de Scale AI',
+		categorie: 'labos',
+		date: '2025-03',
+		citation:
+			'L’issue habituelle d’un projet Manhattan de la superintelligence, c’est une escalade extrême, et l’omnicide en est le pire aboutissement prévisible.',
+		original:
+			'The typical outcome of a Superintelligence Manhattan Project is extreme escalation, and omnicide is the worst foreseeable outcome.',
+		source: {
+			titre: 'Rapport « Superintelligence Strategy », cosigné avec Eric Schmidt et Dan Hendrycks.',
+			url: 'https://drive.google.com/file/d/1JVPc3ObMP1L2a53T5LA1xxKXM6DAwEiC/view',
+			lien: 'Le rapport'
+		}
+	},
+	{
+		id: 'hogarth-2023',
+		auteur: 'Ian Hogarth',
+		fonction:
+			'Investisseur, président du conseil de l’AI Safety Institute britannique à sa création',
+		categorie: 'politiques',
+		date: '2023-04',
+		citation:
+			'La course que se livrent quelques entreprises pour créer une IA divine s’est récemment accélérée. Elles ne savent pas encore comment poursuivre cet objectif en toute sécurité et ne sont soumises à aucun contrôle. Elles foncent vers une ligne d’arrivée sans comprendre ce qu’il y a de l’autre côté.',
+		original:
+			'Recently the contest between a few companies to create God-like AI has rapidly accelerated. They do not yet know how to pursue their aim safely and have no oversight. They are running towards a finish line without an understanding of what lies on the other side.',
+		source: {
+			titre: 'Tribune dans le Financial Times.',
+			url: 'https://www.ft.com/content/03895dc4-a3b7-481e-95cc-336a524f2ac2',
+			lien: 'Financial Times'
+		}
+	},
+	{
+		id: 'matheny-2023',
+		auteur: 'Jason Matheny',
+		fonction: 'PDG de la RAND Corporation, ancien directeur de l’IARPA',
+		categorie: 'politiques',
+		date: '2023-08',
+		citation:
+			'L’IA apportera de nombreux bénéfices, mais elle est aussi potentiellement dangereuse : elle pourrait servir à créer des armes cyber ou biologiques, ou à lancer des attaques massives de désinformation. Et s’il suffit qu’une IA soit volée ou divulguée une seule fois, il pourrait devenir impossible d’empêcher sa diffusion dans le monde entier.',
+		original:
+			'While AI will bring many benefits, it is also potentially dangerous; it could be used to create cyber or bio weapons or to launch massive disinformation attacks. And if an AI is stolen or leaked even once, it could be impossible to prevent it from spreading throughout the world.',
+		source: {
+			titre: 'Tribune publiée par la RAND Corporation.',
+			url: 'https://www.rand.org/pubs/commentary/2023/08/a-model-for-regulating-ai.html',
+			lien: 'RAND'
+		}
+	},
+	{
+		id: 'clifford-2022',
+		auteur: 'Matt Clifford',
+		fonction: 'Vice-président du conseil consultatif de l’AI Safety Institute britannique',
+		categorie: 'politiques',
+		date: '2022-01',
+		citation:
+			'L’idée que des IA surhumaines représentent une menace existentielle pour l’humanité est facile à tourner en dérision… mais elle paraît plausiblement l’un des problèmes les plus importants auxquels le monde fera face dans les décennies qui viennent.',
+		original:
+			'The idea that superhuman AIs pose an existential threat to humanity is easy to mock… but seems plausibly one of the most important problems facing the world in the coming decades.',
+		source: {
+			titre: 'Billet sur son blog.',
+			url: 'https://tib.matthewclifford.com/blog/1004901',
+			lien: 'Son blog'
+		}
+	},
+	{
+		id: 'moskovitz-2024',
+		auteur: 'Dustin Moskovitz',
+		fonction: 'Cofondateur de Facebook et d’Asana',
+		categorie: 'personnalites',
+		date: '2024-02',
+		citation:
+			'Au début, je croyais savoir que l’IA se déploierait sans danger, et j’ai même contribué à l’accélérer. Mais j’ai essayé de regarder les arguments et les preuves le plus objectivement possible, et j’en ai conclu que les risques étaient assez grands et assez réels pour être pris bien plus au sérieux que l’humanité ne le fait aujourd’hui.',
+		original:
+			'At the beginning, I thought I knew AI would unfold safely and even helped to build it faster, but I have tried to look as objectively as possible at the arguments and the evidence and concluded that the risks were big enough and real enough to be taken much more seriously than humanity currently does.',
+		source: {
+			titre: 'Billet « Works in Progress », blog personnel.',
+			url: 'https://medium.com/@moskov/works-in-progress-the-long-journey-to-doing-good-better-9dfb68e50868',
+			lien: 'Son blog'
+		}
+	},
+	{
+		id: 'karnofsky-2023',
+		auteur: 'Holden Karnofsky',
+		fonction: 'Codirecteur d’Open Philanthropy',
+		categorie: 'personnalites',
+		date: '2023-07',
+		citation:
+			'Quand on se demande si des IA pourraient vaincre l’humanité… elles n’ont pas besoin d’être plus capables que les humains. Elles pourraient l’être autant, et être simplement plus nombreuses.',
+		original:
+			'And when we talk about whether AI could defeat humanity… they don’t have to be more capable than humans. They could be equally capable, and there could be more of them.',
+		source: {
+			titre: 'Podcast de 80 000 Hours.',
+			url: 'https://80000hours.org/podcast/episodes/holden-karnofsky-how-ai-could-take-over-the-world/',
+			lien: '80,000 Hours'
+		}
+	},
+	{
+		id: 'robinson-2026',
+		auteur: 'Mary Robinson',
+		fonction:
+			'Ancienne présidente de l’Irlande, ancienne haute-commissaire des Nations unies aux droits de l’homme, membre des Elders',
+		categorie: 'politiques',
+		date: '2026',
+		citation:
+			'Répondre aux risques que pose une IA superintelligente ne peut pas être laissé aux engagements volontaires des entreprises. En l’absence de garde-fous appropriés et de soutien public, il est d’autant plus nécessaire de conclure un accord international entre États qui couvre les risques de l’IA superintelligente.',
+		original:
+			'Addressing the risks posed by superintelligent AI cannot be left to voluntary commitments from corporations. In the absence of appropriate guardrails and public support, there’s an even-greater need for an international agreement between governments which includes the risks of superintelligent AI.',
+		source: {
+			titre: 'Soutien à la campagne de ControlAI.',
+			url: 'https://controlai.org/',
+			lien: 'ControlAI'
+		}
+	},
+	{
+		id: 'browne-2026',
+		auteur: 'Lord Browne of Ladyton',
+		fonction: 'Ancien secrétaire d’État à la Défense du Royaume-Uni',
+		categorie: 'politiques',
+		date: '2026',
+		citation:
+			'L’histoire montre que chaque technologie de rupture redessine les rapports de force. Avec une IA superintelligente, les risques d’un développement, d’un déploiement ou d’un usage dévoyé pourraient être catastrophiques, voire existentiels, à mesure que l’intelligence numérique dépasse les capacités humaines. Le contrôle doit venir d’abord, ou nous risquons de créer des outils qui dépassent notre capacité à les gouverner.',
+		original:
+			'History shows that every breakthrough technology reshapes the balance of power. With Superintelligent AI, the risks of unsafe development, deployment, or misuse could be catastrophic—even existential—as digital intelligence surpasses human capabilities. Control must come first, or we risk creating tools that outpace our ability to govern them.',
+		source: {
+			titre: 'Soutien à la campagne de ControlAI.',
+			url: 'https://controlai.org/',
+			lien: 'ControlAI'
+		}
+	},
+	{
+		id: 'aguirre-2026',
+		auteur: 'Anthony Aguirre',
+		fonction:
+			'Directeur exécutif du Future of Life Institute, professeur à l’université de Californie à Santa Cruz',
+		categorie: 'scientifiques',
+		date: '2026',
+		citation:
+			'Au Future of Life Institute, nous avons réuni des scientifiques de premier plan pour traiter les plus grandes menaces qui pèsent sur l’humanité. Aucune n’est plus urgente qu’une IA hors de contrôle. Si nous devons construire une IA superintelligente, il faudrait d’abord nous assurer qu’elle est sûre, contrôlable, et réellement voulue par le public.',
+		original:
+			'At the Future of Life Institute, we’ve united leading scientists to address humanity’s greatest threats. None is more urgent than uncontrolled AI. If we’re going to build superintelligent AI, we’d need to ensure that it is safe, controllable, and actually desired by the public first.',
+		source: {
+			titre: 'Soutien à la campagne de ControlAI.',
+			url: 'https://controlai.org/',
+			lien: 'ControlAI'
+		}
+	},
+	{
+		id: 'harris-2026-equation',
+		auteur: 'Tristan Harris',
+		fonction: 'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google',
+		categorie: 'personnalites',
+		date: '2026-10-12',
+		citation:
+			'Nous diffusons la technologie la plus puissante que nous ayons jamais inventée, et plus vite que n’importe quelle autre dans l’histoire, sous les incitations maximales à rogner sur la sécurité, dans une course aux armements que tous les participants vivent comme existentielle. […] C’est une équation très dangereuse, et ceux qui construisent cette technologie n’ont pas de plan pour que ça se passe bien.',
+		original:
+			'We are releasing the most powerful technology that we have ever invented. We’re doing it faster than we deployed every other technology in human history. […] under the maximum incentives to cut corners on safety, with an arms race dynamic that feels existential to everybody involved. […] This is a very dangerous equation, and the people building this do not have a plan for how this goes well.',
+		source: {
+			titre: 'Entretien au Tucker Carlson Show.',
+			url: 'https://tuckercarlson.com/tucker-show-tristan-harris-101226',
+			lien: 'tuckercarlson.com'
+		}
+	},
+	{
+		id: 'harris-2026-lockheed',
+		auteur: 'Tristan Harris',
+		fonction: 'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google',
+		categorie: 'personnalites',
+		date: '2026-10-12',
+		citation:
+			'Demandez-vous plutôt pourquoi 1 300 employés des laboratoires d’IA ont signé une lettre disant qu’il faut ralentir. Si 1 300 employés de Lockheed Martin disaient « nous ne savons pas construire des bombes plus grosses sans qu’elles nous explosent au visage », les écouteriez-vous ?',
+		original:
+			'Just ask, why did 1,300 employees at all the AI labs sign a letter saying we need to slow down. If 1,300 employees at Lockheed Martin said we don’t know how to build bigger nukes and have them blow up in our face, would you listen to them?',
+		source: {
+			titre: 'Entretien au Tucker Carlson Show.',
+			url: 'https://tuckercarlson.com/tucker-show-tristan-harris-101226',
+			lien: 'tuckercarlson.com'
+		}
+	},
+	{
+		id: 'harris-2023-erreur',
+		auteur: 'Tristan Harris',
+		fonction: 'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google',
+		categorie: 'personnalites',
+		date: '2023-03-22',
+		citation:
+			'Ce serait la pire erreur que l’humanité ait jamais commise. Et nous ne savons littéralement pas comment ça marche, nous ne savons pas tout ce que ça va faire. Et nous le mettons dans le monde avant de savoir si c’est sûr.',
+		original:
+			'It would be the worst of all human mistakes to have ever been made. And we literally don’t know how it works and we don’t know all the things it will do. And we’re putting it out there before we actually know whether it’s safe.',
+		source: {
+			titre: 'Entretien à NBC Nightly News, avec Lester Holt.',
+			url: 'https://www.nbcnews.com/nightly-news/video/ai-race-to-recklessness-could-have-dire-consequences-tech-experts-warn-in-new-interview-166341189759',
+			lien: 'NBC News'
+		}
+	},
+	{
+		id: 'harris-2023-course',
+		auteur: 'Tristan Harris',
+		fonction: 'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google',
+		categorie: 'personnalites',
+		date: '2023-03-22',
+		citation:
+			'La course au déploiement devient une course à l’imprudence. Parce qu’on ne peut pas déployer aussi vite et bien faire les choses en même temps.',
+		original:
+			'The race to deploy becomes the race to recklessness. Because they can’t deploy it that quickly and also get it right.',
+		source: {
+			titre: 'Entretien à NBC Nightly News, avec Lester Holt.',
+			url: 'https://www.nbcnews.com/nightly-news/video/ai-race-to-recklessness-could-have-dire-consequences-tech-experts-warn-in-new-interview-166341189759',
+			lien: 'NBC News'
+		}
+	},
+	{
+		id: 'adler-2026',
+		auteur: 'Steven Adler',
+		fonction: 'Ancien responsable des évaluations de capacités dangereuses chez OpenAI',
+		categorie: 'scientifiques',
+		date: '2026-01-20',
+		citation:
+			'Aujourd’hui, nous sommes vulnérables, c’est en tout cas mon évaluation. Nous dépendons trop de l’hypothèse que l’IA est de notre côté. Nous sommes trop exposés à des entreprises d’IA qui décideraient de prendre des raccourcis. Alors je me demande : réparerons-nous nos failles tant que nous le pouvons encore ?',
+		original:
+			'Right now, we are vulnerable; at least, that’s my assessment. We are too dependent on the assumption that AI is on our side. We are too exposed to AI companies deciding to cut corners. And so I wonder: Will we fix our vulnerabilities while we still can?',
+		source: {
+			titre: 'Billet « The Phases of an AI Takeover », infolettre Clear-Eyed AI.',
+			url: 'https://www.clear-eyed.ai/p/the-phases-of-an-ai-takeover',
+			lien: 'Clear-Eyed AI'
+		}
+	},
+	{
+		id: 'marks-2026',
+		auteur: 'Samuel Marks',
+		fonction: 'Chercheur en sécurité chez Anthropic',
+		categorie: 'scientifiques',
+		date: '2026-09-11',
+		citation:
+			'Contrairement aux logiciels ordinaires, nous ne pouvons pas « programmer » les IA pour qu’elles se comportent comme nous le souhaitons. […] Nous avons des méthodes qui peuvent pousser les IA vers un meilleur comportement, mais rien qui permette de les aligner de façon robuste.',
+		original:
+			'Unlike traditional software, we can’t “program” AIs to behave how we’d like. […] We have methods that can nudge AIs towards better behavior, but nothing that can robustly align them.',
+		source: {
+			titre: 'Message publié sur X, à titre personnel.',
+			url: 'https://x.com/saprmarks/status/2097570226804011302',
+			lien: 'X'
+		}
+	},
+	{
+		id: 'leike-2026',
+		auteur: 'Jan Leike',
+		fonction:
+			'Responsable de l’alignement chez Anthropic, ancien coresponsable du Superalignment d’OpenAI',
+		categorie: 'labos',
+		date: '2026-09-11',
+		citation:
+			'Le secteur est enfermé dans une course au passage à l’échelle, à qui construira une superintelligence le plus vite possible, et il nous faudra peut-être donner à tous davantage de temps pour les mesures de sécurité et d’alignement.',
+		original:
+			'The industry is locked into an all-out scaling race to build superintelligence as quickly as possible, and we may need to give everyone more time for safety and alignment mitigations.',
+		source: {
+			titre: 'Message publié sur X.',
+			url: 'https://x.com/janleike/status/2098102085728501863',
+			lien: 'X'
+		}
+	},
+	{
+		id: 'aaronson-2026',
+		auteur: 'Scott Aaronson',
+		fonction:
+			'Professeur d’informatique à l’université du Texas à Austin, chercheur en sécurité chez OpenAI de 2022 à 2024',
+		categorie: 'scientifiques',
+		date: '2026-09-15',
+		citation:
+			'À tout compte honnête, Eliezer Yudkowsky avait raison sur ce qui allait être le plus grand défi auquel notre civilisation ferait face de notre vivant, et toi et moi avions tort. Pourquoi j’avais tort est une question que je me poserai chaque jour, pour le temps qu’il me reste.',
+		original:
+			'By any accounting that doesn’t stack the deck, Eliezer Yudkowsky was right about what the greatest challenge facing civilization in our lifetimes was going to be, and you and I were wrong about it. Why I was wrong is a question I’ll ask myself every day in whatever time remains.',
+		source: {
+			titre: 'Billet « The Age of Wonders and Terrors », blog Shtetl-Optimized.',
+			url: 'https://scottaaronson.blog/?p=10062',
+			lien: 'Shtetl-Optimized'
 		}
 	},
 	{
@@ -982,7 +1418,7 @@ export const declarations: Declaration[] = [
 		categorie: 'scientifiques',
 		date: '2026-09-29',
 		citation:
-			'Nous ne savons ni leur partager nos valeurs, ni déterminer de façon fiable si elles les partagent.',
+			'Nous ne savons ni leur transmettre nos valeurs, ni déterminer de façon fiable si elles les partagent.',
 		original:
 			'We neither know how to make them share our values nor how to reliably tell if they share our values.',
 		source: {
