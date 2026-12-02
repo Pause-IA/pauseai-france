@@ -71,7 +71,10 @@
 		background: var(--bg);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
-		box-shadow: 0 1px 2px rgba(var(--ink-rgb), 0.04);
+		/* Ombre de la charte plutôt qu'une valeur maison : --shadow-card est le
+		   token des encadrés, et il est renforcé en mode sombre, ce que la
+		   valeur en dur ne faisait pas. */
+		box-shadow: var(--shadow-card);
 	}
 
 	.qui {

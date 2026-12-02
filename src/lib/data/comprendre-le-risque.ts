@@ -58,6 +58,94 @@ export interface Signataire {
  * repartage sous la même licence, ce que la ligne de crédits indique.
  */
 export const portraits: Record<string, Portrait> = {
+	'mary-robinson': {
+		fichier: '/comprendre-le-risque/mary-robinson.jpg',
+		auteur: 'Embaixada dos EUA — Brasil',
+		licence: 'Domaine public',
+		page: 'https://commons.wikimedia.org/wiki/File:Mary_Robinson_in_2024_(cropped).jpg'
+	},
+	'lord-browne': {
+		fichier: '/comprendre-le-risque/lord-browne.jpg',
+		auteur: 'Roger Harris',
+		licence: 'CC BY 3.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/3.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Official_portrait_of_Lord_Browne_of_Ladyton_crop_2,_2022.jpg'
+	},
+	'jason-matheny': {
+		fichier: '/comprendre-le-risque/jason-matheny.jpg',
+		auteur: 'Office of the Director of National Intelligence',
+		licence: 'Domaine public',
+		page: 'https://commons.wikimedia.org/wiki/File:Jason_Matheny,_IARPA_Director.jpg'
+	},
+	'tristan-harris': {
+		fichier: '/comprendre-le-risque/tristan-harris.jpg',
+		auteur: 'Stephen McCarthy / Collision via Sportsfile',
+		licence: 'CC BY 2.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Tristan_Harris_at_Collision_Conf_2018_(cropped).jpg'
+	},
+	'holden-karnofsky': {
+		fichier: '/comprendre-le-risque/holden-karnofsky.jpg',
+		auteur: 'Noah Berger / Open Philanthropy',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Holden_Karnofsky_0.jpg'
+	},
+	'anthony-aguirre': {
+		fichier: '/comprendre-le-risque/anthony-aguirre.jpg',
+		auteur: 'Spadeborks',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Anthony_Aguirre_at_FAS_2026.jpg'
+	},
+	'bill-gates': {
+		fichier: '/comprendre-le-risque/bill-gates.jpg',
+		auteur: 'Commission européenne — photo : Lukasz Kobus',
+		licence: 'CC BY 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Bill_Gates_-_2023_-_P062021-967902_(cropped).jpg'
+	},
+	'ilya-sutskever': {
+		fichier: '/comprendre-le-risque/ilya-sutskever.jpg',
+		auteur: 'Eladkarmel',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Ilya_Sutskever_and_Sam_Altman_in_TAU_(cropped).jpg'
+	},
+	'scott-aaronson': {
+		fichier: '/comprendre-le-risque/scott-aaronson.jpg',
+		auteur: 'Easy n',
+		licence: 'Domaine public',
+		page: 'https://commons.wikimedia.org/wiki/File:Scott_Aaronson_retouched.jpg'
+	},
+	'shane-legg': {
+		fichier: '/comprendre-le-risque/shane-legg.jpg',
+		auteur: 'Libor.burian',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Shane_Legg.jpg'
+	},
+	'dustin-moskovitz': {
+		fichier: '/comprendre-le-risque/dustin-moskovitz.jpg',
+		auteur: 'Dustin Moskovitz',
+		licence: 'CC BY-SA 3.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Dustin_Moskovitz_Headshot.jpg'
+	},
+	'alexandr-wang': {
+		fichier: '/comprendre-le-risque/alexandr-wang.jpg',
+		auteur: 'Meta Platforms, Inc.',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Alexandr_Wang,_Chief_A.I._Officer,_Meta.jpg'
+	},
+	'greg-brockman': {
+		fichier: '/comprendre-le-risque/greg-brockman.jpg',
+		auteur: 'TechCrunch — photo : Steve Jennings',
+		licence: 'CC BY 2.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Disrupt_SF_TechCrunch_Disrupt_San_Francisco_2019_-_Day_2_(48838200316)_(cropped).jpg'
+	},
 	'geoffrey-hinton': {
 		fichier: '/comprendre-le-risque/geoffrey-hinton.jpg',
 		auteur: 'Arthur Petron',

@@ -133,6 +133,40 @@ export function parPersonne(
 
 export const declarations: Declaration[] = [
 	{
+		id: 'bletchley-2023',
+		auteur: 'Déclaration de Bletchley',
+		fonction:
+			'Texte signé par 28 pays, dont la France, les États-Unis et la Chine, et par l’Union européenne',
+		categorie: 'collectifs',
+		date: '2023-11-01',
+		citation:
+			'Des risques substantiels peuvent naître d’un mésusage intentionnel ou de problèmes de contrôle non intentionnels liés à l’alignement sur l’intention humaine. […] Il existe un potentiel de dommages graves, voire catastrophiques, délibérés ou non, découlant des capacités les plus significatives de ces modèles d’IA.',
+		original:
+			'Substantial risks may arise from potential intentional misuse or unintended issues of control relating to alignment with human intent. […] There is potential for serious, even catastrophic, harm, either deliberate or unintentional, stemming from the most significant capabilities of these AI models.',
+		source: {
+			titre: 'Déclaration du sommet sur la sécurité de l’IA de Bletchley Park.',
+			url: 'https://www.gov.uk/government/publications/ai-safety-summit-2023-the-bletchley-declaration/the-bletchley-declaration-by-countries-attending-the-ai-safety-summit-1-2-november-2023',
+			lien: 'gov.uk'
+		}
+	},
+	{
+		id: 'pause-giant-2023',
+		auteur: 'Lettre « Pause Giant AI Experiments »',
+		fonction:
+			'Lettre ouverte du Future of Life Institute, signée par plus de 30 000 personnes, dont Yoshua Bengio et Stuart Russell',
+		categorie: 'collectifs',
+		date: '2023-03-22',
+		citation:
+			'Ces derniers mois ont vu les laboratoires d’IA enfermés dans une course hors de contrôle pour développer et déployer des esprits numériques toujours plus puissants, que personne — pas même leurs créateurs — ne peut comprendre, prévoir ou contrôler de façon fiable. […] Devons-nous développer des esprits non humains qui pourraient un jour nous surpasser en nombre et en intelligence, nous rendre obsolètes et nous remplacer ? Devons-nous risquer de perdre le contrôle de notre civilisation ?',
+		original:
+			'Recent months have seen AI labs locked in an out-of-control race to develop and deploy ever more powerful digital minds that no one – not even their creators – can understand, predict, or reliably control. […] Should we develop nonhuman minds that might eventually outnumber, outsmart, obsolete and replace us? Should we risk loss of control of our civilization?',
+		source: {
+			titre: 'Lettre ouverte du Future of Life Institute.',
+			url: 'https://futureoflife.org/open-letter/pause-giant-ai-experiments/',
+			lien: 'futureoflife.org'
+		}
+	},
+	{
 		id: 'turing-1951',
 		auteur: 'Alan Turing',
 		fonction: 'Mathématicien, pionnier de l’informatique et de l’intelligence artificielle',
@@ -385,6 +419,7 @@ export const declarations: Declaration[] = [
 			'[Au sujet de sa prédiction d’une IA de niveau humain en 2028] Cela me semble toujours à peu près juste. Ce qui signifie désormais 50 % de chances d’IA générale dans les trois prochaines années !',
 		original:
 			'[Speaking about his previous prediction of human level AI by 2028] Still seems about right to me. Of course this now means a 50% chance of AGI in the next 3 years!',
+		portrait: 'shane-legg',
 		source: {
 			titre: 'Message publié sur X.',
 			url: 'https://x.com/ShaneLegg/status/1877726711027990738',
@@ -483,6 +518,7 @@ export const declarations: Declaration[] = [
 			'C’est (le risque existentiel lié à l’IA) mon risque numéro un pour ce siècle, avec un pathogène biologique conçu artificiellement en deuxième position, de peu.',
 		original:
 			'It’s my number 1 risk for this century, with an engineered biological pathogen coming a close second (though I know little about the latter).',
+		portrait: 'shane-legg',
 		source: {
 			titre:
 				'Entretien écrit sur LessWrong, en réponse à une question sur le risque d’extinction le plus sérieux de ce siècle.',
@@ -518,6 +554,7 @@ export const declarations: Declaration[] = [
 			'La superintelligence sera la technologie la plus transformatrice que l’humanité ait jamais inventée […]. Mais l’immense pouvoir de la superintelligence pourrait aussi être très dangereux, et pourrait conduire à la perte de pouvoir de l’humanité, voire à l’extinction humaine.',
 		original:
 			'Superintelligence will be the most impactful technology humanity has ever invented, and could help us solve many of the world’s most important problems. But the vast power of superintelligence could also be very dangerous, and could lead to the disempowerment of humanity or even human extinction.',
+		portrait: 'ilya-sutskever',
 		source: {
 			titre: 'Billet « Introducing Superalignment », OpenAI, cosigné avec Jan Leike.',
 			url: 'https://openai.com/index/introducing-superalignment/',
@@ -638,6 +675,7 @@ export const declarations: Declaration[] = [
 			'Ce n’est pas qu’elle va activement haïr les humains et vouloir leur nuire, mais elle va être trop puissante, et je pense qu’une bonne analogie serait la façon dont les humains traitent les animaux.',
 		original:
 			'It’s not that it’s going to actively hate humans and want to harm them, but it is going to be too powerful, and I think a good analogy would be the way humans treat animals.',
+		portrait: 'ilya-sutskever',
 		source: {
 			titre: 'Documentaire du Guardian, propos filmés entre 2016 et 2019.',
 			url: 'https://www.youtube.com/watch?v=9iqn1HhFJ6c&t=489s',
@@ -952,6 +990,7 @@ export const declarations: Declaration[] = [
 			'Il y a ensuite la possibilité que les IA échappent à tout contrôle. Une machine pourrait-elle décider que les humains sont une menace, conclure que ses intérêts diffèrent des nôtres, ou simplement cesser de se soucier de nous ?',
 		original:
 			'Then there’s the possibility that AIs will run out of control. Could a machine decide that humans are a threat, conclude that its interests are different from ours, or simply stop caring about us?',
+		portrait: 'bill-gates',
 		source: {
 			titre: 'Billet « The Age of AI Has Begun », blog personnel.',
 			url: 'https://www.gatesnotes.com/The-Age-of-AI-Has-Begun',
@@ -968,6 +1007,7 @@ export const declarations: Declaration[] = [
 			'Le danger fondamental de l’IA générale, c’est qu’elle peut provoquer un changement rapide. Nous pourrions donc nous retrouver dans un environnement indésirable avant même d’avoir eu la possibilité de comprendre où nous allions.',
 		original:
 			'The core danger with AGI is that it has the potential to cause rapid change. This means we could end up in an undesirable environment before we have a chance to realize where we’re even heading.',
+		portrait: 'greg-brockman',
 		source: {
 			titre: 'Audition devant une commission du Congrès américain (C-SPAN).',
 			url: 'https://www.c-span.org/video/?447599-1/artificial-intelligence',
@@ -1000,6 +1040,7 @@ export const declarations: Declaration[] = [
 			'L’issue habituelle d’un projet Manhattan de la superintelligence, c’est une escalade extrême, et l’omnicide en est le pire aboutissement prévisible.',
 		original:
 			'The typical outcome of a Superintelligence Manhattan Project is extreme escalation, and omnicide is the worst foreseeable outcome.',
+		portrait: 'alexandr-wang',
 		source: {
 			titre: 'Rapport « Superintelligence Strategy », cosigné avec Eric Schmidt et Dan Hendrycks.',
 			url: 'https://drive.google.com/file/d/1JVPc3ObMP1L2a53T5LA1xxKXM6DAwEiC/view',
@@ -1033,6 +1074,7 @@ export const declarations: Declaration[] = [
 			'L’IA apportera de nombreux bénéfices, mais elle est aussi potentiellement dangereuse : elle pourrait servir à créer des armes cyber ou biologiques, ou à lancer des attaques massives de désinformation. Et s’il suffit qu’une IA soit volée ou divulguée une seule fois, il pourrait devenir impossible d’empêcher sa diffusion dans le monde entier.',
 		original:
 			'While AI will bring many benefits, it is also potentially dangerous; it could be used to create cyber or bio weapons or to launch massive disinformation attacks. And if an AI is stolen or leaked even once, it could be impossible to prevent it from spreading throughout the world.',
+		portrait: 'jason-matheny',
 		source: {
 			titre: 'Tribune publiée par la RAND Corporation.',
 			url: 'https://www.rand.org/pubs/commentary/2023/08/a-model-for-regulating-ai.html',
@@ -1065,6 +1107,7 @@ export const declarations: Declaration[] = [
 			'Au début, je croyais savoir que l’IA se déploierait sans danger, et j’ai même contribué à l’accélérer. Mais j’ai essayé de regarder les arguments et les preuves le plus objectivement possible, et j’en ai conclu que les risques étaient assez grands et assez réels pour être pris bien plus au sérieux que l’humanité ne le fait aujourd’hui.',
 		original:
 			'At the beginning, I thought I knew AI would unfold safely and even helped to build it faster, but I have tried to look as objectively as possible at the arguments and the evidence and concluded that the risks were big enough and real enough to be taken much more seriously than humanity currently does.',
+		portrait: 'dustin-moskovitz',
 		source: {
 			titre: 'Billet « Works in Progress », blog personnel.',
 			url: 'https://medium.com/@moskov/works-in-progress-the-long-journey-to-doing-good-better-9dfb68e50868',
@@ -1081,6 +1124,7 @@ export const declarations: Declaration[] = [
 			'Quand on se demande si des IA pourraient vaincre l’humanité… elles n’ont pas besoin d’être plus capables que les humains. Elles pourraient l’être autant, et être simplement plus nombreuses.',
 		original:
 			'And when we talk about whether AI could defeat humanity… they don’t have to be more capable than humans. They could be equally capable, and there could be more of them.',
+		portrait: 'holden-karnofsky',
 		source: {
 			titre: 'Podcast de 80 000 Hours.',
 			url: 'https://80000hours.org/podcast/episodes/holden-karnofsky-how-ai-could-take-over-the-world/',
@@ -1098,6 +1142,7 @@ export const declarations: Declaration[] = [
 			'Répondre aux risques que pose une IA superintelligente ne peut pas être laissé aux engagements volontaires des entreprises. En l’absence de garde-fous appropriés et de soutien public, il est d’autant plus nécessaire de conclure un accord international entre États qui couvre les risques de l’IA superintelligente.',
 		original:
 			'Addressing the risks posed by superintelligent AI cannot be left to voluntary commitments from corporations. In the absence of appropriate guardrails and public support, there’s an even-greater need for an international agreement between governments which includes the risks of superintelligent AI.',
+		portrait: 'mary-robinson',
 		source: {
 			titre: 'Soutien à la campagne de ControlAI.',
 			url: 'https://controlai.org/',
@@ -1114,6 +1159,7 @@ export const declarations: Declaration[] = [
 			'L’histoire montre que chaque technologie de rupture redessine les rapports de force. Avec une IA superintelligente, les risques d’un développement, d’un déploiement ou d’un usage dévoyé pourraient être catastrophiques, voire existentiels, à mesure que l’intelligence numérique dépasse les capacités humaines. Le contrôle doit venir d’abord, ou nous risquons de créer des outils qui dépassent notre capacité à les gouverner.',
 		original:
 			'History shows that every breakthrough technology reshapes the balance of power. With Superintelligent AI, the risks of unsafe development, deployment, or misuse could be catastrophic—even existential—as digital intelligence surpasses human capabilities. Control must come first, or we risk creating tools that outpace our ability to govern them.',
+		portrait: 'lord-browne',
 		source: {
 			titre: 'Soutien à la campagne de ControlAI.',
 			url: 'https://controlai.org/',
@@ -1131,6 +1177,7 @@ export const declarations: Declaration[] = [
 			'Au Future of Life Institute, nous avons réuni des scientifiques de premier plan pour traiter les plus grandes menaces qui pèsent sur l’humanité. Aucune n’est plus urgente qu’une IA hors de contrôle. Si nous devons construire une IA superintelligente, il faudrait d’abord nous assurer qu’elle est sûre, contrôlable, et réellement voulue par le public.',
 		original:
 			'At the Future of Life Institute, we’ve united leading scientists to address humanity’s greatest threats. None is more urgent than uncontrolled AI. If we’re going to build superintelligent AI, we’d need to ensure that it is safe, controllable, and actually desired by the public first.',
+		portrait: 'anthony-aguirre',
 		source: {
 			titre: 'Soutien à la campagne de ControlAI.',
 			url: 'https://controlai.org/',
@@ -1147,6 +1194,7 @@ export const declarations: Declaration[] = [
 			'Nous diffusons la technologie la plus puissante que nous ayons jamais inventée, et plus vite que n’importe quelle autre dans l’histoire, sous les incitations maximales à rogner sur la sécurité, dans une course aux armements que tous les participants vivent comme existentielle. […] C’est une équation très dangereuse, et ceux qui construisent cette technologie n’ont pas de plan pour que ça se passe bien.',
 		original:
 			'We are releasing the most powerful technology that we have ever invented. We’re doing it faster than we deployed every other technology in human history. […] under the maximum incentives to cut corners on safety, with an arms race dynamic that feels existential to everybody involved. […] This is a very dangerous equation, and the people building this do not have a plan for how this goes well.',
+		portrait: 'tristan-harris',
 		source: {
 			titre: 'Entretien au Tucker Carlson Show.',
 			url: 'https://tuckercarlson.com/tucker-show-tristan-harris-101226',
@@ -1163,6 +1211,7 @@ export const declarations: Declaration[] = [
 			'Demandez-vous plutôt pourquoi 1 300 employés des laboratoires d’IA ont signé une lettre disant qu’il faut ralentir. Si 1 300 employés de Lockheed Martin disaient « nous ne savons pas construire des bombes plus grosses sans qu’elles nous explosent au visage », les écouteriez-vous ?',
 		original:
 			'Just ask, why did 1,300 employees at all the AI labs sign a letter saying we need to slow down. If 1,300 employees at Lockheed Martin said we don’t know how to build bigger nukes and have them blow up in our face, would you listen to them?',
+		portrait: 'tristan-harris',
 		source: {
 			titre: 'Entretien au Tucker Carlson Show.',
 			url: 'https://tuckercarlson.com/tucker-show-tristan-harris-101226',
@@ -1179,6 +1228,7 @@ export const declarations: Declaration[] = [
 			'Ce serait la pire erreur que l’humanité ait jamais commise. Et nous ne savons littéralement pas comment ça marche, nous ne savons pas tout ce que ça va faire. Et nous le mettons dans le monde avant de savoir si c’est sûr.',
 		original:
 			'It would be the worst of all human mistakes to have ever been made. And we literally don’t know how it works and we don’t know all the things it will do. And we’re putting it out there before we actually know whether it’s safe.',
+		portrait: 'tristan-harris',
 		source: {
 			titre: 'Entretien à NBC Nightly News, avec Lester Holt.',
 			url: 'https://www.nbcnews.com/nightly-news/video/ai-race-to-recklessness-could-have-dire-consequences-tech-experts-warn-in-new-interview-166341189759',
@@ -1195,6 +1245,7 @@ export const declarations: Declaration[] = [
 			'La course au déploiement devient une course à l’imprudence. Parce qu’on ne peut pas déployer aussi vite et bien faire les choses en même temps.',
 		original:
 			'The race to deploy becomes the race to recklessness. Because they can’t deploy it that quickly and also get it right.',
+		portrait: 'tristan-harris',
 		source: {
 			titre: 'Entretien à NBC Nightly News, avec Lester Holt.',
 			url: 'https://www.nbcnews.com/nightly-news/video/ai-race-to-recklessness-could-have-dire-consequences-tech-experts-warn-in-new-interview-166341189759',
@@ -1261,6 +1312,7 @@ export const declarations: Declaration[] = [
 			'À tout compte honnête, Eliezer Yudkowsky avait raison sur ce qui allait être le plus grand défi auquel notre civilisation ferait face de notre vivant, et toi et moi avions tort. Pourquoi j’avais tort est une question que je me poserai chaque jour, pour le temps qu’il me reste.',
 		original:
 			'By any accounting that doesn’t stack the deck, Eliezer Yudkowsky was right about what the greatest challenge facing civilization in our lifetimes was going to be, and you and I were wrong about it. Why I was wrong is a question I’ll ask myself every day in whatever time remains.',
+		portrait: 'scott-aaronson',
 		source: {
 			titre: 'Billet « The Age of Wonders and Terrors », blog Shtetl-Optimized.',
 			url: 'https://scottaaronson.blog/?p=10062',
