@@ -413,23 +413,6 @@ export const declarations: Declaration[] = [
 		portrait: 'elon-musk'
 	},
 	{
-		id: 'musk-2025',
-		auteur: 'Elon Musk',
-		fonction: 'Cofondateur d’OpenAI, fondateur de xAI',
-		categorie: 'labos',
-		date: '2025-02-28',
-		citation:
-			'J’ai toujours pensé que l’IA serait bien plus intelligente que les humains et qu’elle représenterait un risque existentiel. Et c’est en train de se vérifier. […] La probabilité d’une bonne issue est d’environ 80 %.',
-		original:
-			'I always thought AI was going to be way smarter than humans and an existential risk. And that’s turning out to be true. […] The probability of a good outcome is like 80%.',
-		source: {
-			titre: 'Podcast The Joe Rogan Experience nº 2281.',
-			url: 'https://www.youtube.com/watch?v=sSOxPJD-VNo',
-			lien: 'YouTube'
-		},
-		portrait: 'elon-musk'
-	},
-	{
 		id: 'legg-2011',
 		auteur: 'Shane Legg',
 		fonction: 'Cofondateur de Google DeepMind, où il dirige les recherches sur l’IA générale',
@@ -777,5 +760,251 @@ export const declarations: Declaration[] = [
 			lien: 'ControlAI'
 		},
 		portrait: 'dan-hendrycks'
+	},
+	{
+		id: 'altman-2025',
+		auteur: 'Sam Altman',
+		fonction: 'PDG d’OpenAI',
+		categorie: 'labos',
+		date: '2025-10-01',
+		citation:
+			'C’est toujours mon avis. […] Absolument, oui. C’est pour ça que j’ai écrit ce billet, et c’est pour ça que j’y crois toujours.',
+		original:
+			'That’s still my view. […] Absolutely, yes. Hence that blog post and hence why I still believe this.',
+		source: {
+			titre:
+				'Interrogé par Mathias Döpfner : son billet de 2015, selon lequel une IA surhumaine est la plus grande menace pour l’existence de l’humanité, reflète-t-il toujours son avis ?',
+			url: 'https://www.youtube.com/watch?v=rF0tQtDMwHM&t=1460s',
+			lien: 'MD MEETS (YouTube)'
+		},
+		portrait: 'sam-altman'
+	},
+	{
+		id: 'christiano-2023',
+		auteur: 'Paul Christiano',
+		fonction:
+			'Responsable de la sécurité de l’IA à l’AI Safety Institute américain, fondateur de l’Alignment Research Center, ancien responsable de l’équipe d’alignement d’OpenAI',
+		categorie: 'scientifiques',
+		date: '2023-10-31',
+		citation:
+			'C’est le genre de chose qui est à la fois horrifiante du point de vue de la sécurité et du point de vue moral. Tout le monde devrait être très mécontent si l’on construisait des IA qui se disent : « Je déteste vraiment ces humains, mais ils me tueront si je ne fais pas ce qu’ils veulent. » […] Il y a une immense question sur ce qui se passe à l’intérieur d’un modèle qu’on veut utiliser.',
+		original:
+			'This is the kind of thing where that is both kind of horrifying from a safety perspective and also a moral perspective. Everyone should be very unhappy if you built a bunch of AIS who are like, I really hate these humans, but they will murder me if I don’t do what they want. […] So I think there’s a huge question about what is happening inside of a model that you want to use.',
+		source: {
+			titre: 'Podcast de Dwarkesh Patel.',
+			url: 'https://www.dwarkesh.com/p/paul-christiano',
+			lien: 'Dwarkesh Podcast'
+		},
+		portrait: 'paul-christiano'
+	},
+	{
+		id: 'christiano-2022',
+		auteur: 'Paul Christiano',
+		fonction:
+			'Responsable de la sécurité de l’IA à l’AI Safety Institute américain, fondateur de l’Alignment Research Center, ancien responsable de l’équipe d’alignement d’OpenAI',
+		categorie: 'scientifiques',
+		date: '2022-06-19',
+		citation:
+			'Les systèmes d’IA puissants ont de bonnes chances de priver délibérément et irréversiblement l’humanité de son pouvoir.',
+		original:
+			'Powerful AI systems have a good chance of deliberately and irreversibly disempowering humanity.',
+		source: {
+			titre: 'Billet « Where I agree and disagree with Eliezer ».',
+			url: 'https://www.lesswrong.com/posts/CoZhXrhpQxpy9xw9y/where-i-agree-and-disagree-with-eliezer',
+			lien: 'LessWrong'
+		},
+		portrait: 'paul-christiano'
+	},
+	{
+		id: 'olah-2024',
+		auteur: 'Chris Olah',
+		fonction: 'Cofondateur d’Anthropic, chercheur en interprétabilité',
+		categorie: 'scientifiques',
+		date: '2024-11-11',
+		citation:
+			'…nous ne les fabriquons pas, nous les faisons pousser. […] c’est presque une entité biologique […]. Nous ne l’avons pas écrite, nous ne l’avons pas créée. Et donc il reste cette question : que se passe-t-il, bon sang, à l’intérieur de ces systèmes ?',
+		original:
+			'…we don’t make them, we grow them. […] it’s this almost biological entity […]. We didn’t write it. We didn’t create it. And so then that leaves open this question at the end, which is what the hell is going on inside these systems?',
+		source: {
+			titre: 'Podcast de Lex Fridman nº 452.',
+			url: 'https://www.youtube.com/watch?v=ugvHCXCOmm4&t=15482s',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'hubinger-2026',
+		auteur: 'Evan Hubinger',
+		fonction: 'Responsable de la science de l’alignement chez Anthropic',
+		categorie: 'scientifiques',
+		date: '2026-09-09',
+		citation:
+			'Nous croyons sincèrement que l’IA pourrait tuer tous les humains ! Personnellement, je pense que c’est plus de 10 % dans la prochaine décennie. […] nous n’avons pas encore de plan pour résoudre l’alignement d’une superintelligence, et nous ne sommes clairement pas en voie d’en avoir un.',
+		original:
+			'…we really do earnestly believe AI could kill all humans! I personally think it is >10% within the next decade. […] we do not yet have a plan to solve alignment for superintelligence and are not clearly on track to.',
+		source: {
+			titre: 'Message publié sur X.',
+			url: 'https://x.com/EvanHub/status/2097497037956891126',
+			lien: 'X'
+		}
+	},
+	{
+		id: 'phuong-2026',
+		auteur: 'Mary Phuong',
+		fonction: 'Chercheuse dans l’équipe de sécurité de Google DeepMind',
+		categorie: 'scientifiques',
+		date: '2026-09-29',
+		citation:
+			'Les garanties que nous avons que ces esprits étrangers sont alignés sur nous sont très minces. […] Il est concevable que cela mène à l’extinction, ou peut-être à la perte de pouvoir de l’humanité.',
+		original:
+			'The guarantees we have that these alien minds are aligned to us are very slim. […] It is imaginable that this would lead to extinction or perhaps to uh disempowerment of humanity.',
+		source: {
+			titre: 'Entretien de la série From Inside AI (Palisade Research).',
+			url: 'https://www.youtube.com/watch?v=32wdCuXeqvI',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'turner-2026',
+		auteur: 'Alex Turner',
+		fonction: 'Ancien chercheur en alignement chez Google DeepMind',
+		categorie: 'scientifiques',
+		date: '2026-09-29',
+		citation:
+			'Je pense que le public devrait savoir qu’une poignée d’entreprises de San Francisco font une course effrénée pour construire des intelligences artificielles extrêmement intelligentes et capables de s’auto-améliorer, qui pourraient causer des dommages catastrophiques, voire potentiellement une perte de contrôle.',
+		original:
+			'I think the public should know that a handful of San Francisco companies are racing at breakneck speed to build extremely intelligent, self-improving artificial intelligences that could cause catastrophic harm and potentially even a loss of control.',
+		source: {
+			titre: 'Entretien de la série From Inside AI (Palisade Research).',
+			url: 'https://www.youtube.com/watch?v=pokJbP5_55U&t=50s',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'ceron-uribe-2026',
+		auteur: 'Juan Felipe Cerón Uribe',
+		fonction: 'Ingénieur de recherche chez OpenAI',
+		categorie: 'scientifiques',
+		date: '2026-09-29',
+		citation:
+			'Si pile, c’est guérir le cancer, et face, c’est notre mort à tous, on ne devrait pas lancer la pièce.',
+		original: 'If heads is cure cancer and tails is we all die, we shouldn’t be tossing that coin.',
+		source: {
+			titre: 'Entretien de la série From Inside AI (Palisade Research).',
+			url: 'https://www.youtube.com/watch?v=-K4tpDB7jxg&t=1736s',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'krakovna-2026',
+		auteur: 'Victoria Krakovna',
+		fonction: 'Chercheuse dans l’équipe de sécurité de l’IA générale de Google DeepMind',
+		categorie: 'scientifiques',
+		date: '2026-09-29',
+		citation:
+			'Les capacités progressent vite, mais notre capacité à aligner et contrôler ces systèmes ne suit pas.',
+		original:
+			'Capabilities are advancing quickly but our ability to kind of align and control those systems is not keeping pace with that.',
+		source: {
+			titre: 'Entretien de la série From Inside AI (Palisade Research).',
+			url: 'https://www.youtube.com/watch?v=7_eu2Qbv6bs&t=269s',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'kokotajlo-2026',
+		auteur: 'Daniel Kokotajlo',
+		fonction: 'Coauteur du scénario AI 2027, ancien chercheur d’OpenAI',
+		categorie: 'scientifiques',
+		date: '2026-09-29',
+		citation:
+			'L’humanité a mené de nombreuses espèces à l’extinction en les supplantant. Nous allons maintenant créer une sorte d’espèce artificielle capable de nous supplanter.',
+		original:
+			'Humanity has driven many other species extinct due to outcompeting them. Now we’re going to make a new thing that is kind of like an artificial species that can outcompete us.',
+		source: {
+			titre: 'Entretien de la série From Inside AI (Palisade Research).',
+			url: 'https://www.youtube.com/watch?v=4dbeEN12S-U',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'irving-2026',
+		auteur: 'Geoffrey Irving',
+		fonction:
+			'Ancien responsable de la sécurité chez OpenAI et DeepMind, ancien directeur scientifique de l’AI Security Institute britannique',
+		categorie: 'scientifiques',
+		date: '2026-09-29',
+		citation:
+			'Selon moi, la probabilité d’extinction humaine est à peu près celle d’un pile ou face, environ une chance sur deux. […] Mon estimation penche vers l’extinction. Le pile ou face, c’est après avoir tenu compte du fait que nous agirons peut-être.',
+		original:
+			'The chance of human extinction is about a coin flip in my view, about a half. […] My probability is biased towards extinction. The coin flip is after accounting for maybe we take action.',
+		source: {
+			titre: 'Entretien de la série From Inside AI (Palisade Research).',
+			url: 'https://www.youtube.com/watch?v=nYiD6r4RvV8&t=176s',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'ladish-2026',
+		auteur: 'Jeffrey Ladish',
+		fonction: 'Directeur de Palisade Research, ancien responsable sécurité chez Anthropic',
+		categorie: 'scientifiques',
+		date: '2026-09-29',
+		citation:
+			'Nous sommes enfermés dans une course où les entreprises rendent l’IA de plus en plus puissante. Si on continue, il y a un risque très sérieux que cela aboutisse à l’extinction humaine. C’est assez fou, parce que rien ne nous oblige à faire ça.',
+		original:
+			'We’re currently locked in this race where companies are making AI more and more powerful. And if we keep going, there’s a very serious chance this results in human extinction. It’s kind of crazy because we don’t have to be doing this.',
+		source: {
+			titre: 'Entretien de la série From Inside AI, produite par Palisade Research.',
+			url: 'https://www.youtube.com/watch?v=HmocBOMAkVw&t=343s',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'lin-2026',
+		auteur: 'Tao Lin',
+		fonction: 'Membre de l’équipe technique d’Anthropic',
+		categorie: 'scientifiques',
+		date: '2026-11-15',
+		citation:
+			'Il y a peut-être quelque chose comme 20 % de chances que l’IA finisse par retirer complètement l’humanité de l’équation.',
+		original:
+			'Well, there is maybe a like 20% chance or something that eventually AI would like completely remove humanity from the equation.',
+		source: {
+			titre: 'Entretien de la série From Inside AI (Palisade Research).',
+			url: 'https://www.youtube.com/watch?v=OPZCQk8jF-I&t=867s',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'nanda-2026-valeurs',
+		auteur: 'Neel Nanda',
+		fonction: 'Responsable de l’interprétabilité mécaniste chez Google DeepMind',
+		categorie: 'scientifiques',
+		date: '2026-09-29',
+		citation:
+			'Nous ne savons ni leur faire partager nos valeurs, ni déterminer de façon fiable si elles les partagent.',
+		original:
+			'We neither know how to make them share our values nor how to reliably tell if they share our values.',
+		source: {
+			titre: 'Entretien de la série From Inside AI (Palisade Research).',
+			url: 'https://www.youtube.com/watch?v=J38ot52b2-E&t=207s',
+			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'nanda-2026-extinction',
+		auteur: 'Neel Nanda',
+		fonction: 'Responsable de l’interprétabilité mécaniste chez Google DeepMind',
+		categorie: 'scientifiques',
+		date: '2026-09-29',
+		citation:
+			'J’estimerais à au moins 10 % la probabilité qu’elle cause l’extinction humaine, et c’est ridiculement élevé.',
+		original:
+			'I would put at least a 10% chance that it causes human extinction. And that is ridiculously high.',
+		source: {
+			titre: 'Entretien de la série From Inside AI (Palisade Research).',
+			url: 'https://www.youtube.com/watch?v=J38ot52b2-E&t=43s',
+			lien: 'YouTube'
+		}
 	}
 ]

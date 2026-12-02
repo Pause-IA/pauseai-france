@@ -70,3 +70,5 @@ Logos des textes collectifs : `center-for-ai-safety.png` et
 affichés entiers dans le rond, sans ligne de crédit). Pour Sutskever, la seule
 photo libre (`File:Democratizing_Deep_Learning_with_Nervana_and_Google_Brain_(15105407149).jpg`,
 CC BY 2.0, 2014) le montre de profil et flou : écartée.
+
+- Paul Christiano : capture d'une conférence IPAM (UCLA, 2026), CC BY 4.0. Pas de photo libre trouvée pour les chercheurs de la série From Inside AI, ni pour Olah et Hubinger.

@@ -189,6 +189,13 @@ export const portraits: Record<string, Portrait> = {
 		licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
 		page: 'https://commons.wikimedia.org/wiki/File:Dan_Hendrycks_2025_(cropped).jpg'
 	},
+	'paul-christiano': {
+		fichier: '/comprendre-le-risque/paul-christiano.jpg',
+		auteur: 'Institute for Pure & Applied Mathematics (IPAM)',
+		licence: 'CC BY 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Paul_Christiano_-_Mechanistic_Estimation_-_IPAM_at_UCLA_-_0-34-09_(cropped).jpg'
+	},
 	'yuval-noah-harari': {
 		fichier: '/comprendre-le-risque/yuval-noah-harari.jpg',
 		auteur: 'Martin Kraft',
