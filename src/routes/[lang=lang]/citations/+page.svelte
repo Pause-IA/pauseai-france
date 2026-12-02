@@ -1,20 +1,26 @@
 <script lang="ts">
 	/**
-	 * Déclarations : ce que disent des risques de perte de contrôle de l'IA
-	 * ceux qui la connaissent le mieux, dans leurs propres mots.
+	 * Citations : ce que disent des risques de perte de contrôle de l'IA ceux
+	 * qui la connaissent le mieux, dans leurs propres mots.
+	 *
+	 * Adresse /citations et non /declarations : le site a déjà /declaration,
+	 * la page qui fait signer l'appel. Un « s » de différence entre une page de
+	 * lecture et une page de signature, c'est un lien mal recopié dans un
+	 * e-mail et un lecteur envoyé au mauvais endroit. Le titre suit l'adresse,
+	 * pour que les deux s'accordent.
 	 *
 	 * Volontairement épurée : une carte par personne (ses citations de la plus
 	 * récente à la plus ancienne), un filtre par catégorie, pas de recherche ni
-	 * de tri. Les données vivent dans src/lib/data/declarations.ts (vérifiées
+	 * de tri. Les données vivent dans src/lib/data/citations.ts (vérifiées
 	 * une à une, source à l'appui) ; la carte est celle de /comprendre-le-risque.
 	 */
 	import PostMeta from '$components/PostMeta.svelte'
 	import CarteCitation from '$components/CarteCitation.svelte'
 	import { FilterChips, Page } from '$components/ui'
 	import { portraitComplet, type Portrait } from '$lib/data/comprendre-le-risque'
-	import { CATEGORIES, declarations, parPersonne } from '$lib/data/declarations'
+	import { CATEGORIES, declarations, parPersonne } from '$lib/data/citations'
 
-	const title = 'Déclarations'
+	const title = 'Citations'
 	const lede =
 		'Scientifiques, dirigeants des laboratoires d’IA, personnalités : ce qu’ils disent des risques de perte de contrôle de l’IA, dans leurs propres mots.'
 	const description =

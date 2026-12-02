@@ -96,8 +96,8 @@
 				...(lang === 'fr'
 					? [
 							{ href: `${prefix}/idees-recues`, label: t.nav.idees_recues },
-							// « Déclarations » aussi : citations traduites par nos soins.
-							{ href: `${prefix}/declarations`, label: t.nav.declarations }
+							// « Citations » aussi : traduites par nos soins.
+							{ href: `${prefix}/citations`, label: t.nav.citations }
 						]
 					: [])
 				// « Les dangers de l'IA » est retiré du menu le temps de retravailler le

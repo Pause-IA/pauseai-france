@@ -30,7 +30,7 @@ flowchart LR
   g0 --> n2["Ressources<br/><small>/ressources</small>"]
   g0 --> n3["La fresque des risques de l’IA<br/><small>/fresque</small>"]
   g0 --> n4["Idées reçues<br/><small>/idees-recues</small>"]
-  g0 --> n5["Déclarations<br/><small>/declarations</small>"]
+  g0 --> n5["Citations<br/><small>/citations</small>"]
   accueil --> g1["Agir"]
   g1 --> n6["Écrire à vos élus<br/><small>/ecrire-a-mes-elus</small>"]
   g1 --> n7["Signer l’appel<br/><small>/declaration</small>"]
@@ -107,7 +107,7 @@ flowchart LR
 | Ressources                     | `/ressources`           |
 | La fresque des risques de l’IA | `/fresque`              |
 | Idées reçues                   | `/idees-recues`         |
-| Déclarations                   | `/declarations`         |
+| Citations                      | `/citations`            |
 
 ### Agir
 

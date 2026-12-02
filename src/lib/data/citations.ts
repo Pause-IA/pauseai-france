@@ -1,5 +1,5 @@
 /**
- * Déclarations (/fr/declarations) : ce que disent des risques de perte de
+ * Citations (/fr/citations) : ce que disent des risques de perte de
  * contrôle de l'IA les scientifiques, les dirigeants des laboratoires et des
  * personnalités, dans leurs propres mots.
  *
@@ -15,7 +15,7 @@
  *   par […]) ;
  * - la fonction est celle d'aujourd'hui, avec « à l'époque » si elle a changé ;
  * - au plus quatre citations par personne (elles partagent une carte).
- * Le test tests/declarations.test.ts vérifie la forme de chaque entrée.
+ * Le test tests/citations.test.ts vérifie la forme de chaque entrée.
  */
 import { portraits, type Citation } from './comprendre-le-risque'
 
@@ -29,7 +29,7 @@ export const CATEGORIES: { value: CategorieDeclaration; label: string }[] = [
 ]
 
 export interface Declaration {
-	/** Identifiant stable, sert aussi d'ancre : /fr/declarations#hinton-2023. */
+	/** Identifiant stable, sert aussi d'ancre : /fr/citations#hinton-2023. */
 	id: string
 	/** La personne, ou le nom du texte collectif. */
 	auteur: string
