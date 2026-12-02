@@ -843,6 +843,56 @@ export const declarations: Declaration[] = [
 		}
 	},
 	{
+		id: 'marks-2026',
+		auteur: 'Samuel Marks',
+		fonction: 'Chercheur en sécurité chez Anthropic',
+		categorie: 'scientifiques',
+		date: '2026-09-11',
+		citation:
+			'Contrairement aux logiciels ordinaires, nous ne pouvons pas « programmer » les IA pour qu’elles se comportent comme nous le souhaitons. […] Nous avons des méthodes qui peuvent pousser les IA vers un meilleur comportement, mais rien qui permette de les aligner de façon robuste.',
+		original:
+			'Unlike traditional software, we can’t “program” AIs to behave how we’d like. […] We have methods that can nudge AIs towards better behavior, but nothing that can robustly align them.',
+		source: {
+			titre: 'Message publié sur X, à titre personnel.',
+			url: 'https://x.com/saprmarks/status/2097570226804011302',
+			lien: 'X'
+		}
+	},
+	{
+		id: 'leike-2026',
+		auteur: 'Jan Leike',
+		fonction:
+			'Responsable de l’alignement chez Anthropic, ancien coresponsable du Superalignment d’OpenAI',
+		categorie: 'scientifiques',
+		date: '2026-09-11',
+		citation:
+			'Le secteur est enfermé dans une course au passage à l’échelle, à qui construira une superintelligence le plus vite possible, et il nous faudra peut-être donner à tous davantage de temps pour les mesures de sécurité et d’alignement.',
+		original:
+			'The industry is locked into an all-out scaling race to build superintelligence as quickly as possible, and we may need to give everyone more time for safety and alignment mitigations.',
+		source: {
+			titre: 'Message publié sur X.',
+			url: 'https://x.com/janleike/status/2098102085728501863',
+			lien: 'X'
+		}
+	},
+	{
+		id: 'aaronson-2026',
+		auteur: 'Scott Aaronson',
+		fonction:
+			'Professeur d’informatique à l’université du Texas à Austin, chercheur en sécurité chez OpenAI de 2022 à 2024',
+		categorie: 'scientifiques',
+		date: '2026-09-15',
+		citation:
+			'À tout compte honnête, Eliezer Yudkowsky avait raison sur ce qui allait être le plus grand défi auquel notre civilisation ferait face de notre vivant, et toi et moi avions tort. Pourquoi j’avais tort est une question que je me poserai chaque jour, pour le temps qu’il me reste.',
+		original:
+			'By any accounting that doesn’t stack the deck, Eliezer Yudkowsky was right about what the greatest challenge facing civilization in our lifetimes was going to be, and you and I were wrong about it. Why I was wrong is a question I’ll ask myself every day in whatever time remains.',
+		source: {
+			titre: 'Billet « The Age of Wonders and Terrors », blog Shtetl-Optimized.',
+			url: 'https://scottaaronson.blog/?p=10062',
+			lien: 'Shtetl-Optimized'
+		}
+	},
+	{
 		id: 'hubinger-2026',
 		auteur: 'Evan Hubinger',
 		fonction: 'Responsable de la science de l’alignement chez Anthropic',

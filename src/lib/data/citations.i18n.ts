@@ -65,7 +65,12 @@ export const FONCTIONS: Record<string, string> = {
 		'Head of alignment science at Anthropic',
 	'Responsable de l’interprétabilité mécaniste chez Google DeepMind':
 		'Head of mechanistic interpretability at Google DeepMind',
-	'Secrétaire général des Nations unies': 'Secretary-General of the United Nations'
+	'Secrétaire général des Nations unies': 'Secretary-General of the United Nations',
+	'Chercheur en sécurité chez Anthropic': 'Safety researcher at Anthropic',
+	'Responsable de l’alignement chez Anthropic, ancien coresponsable du Superalignment d’OpenAI':
+		'Head of alignment at Anthropic, former co-lead of OpenAI’s Superalignment team',
+	'Professeur d’informatique à l’université du Texas à Austin, chercheur en sécurité chez OpenAI de 2022 à 2024':
+		'Professor of computer science at the University of Texas at Austin, safety researcher at OpenAI from 2022 to 2024'
 }
 
 export const SOURCES: Record<string, string> = {
@@ -109,6 +114,9 @@ export const SOURCES: Record<string, string> = {
 	'Message publié sur X lors de sa démission d’OpenAI (rapporté par CNBC).':
 		'Post on X on resigning from OpenAI (reported by CNBC).',
 	'Message publié sur X.': 'Post on X.',
+	'Message publié sur X, à titre personnel.': 'Post on X, in a personal capacity.',
+	'Billet « The Age of Wonders and Terrors », blog Shtetl-Optimized.':
+		'Post “The Age of Wonders and Terrors”, Shtetl-Optimized blog.',
 	'Podcast de Dwarkesh Patel.': 'Dwarkesh Patel’s podcast.',
 	'Podcast de Lex Fridman nº 371, vers 54 min.': 'Lex Fridman podcast no. 371, around 54 min.',
 	'Podcast de Lex Fridman nº 452.': 'Lex Fridman podcast no. 452.',
