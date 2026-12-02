@@ -147,7 +147,7 @@ export const CATEGORIES_EN: Record<string, string> = {
 
 export const PAGE_EN = {
 	title: 'Quotes',
-	lede: 'Scientists, AI lab leaders and public figures: what they say about the risk of losing control of AI, in their own words.',
+	lede: 'Scientists, AI lab leaders and public figures: what they say about the risk of losing control of AI.',
 	description:
 		'Hinton, Bengio, Altman, Amodei, Hassabis… What scientists and the heads of the AI labs say about the risk of losing control, sourced quotes.',
 	credits: 'Photo credits',
