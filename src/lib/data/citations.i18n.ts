@@ -71,6 +71,8 @@ export const FONCTIONS: Record<string, string> = {
 	'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI':
 		'Director of the Alignment Research Center, former head of the US AI Safety Institute and of OpenAI’s alignment team',
 	'Chercheur en sécurité chez Anthropic': 'Safety researcher at Anthropic',
+	'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google':
+		'Co-founder of the Center for Humane Technology, former design ethicist at Google',
 	'Ancien responsable des évaluations de capacités dangereuses chez OpenAI':
 		'Former dangerous capability evaluations lead at OpenAI',
 	'Responsable de l’alignement chez Anthropic, ancien coresponsable du Superalignment d’OpenAI':
@@ -111,6 +113,8 @@ export const SOURCES: Record<string, string> = {
 	'Entretien de la série From Inside AI, produite par Palisade Research.':
 		'Interview in the From Inside AI series, produced by Palisade Research.',
 	'Entretien à la BBC.': 'Interview with the BBC.',
+	'Entretien à NBC Nightly News, avec Lester Holt.':
+		'Interview on NBC Nightly News, with Lester Holt.',
 	'Essai « Towards Humanist Superintelligence », Microsoft AI.':
 		'Essay “Towards Humanist Superintelligence”, Microsoft AI.',
 	'Extrait d’entretien vidéo diffusé par ControlAI.':

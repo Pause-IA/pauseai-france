@@ -941,6 +941,38 @@ export const declarations: Declaration[] = [
 		}
 	},
 	{
+		id: 'harris-2023-erreur',
+		auteur: 'Tristan Harris',
+		fonction: 'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google',
+		categorie: 'personnalites',
+		date: '2023-03-22',
+		citation:
+			'Ce serait la pire erreur que l’humanité ait jamais commise. Et nous ne savons littéralement pas comment ça marche, nous ne savons pas tout ce que ça va faire. Et nous le mettons dans le monde avant de savoir si c’est sûr.',
+		original:
+			'It would be the worst of all human mistakes to have ever been made. And we literally don’t know how it works and we don’t know all the things it will do. And we’re putting it out there before we actually know whether it’s safe.',
+		source: {
+			titre: 'Entretien à NBC Nightly News, avec Lester Holt.',
+			url: 'https://www.nbcnews.com/nightly-news/video/ai-race-to-recklessness-could-have-dire-consequences-tech-experts-warn-in-new-interview-166341189759',
+			lien: 'NBC News'
+		}
+	},
+	{
+		id: 'harris-2023-course',
+		auteur: 'Tristan Harris',
+		fonction: 'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google',
+		categorie: 'personnalites',
+		date: '2023-03-22',
+		citation:
+			'La course au déploiement devient une course à l’imprudence. Parce qu’on ne peut pas déployer aussi vite et bien faire les choses en même temps.',
+		original:
+			'The race to deploy becomes the race to recklessness. Because they can’t deploy it that quickly and also get it right.',
+		source: {
+			titre: 'Entretien à NBC Nightly News, avec Lester Holt.',
+			url: 'https://www.nbcnews.com/nightly-news/video/ai-race-to-recklessness-could-have-dire-consequences-tech-experts-warn-in-new-interview-166341189759',
+			lien: 'NBC News'
+		}
+	},
+	{
 		id: 'adler-2026',
 		auteur: 'Steven Adler',
 		fonction: 'Ancien responsable des évaluations de capacités dangereuses chez OpenAI',
