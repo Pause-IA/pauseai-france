@@ -112,7 +112,8 @@ export const declarations: Declaration[] = [
 				'Conférence « Intelligent Machinery, A Heretical Theory », Manchester, 1951 (citée dans Philosophy & Technology, Springer, 2023).',
 			url: 'https://link.springer.com/article/10.1007/s13347-023-00650-7',
 			lien: 'Springer'
-		}
+		},
+		portrait: 'alan-turing'
 	},
 	{
 		id: 'wiener-1960',
@@ -129,7 +130,8 @@ export const declarations: Declaration[] = [
 				'« Some Moral and Technical Consequences of Automation », revue Science, vol. 131, mai 1960.',
 			url: 'https://www.cs.umd.edu/users/gasarch/BLOGPAPERS/moral.pdf',
 			lien: 'Science (PDF)'
-		}
+		},
+		portrait: 'norbert-wiener'
 	},
 	{
 		id: 'good-1965',
@@ -162,7 +164,8 @@ export const declarations: Declaration[] = [
 			titre: 'Entretien à la BBC, décembre 2014.',
 			url: 'https://www.bbc.com/news/technology-30290540',
 			lien: 'BBC'
-		}
+		},
+		portrait: 'stephen-hawking'
 	},
 	{
 		id: 'hinton-2023',
@@ -282,7 +285,8 @@ export const declarations: Declaration[] = [
 			titre: 'Tribune dans TIME, mars 2023.',
 			url: 'https://time.com/6266923/ai-eliezer-yudkowsky-open-letter-not-enough/',
 			lien: 'TIME'
-		}
+		},
+		portrait: 'eliezer-yudkowsky'
 	},
 	{
 		id: 'declaration-cais-2023',
@@ -398,7 +402,8 @@ export const declarations: Declaration[] = [
 			titre: 'Déclaration au sommet sur la sécurité de l’IA de Bletchley Park, novembre 2023.',
 			url: 'https://thenationalnews.com/business/technology/2023/11/01/elon-musk-ai-poses-major-threat-to-humanity',
 			lien: 'The National (PA)'
-		}
+		},
+		portrait: 'elon-musk'
 	},
 	{
 		id: 'musk-2025',
@@ -414,7 +419,8 @@ export const declarations: Declaration[] = [
 			titre: 'Podcast The Joe Rogan Experience nº 2281, février 2025.',
 			url: 'https://www.youtube.com/watch?v=sSOxPJD-VNo',
 			lien: 'YouTube'
-		}
+		},
+		portrait: 'elon-musk'
 	},
 	{
 		id: 'legg-2011',
@@ -481,7 +487,8 @@ export const declarations: Declaration[] = [
 			titre: 'Essai « Towards Humanist Superintelligence », Microsoft AI, novembre 2025.',
 			url: 'https://microsoft.ai/news/towards-humanist-superintelligence/',
 			lien: 'Microsoft AI'
-		}
+		},
+		portrait: 'mustafa-suleyman'
 	},
 	{
 		id: 'guterres-2023',
@@ -498,7 +505,8 @@ export const declarations: Declaration[] = [
 				'Intervention devant le Conseil de sécurité de l’ONU, juillet 2023 (procès-verbal S/PV.9381).',
 			url: 'https://digitallibrary.un.org/record/4016424/files/S_PV.9381-EN.pdf',
 			lien: 'ONU'
-		}
+		},
+		portrait: 'antonio-guterres'
 	},
 	{
 		id: 'sunak-2023',
@@ -514,7 +522,8 @@ export const declarations: Declaration[] = [
 			titre: 'Discours sur l’IA, Londres, octobre 2023.',
 			url: 'https://www.gov.uk/government/speeches/prime-ministers-speech-on-ai-26-october-2023',
 			lien: 'GOV.UK'
-		}
+		},
+		portrait: 'rishi-sunak'
 	},
 	{
 		id: 'von-der-leyen-2023',
@@ -530,7 +539,8 @@ export const declarations: Declaration[] = [
 			titre: 'Discours sur l’état de l’Union, Parlement européen, septembre 2023.',
 			url: 'https://ec.europa.eu/commission/presscorner/detail/en/speech_23_4426',
 			lien: 'Commission européenne'
-		}
+		},
+		portrait: 'ursula-von-der-leyen'
 	},
 	{
 		id: 'buterin-2023',
@@ -546,7 +556,8 @@ export const declarations: Declaration[] = [
 			titre: 'Billet « My techno-optimism », blog personnel, novembre 2023.',
 			url: 'https://vitalik.eth.limo/general/2023/11/27/techno_optimism.html',
 			lien: 'Blog de Vitalik Buterin'
-		}
+		},
+		portrait: 'vitalik-buterin'
 	},
 	{
 		id: 'declaration-superintelligence-2025',

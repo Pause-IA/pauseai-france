@@ -104,6 +104,75 @@ export const portraits: Record<string, Portrait> = {
 		licence: 'CC BY 2.0',
 		licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
 		page: 'https://commons.wikimedia.org/wiki/File:Max_Tegmark_2024_(cropped).jpg'
+	},
+	// Portraits ajoutés pour /declarations (même source, même format).
+	'alan-turing': {
+		fichier: '/comprendre-le-risque/alan-turing.jpg',
+		auteur: 'Elliott & Fry',
+		licence: 'Domaine public',
+		page: 'https://commons.wikimedia.org/wiki/File:Alan_Turing_(1951).jpg'
+	},
+	'norbert-wiener': {
+		fichier: '/comprendre-le-risque/norbert-wiener.jpg',
+		auteur: 'Konrad Jacobs',
+		licence: 'CC BY-SA 2.0 DE',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/2.0/de/',
+		page: 'https://commons.wikimedia.org/wiki/File:Norbert_wiener.jpg'
+	},
+	'stephen-hawking': {
+		fichier: '/comprendre-le-risque/stephen-hawking.jpg',
+		auteur: 'Intel Free Press',
+		licence: 'CC BY-SA 2.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Stephen_Hawking_2013.png'
+	},
+	'eliezer-yudkowsky': {
+		fichier: '/comprendre-le-risque/eliezer-yudkowsky.jpg',
+		auteur: 'dossier de presse de « If Anyone Builds It, Everyone Dies »',
+		licence: 'CC0',
+		licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Eliezer_Yudkowsky_headshot,_2025.jpg'
+	},
+	'elon-musk': {
+		fichier: '/comprendre-le-risque/elon-musk.jpg',
+		auteur: 'Gage Skidmore',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Elon_Musk_-_54820081119_(3x4_cropped,_Rule_of_thirds).jpg'
+	},
+	'mustafa-suleyman': {
+		fichier: '/comprendre-le-risque/mustafa-suleyman.jpg',
+		auteur: 'Christopher Wilson',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Mustafa_Suleyman_photo_(cropped).jpg'
+	},
+	'antonio-guterres': {
+		fichier: '/comprendre-le-risque/antonio-guterres.jpg',
+		auteur: 'Département d’État des États-Unis',
+		licence: 'Domaine public',
+		page: 'https://commons.wikimedia.org/wiki/File:António_Guterres_United_Nations_Secretary-General_in_2024_(cropped).jpg'
+	},
+	'rishi-sunak': {
+		fichier: '/comprendre-le-risque/rishi-sunak.jpg',
+		auteur: 'Chris McAndrew',
+		licence: 'CC BY 3.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/3.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Official_portrait_of_Rishi_Sunak_crop_2.jpg'
+	},
+	'ursula-von-der-leyen': {
+		fichier: '/comprendre-le-risque/ursula-von-der-leyen.jpg',
+		auteur: 'Parti populaire européen',
+		licence: 'CC BY 2.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Ursula_von_der_Leyen_2024.jpg'
+	},
+	'vitalik-buterin': {
+		fichier: '/comprendre-le-risque/vitalik-buterin.jpg',
+		auteur: 'John Phillips (TechCrunch)',
+		licence: 'CC BY 2.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Vitalik_Buterin_TechCrunch_London_2015_(cropped).jpg'
 	}
 }
 
