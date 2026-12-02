@@ -941,6 +941,38 @@ export const declarations: Declaration[] = [
 		}
 	},
 	{
+		id: 'harris-2026-equation',
+		auteur: 'Tristan Harris',
+		fonction: 'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google',
+		categorie: 'personnalites',
+		date: '2026-10-12',
+		citation:
+			'Nous diffusons la technologie la plus puissante que nous ayons jamais inventée, et plus vite que n’importe quelle autre dans l’histoire, sous les incitations maximales à rogner sur la sécurité, dans une course aux armements que tous les participants vivent comme existentielle. […] C’est une équation très dangereuse, et ceux qui construisent cette technologie n’ont pas de plan pour que ça se passe bien.',
+		original:
+			'We are releasing the most powerful technology that we have ever invented. We’re doing it faster than we deployed every other technology in human history. […] under the maximum incentives to cut corners on safety, with an arms race dynamic that feels existential to everybody involved. […] This is a very dangerous equation, and the people building this do not have a plan for how this goes well.',
+		source: {
+			titre: 'Entretien au Tucker Carlson Show.',
+			url: 'https://tuckercarlson.com/tucker-show-tristan-harris-101226',
+			lien: 'tuckercarlson.com'
+		}
+	},
+	{
+		id: 'harris-2026-lockheed',
+		auteur: 'Tristan Harris',
+		fonction: 'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google',
+		categorie: 'personnalites',
+		date: '2026-10-12',
+		citation:
+			'Demandez-vous plutôt pourquoi 1 300 employés des laboratoires d’IA ont signé une lettre disant qu’il faut ralentir. Si 1 300 employés de Lockheed Martin disaient « nous ne savons pas construire des bombes plus grosses sans qu’elles nous explosent au visage », les écouteriez-vous ?',
+		original:
+			'Just ask, why did 1,300 employees at all the AI labs sign a letter saying we need to slow down. If 1,300 employees at Lockheed Martin said we don’t know how to build bigger nukes and have them blow up in our face, would you listen to them?',
+		source: {
+			titre: 'Entretien au Tucker Carlson Show.',
+			url: 'https://tuckercarlson.com/tucker-show-tristan-harris-101226',
+			lien: 'tuckercarlson.com'
+		}
+	},
+	{
 		id: 'harris-2023-erreur',
 		auteur: 'Tristan Harris',
 		fonction: 'Cofondateur du Center for Humane Technology, ancien éthicien du design chez Google',

@@ -113,6 +113,7 @@ export const SOURCES: Record<string, string> = {
 	'Entretien de la série From Inside AI, produite par Palisade Research.':
 		'Interview in the From Inside AI series, produced by Palisade Research.',
 	'Entretien à la BBC.': 'Interview with the BBC.',
+	'Entretien au Tucker Carlson Show.': 'Interview on the Tucker Carlson Show.',
 	'Entretien à NBC Nightly News, avec Lester Holt.':
 		'Interview on NBC Nightly News, with Lester Holt.',
 	'Essai « Towards Humanist Superintelligence », Microsoft AI.':
