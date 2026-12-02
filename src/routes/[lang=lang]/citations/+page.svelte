@@ -5,13 +5,13 @@
 	 *
 	 * Volontairement épurée : une colonne de citations, un filtre par catégorie
 	 * et un ordre chronologique. Pas de recherche. Les données vivent dans
-	 * src/lib/data/declarations.ts (vérifiées une à une, source à l'appui) ;
+	 * src/lib/data/citations.ts (vérifiées une à une, source à l'appui) ;
 	 * la carte est celle de /comprendre-le-risque.
 	 */
 	import PostMeta from '$components/PostMeta.svelte'
 	import CarteCitation from '$components/CarteCitation.svelte'
 	import { FilterChips, Page } from '$components/ui'
-	import { CATEGORIES, declarations, miseAJour, versCitation } from '$lib/data/declarations'
+	import { CATEGORIES, declarations, miseAJour, versCitation } from '$lib/data/citations'
 
 	const title = 'Déclarations'
 	const lede =

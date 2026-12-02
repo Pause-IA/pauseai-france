@@ -18,7 +18,7 @@ export default {
 		fresque: 'The AI Risks Fresk',
 		toutes_facons_agir: 'All the ways to act',
 		idees_recues: 'Common misconceptions',
-		declarations: 'Statements',
+		citations: 'Statements',
 		comment_agir: 'How to act?',
 		groupes_locaux: 'Local groups',
 		toutes_campagnes: 'All our campaigns',

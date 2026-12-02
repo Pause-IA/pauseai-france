@@ -3,7 +3,7 @@
 	 * Une citation attribuée : portrait, nom, fonction, propos et source.
 	 *
 	 * Composant partagé : il sert sur /comprendre-le-risque (deux sections) et
-	 * sur /declarations, qui en aligne une trentaine. (Sur la branche d'origine
+	 * sur /citations, qui en aligne une trentaine. (Sur la branche d'origine
 	 * c'était un snippet Svelte 5 ; le site est en Svelte 4.)
 	 *
 	 * Quand le propos est traduit, `original` porte le texte dans sa langue :

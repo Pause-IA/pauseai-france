@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
-import { CATEGORIES, declarations, versCitation } from '../src/lib/data/declarations'
+import { CATEGORIES, declarations, versCitation } from '../src/lib/data/citations'
 
-/* La page /fr/declarations n'a pas de relecture en dehors de la revue de
-   code : ce test garde les règles écrites en tête de declarations.ts. */
+/* La page /fr/citations n'a pas de relecture en dehors de la revue de
+   code : ce test garde les règles écrites en tête de citations.ts. */
 
 describe('déclarations', () => {
 	it('la page a des citations', () => {
