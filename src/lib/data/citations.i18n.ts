@@ -68,6 +68,10 @@ export const FONCTIONS: Record<string, string> = {
 	'Responsable de l’interprétabilité mécaniste chez Google DeepMind':
 		'Head of mechanistic interpretability at Google DeepMind',
 	'Secrétaire général des Nations unies': 'Secretary-General of the United Nations',
+	'Texte signé par 28 pays, dont la France, les États-Unis et la Chine, et par l’Union européenne':
+		'Signed by 28 countries, including France, the United States and China, and by the European Union',
+	'Lettre ouverte du Future of Life Institute, signée par plus de 30 000 personnes, dont Yoshua Bengio et Stuart Russell':
+		'Open letter from the Future of Life Institute, signed by more than 30,000 people, including Yoshua Bengio and Stuart Russell',
 	'Cofondateur et ancien PDG de Microsoft': 'Co-founder and former CEO of Microsoft',
 	'Cofondateur et président d’OpenAI': 'Co-founder and president of OpenAI',
 	'Cofondateur d’OpenAI, ancien chercheur': 'Co-founder of OpenAI, former researcher',
@@ -133,6 +137,9 @@ export const SOURCES: Record<string, string> = {
 	'Entretien de la série From Inside AI, produite par Palisade Research.':
 		'Interview in the From Inside AI series, produced by Palisade Research.',
 	'Entretien à la BBC.': 'Interview with the BBC.',
+	'Déclaration du sommet sur la sécurité de l’IA de Bletchley Park.':
+		'Declaration of the Bletchley Park AI Safety Summit.',
+	'Lettre ouverte du Future of Life Institute.': 'Open letter from the Future of Life Institute.',
 	'Billet « The Age of AI Has Begun », blog personnel.':
 		'Post “The Age of AI Has Begun”, personal blog.',
 	'Audition devant une commission du Congrès américain (C-SPAN).':

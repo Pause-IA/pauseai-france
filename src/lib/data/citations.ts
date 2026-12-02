@@ -133,6 +133,40 @@ export function parPersonne(
 
 export const declarations: Declaration[] = [
 	{
+		id: 'bletchley-2023',
+		auteur: 'Déclaration de Bletchley',
+		fonction:
+			'Texte signé par 28 pays, dont la France, les États-Unis et la Chine, et par l’Union européenne',
+		categorie: 'collectifs',
+		date: '2023-11-01',
+		citation:
+			'Des risques substantiels peuvent naître d’un mésusage intentionnel ou de problèmes de contrôle non intentionnels liés à l’alignement sur l’intention humaine. […] Il existe un potentiel de dommages graves, voire catastrophiques, délibérés ou non, découlant des capacités les plus significatives de ces modèles d’IA.',
+		original:
+			'Substantial risks may arise from potential intentional misuse or unintended issues of control relating to alignment with human intent. […] There is potential for serious, even catastrophic, harm, either deliberate or unintentional, stemming from the most significant capabilities of these AI models.',
+		source: {
+			titre: 'Déclaration du sommet sur la sécurité de l’IA de Bletchley Park.',
+			url: 'https://www.gov.uk/government/publications/ai-safety-summit-2023-the-bletchley-declaration/the-bletchley-declaration-by-countries-attending-the-ai-safety-summit-1-2-november-2023',
+			lien: 'gov.uk'
+		}
+	},
+	{
+		id: 'pause-giant-2023',
+		auteur: 'Lettre « Pause Giant AI Experiments »',
+		fonction:
+			'Lettre ouverte du Future of Life Institute, signée par plus de 30 000 personnes, dont Yoshua Bengio et Stuart Russell',
+		categorie: 'collectifs',
+		date: '2023-03-22',
+		citation:
+			'Ces derniers mois ont vu les laboratoires d’IA enfermés dans une course hors de contrôle pour développer et déployer des esprits numériques toujours plus puissants, que personne — pas même leurs créateurs — ne peut comprendre, prévoir ou contrôler de façon fiable. […] Devons-nous développer des esprits non humains qui pourraient un jour nous surpasser en nombre et en intelligence, nous rendre obsolètes et nous remplacer ? Devons-nous risquer de perdre le contrôle de notre civilisation ?',
+		original:
+			'Recent months have seen AI labs locked in an out-of-control race to develop and deploy ever more powerful digital minds that no one – not even their creators – can understand, predict, or reliably control. […] Should we develop nonhuman minds that might eventually outnumber, outsmart, obsolete and replace us? Should we risk loss of control of our civilization?',
+		source: {
+			titre: 'Lettre ouverte du Future of Life Institute.',
+			url: 'https://futureoflife.org/open-letter/pause-giant-ai-experiments/',
+			lien: 'futureoflife.org'
+		}
+	},
+	{
 		id: 'turing-1951',
 		auteur: 'Alan Turing',
 		fonction: 'Mathématicien, pionnier de l’informatique et de l’intelligence artificielle',
