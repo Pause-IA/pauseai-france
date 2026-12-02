@@ -20,21 +20,23 @@
 	const description =
 		'Hinton, Bengio, Altman, Amodei, Hassabis… Ce que les scientifiques et les dirigeants des laboratoires d’IA disent des risques de perte de contrôle, citations sourcées.'
 
-	let categorie = 'toutes'
+	// Aucun filtre au départ : tout s'affiche. Un clic sur une catégorie la
+	// sélectionne, un second clic sur la même la désélectionne (pas de bouton
+	// « Toutes », qui ne faisait que revenir à l'état de départ).
+	let categorie = ''
+
+	function basculer(e: CustomEvent<string>) {
+		categorie = e.detail === categorie ? '' : e.detail
+	}
 
 	// Les compteurs comptent des cartes, donc des personnes.
-	const options = [
-		{ value: 'toutes', label: 'Toutes', count: parPersonne(declarations).length },
-		...CATEGORIES.map((c) => ({
-			value: c.value,
-			label: c.label,
-			count: parPersonne(declarations.filter((d) => d.categorie === c.value)).length
-		})).filter((o) => o.count > 0)
-	]
+	const options = CATEGORIES.map((c) => ({
+		value: c.value,
+		label: c.label,
+		count: parPersonne(declarations.filter((d) => d.categorie === c.value)).length
+	})).filter((o) => o.count > 0)
 
-	$: cartes = parPersonne(
-		declarations.filter((d) => categorie === 'toutes' || d.categorie === categorie)
-	)
+	$: cartes = parPersonne(declarations.filter((d) => !categorie || d.categorie === categorie))
 
 	// Crédits des portraits (licences Creative Commons : l'attribution est due).
 	const credits = parPersonne(declarations)
@@ -47,7 +49,7 @@
 <PostMeta {title} {description} />
 
 <Page {title} {lede} eyebrow="Comprendre">
-	<FilterChips {options} bind:selected={categorie} />
+	<FilterChips {options} selected={categorie} on:select={basculer} />
 
 	<ul class="liste">
 		{#each cartes as { id, citation } (id)}
