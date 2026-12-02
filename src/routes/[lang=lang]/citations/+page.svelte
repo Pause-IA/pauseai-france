@@ -132,15 +132,11 @@
 		list-style: none;
 	}
 
-	/* Trente-huit cartes blanches sur fond blanc, séparées par un filet à
-	   1,15:1 de contraste : l'œil ne voit plus où finit une citation et où
-	   commence la suivante. Ici seulement, la carte prend le fond crème de la
-	   charte et respire un peu plus. Le composant garde son fond blanc pour
-	   /comprendre-le-risque, où les cartes sont posées sur un bloc sombre et
-	   ressortent déjà. */
+	/* Carte d'origine, inchangée : c'est celle de /comprendre-le-risque. Seul
+	   l'écart entre deux cartes augmente, parce qu'il y en a cinquante-cinq à
+	   la suite et non trois. */
 	.liste :global(.citation) {
-		margin-top: 1.75rem;
-		background: var(--bg-subtle);
+		margin-top: 1.5rem;
 	}
 
 	/* La carte porte sa propre marge haute : on ne l'ajoute pas au premier. */
