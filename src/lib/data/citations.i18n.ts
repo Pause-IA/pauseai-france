@@ -27,6 +27,8 @@ export const FONCTIONS: Record<string, string> = {
 		'Co-author of the AI 2027 scenario, former OpenAI researcher',
 	'Cofondateur de Google DeepMind, où il dirige les recherches sur l’IA générale':
 		'Co-founder of Google DeepMind, where he leads AGI research',
+	'Cofondateur d’Anthropic, ancien directeur des politiques publiques d’OpenAI':
+		'Co-founder of Anthropic, former policy director at OpenAI',
 	'Cofondateur d’Anthropic, chercheur en interprétabilité':
 		'Co-founder of Anthropic, interpretability researcher',
 	'Cofondateur d’Ethereum': 'Co-founder of Ethereum',
@@ -116,6 +118,9 @@ export const SOURCES: Record<string, string> = {
 	'Message publié sur X lors de sa démission d’OpenAI (rapporté par CNBC).':
 		'Post on X on resigning from OpenAI (reported by CNBC).',
 	'Message publié sur X.': 'Post on X.',
+	'Infolettre Import AI nº 375.': 'Import AI newsletter no. 375.',
+	'Essai « The Adolescence of Technology », blog personnel.':
+		'Essay “The Adolescence of Technology”, personal blog.',
 	'Message publié sur X, à titre personnel.': 'Post on X, in a personal capacity.',
 	'Billet « The Phases of an AI Takeover », infolettre Clear-Eyed AI.':
 		'Post “The Phases of an AI Takeover”, Clear-Eyed AI newsletter.',

@@ -358,6 +358,54 @@ export const declarations: Declaration[] = [
 		portrait: 'sam-altman'
 	},
 	{
+		id: 'amodei-2026',
+		auteur: 'Dario Amodei',
+		fonction: 'PDG et cofondateur d’Anthropic',
+		categorie: 'labos',
+		date: '2026-01',
+		citation:
+			'La technologie, elle, se moque de ce qui est à la mode, et nous sommes considérablement plus proches d’un danger réel en 2026 que nous ne l’étions en 2023.',
+		original:
+			'The technology itself doesn’t care about what is fashionable, and we are considerably closer to real danger in 2026 than we were in 2023.',
+		source: {
+			titre: 'Essai « The Adolescence of Technology », blog personnel.',
+			url: 'https://www.darioamodei.com/essay/the-adolescence-of-technology',
+			lien: 'darioamodei.com'
+		}
+	},
+	{
+		id: 'legg-2025',
+		auteur: 'Shane Legg',
+		fonction: 'Cofondateur de Google DeepMind, où il dirige les recherches sur l’IA générale',
+		categorie: 'labos',
+		date: '2025-01',
+		citation:
+			'[Au sujet de sa prédiction d’une IA de niveau humain en 2028] Cela me semble toujours à peu près juste. Ce qui signifie désormais 50 % de chances d’IA générale dans les trois prochaines années !',
+		original:
+			'[Speaking about his previous prediction of human level AI by 2028] Still seems about right to me. Of course this now means a 50% chance of AGI in the next 3 years!',
+		source: {
+			titre: 'Message publié sur X.',
+			url: 'https://x.com/ShaneLegg/status/1877726711027990738',
+			lien: 'X'
+		}
+	},
+	{
+		id: 'hinton-2026',
+		auteur: 'Geoffrey Hinton',
+		fonction: 'Pionnier de l’apprentissage profond, prix Nobel de physique 2024',
+		categorie: 'scientifiques',
+		date: '2026-01',
+		citation:
+			'Il semble assez probable que, si l’IA prend le dessus sur les humains, il n’y ait pas de retour en arrière.',
+		original:
+			'It seems quite likely that if AI does take over from people, there’s no coming back.',
+		source: {
+			titre: 'Extrait d’entretien vidéo diffusé par ControlAI.',
+			url: 'https://x.com/ControlAI/status/2011756669089280040',
+			lien: 'X'
+		}
+	},
+	{
 		id: 'amodei-2023',
 		auteur: 'Dario Amodei',
 		fonction: 'PDG et cofondateur d’Anthropic',
@@ -840,6 +888,22 @@ export const declarations: Declaration[] = [
 			titre: 'Podcast de Lex Fridman nº 452.',
 			url: 'https://www.youtube.com/watch?v=ugvHCXCOmm4&t=15482s',
 			lien: 'YouTube'
+		}
+	},
+	{
+		id: 'clark-2024',
+		auteur: 'Jack Clark',
+		fonction: 'Cofondateur d’Anthropic, ancien directeur des politiques publiques d’OpenAI',
+		categorie: 'labos',
+		date: '2024-06',
+		citation:
+			'C’est littéralement ce qui inquiète les gens : ils craignent qu’à un moment, des systèmes d’IA engendrent d’autres systèmes d’IA et s’améliorent eux-mêmes à la vitesse des machines, rendant la supervision humaine difficile, voire impossible. Rien dans la technologie ne l’interdit, aussi fou que cela paraisse.',
+		original:
+			'That is literally what people are worried about - they’re worried that at some point in the future AI systems will spawn other AI systems and will improve themselves at machine speed, making human oversight difficult to impossible. There’s nothing about the technology that forbids this, as crazy as it sounds.',
+		source: {
+			titre: 'Infolettre Import AI nº 375.',
+			url: 'https://importai.substack.com/p/import-ai-375-gpt-2-five-years-later',
+			lien: 'Import AI'
 		}
 	},
 	{
