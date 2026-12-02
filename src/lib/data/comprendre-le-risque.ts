@@ -176,6 +176,26 @@ export const portraits: Record<string, Portrait> = {
 		licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
 		page: 'https://commons.wikimedia.org/wiki/File:Vitalik_Buterin_TechCrunch_London_2015_(cropped).jpg'
 	},
+	'roman-yampolskiy': {
+		fichier: '/comprendre-le-risque/roman-yampolskiy.jpg',
+		auteur: 'Université de Louisville',
+		licence: 'Domaine public',
+		page: 'https://commons.wikimedia.org/wiki/File:SCH1473_(52734656870)_(cropped).jpg'
+	},
+	'dan-hendrycks': {
+		fichier: '/comprendre-le-risque/dan-hendrycks.jpg',
+		auteur: 'TechCrunch',
+		licence: 'CC BY 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Dan_Hendrycks_2025_(cropped).jpg'
+	},
+	'yuval-noah-harari': {
+		fichier: '/comprendre-le-risque/yuval-noah-harari.jpg',
+		auteur: 'Martin Kraft',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:MKr364751_Yuval_Noah_Harari_(Frankfurter_Buchmesse_2024).jpg'
+	},
 	// Logos des organisations à l'origine des textes collectifs : marques, pas
 	// photos sous licence, d'où l'absence de crédit (page = site de l'organisation).
 	'center-for-ai-safety': {

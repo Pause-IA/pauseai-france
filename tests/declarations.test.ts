@@ -28,10 +28,10 @@ describe('déclarations', () => {
 		}
 	})
 
-	it('au plus deux citations par personne', () => {
+	it('au plus quatre citations par personne', () => {
 		const parAuteur = new Map<string, number>()
 		for (const d of declarations) parAuteur.set(d.auteur, (parAuteur.get(d.auteur) ?? 0) + 1)
-		for (const [auteur, n] of parAuteur) expect(n, auteur).toBeLessThanOrEqual(2)
+		for (const [auteur, n] of parAuteur) expect(n, auteur).toBeLessThanOrEqual(4)
 	})
 
 	it('une carte par personne, citations de la plus récente à la plus ancienne', () => {

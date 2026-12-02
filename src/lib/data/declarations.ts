@@ -14,7 +14,7 @@
  *   la relecture), `citation` en est la traduction fidèle (coupes signalées
  *   par […]) ;
  * - la fonction est celle d'aujourd'hui, avec « à l'époque » si elle a changé ;
- * - au plus deux citations par personne (elles partagent une carte).
+ * - au plus quatre citations par personne (elles partagent une carte).
  * Le test tests/declarations.test.ts vérifie la forme de chaque entrée.
  */
 import { portraits, type Citation } from './comprendre-le-risque'
@@ -299,7 +299,7 @@ export const declarations: Declaration[] = [
 		categorie: 'scientifiques',
 		date: '2023-03-29',
 		citation:
-			'Beaucoup de chercheurs qui travaillent sur ces questions, moi compris, s’attendent à ce que le résultat le plus probable de la construction d’une IA surhumainement intelligente, dans des circonstances qui ressemblent même de loin aux circonstances actuelles, soit que littéralement tout le monde sur Terre meure.',
+			'Beaucoup de chercheurs qui travaillent sur ces questions, moi compris, s’attendent à ce que le résultat le plus probable de la construction d’une IA surhumainement intelligente […] soit que littéralement tout le monde sur Terre meure.',
 		original:
 			'Many researchers steeped in these issues, including myself, expect that the most likely result of building a superhumanly smart AI, under anything remotely like the current circumstances, is that literally everyone on Earth will die.',
 		source: {
@@ -451,7 +451,7 @@ export const declarations: Declaration[] = [
 		categorie: 'labos',
 		date: '2011-06',
 		citation:
-			'C’est mon risque numéro un pour ce siècle, avec un pathogène biologique conçu artificiellement en deuxième position, de peu.',
+			'C’est (le risque existentiel lié à l’IA) mon risque numéro un pour ce siècle, avec un pathogène biologique conçu artificiellement en deuxième position, de peu.',
 		original:
 			'It’s my number 1 risk for this century, with an engineered biological pathogen coming a close second (though I know little about the latter).',
 		source: {
@@ -597,5 +597,200 @@ export const declarations: Declaration[] = [
 			lien: 'superintelligence-statement.org'
 		},
 		portrait: 'future-of-life-institute'
+	},
+	{
+		id: 'sutskever-2023-guardian',
+		auteur: 'Ilya Sutskever',
+		fonction:
+			'Cofondateur d’OpenAI, dont il a été directeur scientifique, puis de Safe Superintelligence',
+		categorie: 'labos',
+		date: '2023-11-02',
+		citation:
+			'Ce n’est pas qu’elle va activement haïr les humains et vouloir leur nuire, mais elle va être trop puissante, et je pense qu’une bonne analogie serait la façon dont les humains traitent les animaux.',
+		original:
+			'It’s not that it’s going to actively hate humans and want to harm them, but it is going to be too powerful, and I think a good analogy would be the way humans treat animals.',
+		source: {
+			titre: 'Documentaire du Guardian, propos filmés entre 2016 et 2019.',
+			url: 'https://www.youtube.com/watch?v=9iqn1HhFJ6c&t=489s',
+			lien: 'The Guardian'
+		}
+	},
+	{
+		id: 'bengio-2025-ted-1',
+		auteur: 'Yoshua Bengio',
+		fonction:
+			'Prix Turing 2018, professeur à l’Université de Montréal, fondateur de Mila et de LawZero',
+		categorie: 'scientifiques',
+		date: '2025-04-08',
+		citation:
+			'Nous sommes sur une trajectoire qui nous mène à construire des machines de plus en plus intelligentes. Et un jour, il est très plausible qu’elles soient plus intelligentes que nous, et alors elles auront leur propre capacité d’agir, leurs propres objectifs, qui pourraient ne pas être alignés avec les nôtres. Que nous arrivera-t-il alors ? Pouf ! Nous roulons à l’aveugle dans le brouillard.',
+		original:
+			'We are on a trajectory to build machines that are smarter and smarter. And one day, it’s very plausible that they will be smarter than us, and then they will have their own agency. Their own goals, which may not be aligned with ours. What happens to us then? Poof! We are blindly driving into a fog.',
+		source: {
+			titre: 'Conférence TED, Vancouver.',
+			url: 'https://www.ted.com/talks/yoshua_bengio_the_catastrophic_risks_of_ai_and_a_safer_path',
+			lien: 'TED'
+		},
+		portrait: 'yoshua-bengio'
+	},
+	{
+		id: 'bengio-2025-ted-2',
+		auteur: 'Yoshua Bengio',
+		fonction:
+			'Prix Turing 2018, professeur à l’Université de Montréal, fondateur de Mila et de LawZero',
+		categorie: 'scientifiques',
+		date: '2025-04-08',
+		citation:
+			'Ces entreprises ont pour objectif affiché de construire des machines qui seront plus intelligentes que nous, qui pourront remplacer le travail humain. Pourtant, nous ne savons toujours pas comment nous assurer qu’elles ne se retourneront pas contre nous.',
+		original:
+			'And these companies have a stated goal of building machines that will be smarter than us, that can replace human labor. Yet we still don’t know how to make sure they won’t turn against us.',
+		source: {
+			titre: 'Conférence TED, Vancouver.',
+			url: 'https://www.ted.com/talks/yoshua_bengio_the_catastrophic_risks_of_ai_and_a_safer_path',
+			lien: 'TED'
+		},
+		portrait: 'yoshua-bengio'
+	},
+	{
+		id: 'hinton-2023-radical',
+		auteur: 'Geoffrey Hinton',
+		fonction:
+			'Prix Nobel de physique 2024 et prix Turing 2018, professeur émérite à l’Université de Toronto',
+		categorie: 'scientifiques',
+		date: '2023-10-04',
+		citation:
+			'Ce qui m’inquiète, c’est le risque existentiel ; le risque existentiel, c’est que l’humanité soit anéantie parce que nous aurons développé une forme d’intelligence supérieure qui décide de prendre le contrôle.',
+		original:
+			'The existential risk is what I’m worried about, the existential risk is that humanity gets wiped out because we’ve developed a better form of intelligence that decides to take control.',
+		source: {
+			titre: 'Conversation avec Fei-Fei Li, Radical Ventures, Toronto.',
+			url: 'https://www.youtube.com/watch?v=E14IsFbAbpI&t=3724s',
+			lien: 'YouTube'
+		},
+		portrait: 'geoffrey-hinton'
+	},
+	{
+		id: 'russell-2025',
+		auteur: 'Stuart Russell',
+		fonction:
+			'Professeur d’informatique à l’Université de Californie à Berkeley, coauteur du manuel de référence en IA',
+		categorie: 'scientifiques',
+		date: '2025-09',
+		citation:
+			'Avancer vers une IA superintelligente sans aucun plan concret pour la contrôler est totalement inacceptable. Nous avons besoin d’une réglementation efficace qui ramène le risque à un niveau acceptable. Les développeurs ne peuvent actuellement se conformer à aucune réglementation efficace, car ils ne comprennent pas ce qu’ils construisent.',
+		original:
+			'To proceed towards superintelligent AI without any concrete plan to control it is completely unacceptable. We need effective regulation that reduces the risk to an acceptable level. Developers cannot currently comply with any effective regulation because they do not understand what they are building.',
+		source: {
+			titre:
+				'Déclaration de soutien à la campagne de ControlAI pour l’interdiction de la superintelligence.',
+			url: 'https://controlai.org/quotes',
+			lien: 'ControlAI'
+		},
+		portrait: 'stuart-russell'
+	},
+	{
+		id: 'russell-2023-abc',
+		auteur: 'Stuart Russell',
+		fonction:
+			'Professeur d’informatique à l’Université de Californie à Berkeley, coauteur du manuel de référence en IA',
+		categorie: 'scientifiques',
+		date: '2023-07-21',
+		citation:
+			'Si l’on crée des systèmes plus intelligents que les humains, ils auront plus de pouvoir sur le monde que nous, tout comme nous avons plus de pouvoir sur le monde que les autres espèces sur Terre.',
+		original:
+			'If you make systems that are more intelligent than humans, they will have more power over the world than we do, just as we have more power over the world than other species on earth.',
+		source: {
+			titre: 'Propos recueillis par ABC News.',
+			url: 'https://abcnews.go.com/Technology/dispute-threat-extinction-posed-ai-looms-surging-industry/story?id=101495898',
+			lien: 'ABC News'
+		},
+		portrait: 'stuart-russell'
+	},
+	{
+		id: 'kokotajlo-2025',
+		auteur: 'Daniel Kokotajlo',
+		fonction: 'Coauteur du scénario AI 2027, ancien chercheur d’OpenAI',
+		categorie: 'scientifiques',
+		date: '2025-08-01',
+		citation:
+			'Comment l’IA pourrait-elle provoquer l’extinction de l’humanité ? Eh bien, la réponse, c’est qu’elle va continuer à devenir de plus en plus intelligente. Et ce n’est pas seulement quelque chose qui pourrait arriver, c’est quelque chose que les entreprises cherchent à faire arriver.',
+		original:
+			'How could AI drive humanity extinct? Well the answer is because it’s going to continue to get smarter and smarter. And it’s not just something that could happen, it’s something that the companies are trying to make happen.',
+		source: {
+			titre: 'Extrait d’entretien vidéo diffusé par ControlAI.',
+			url: 'https://x.com/ControlAI/status/1951267295625420997',
+			lien: 'ControlAI (X)'
+		}
+	},
+	{
+		id: 'tegmark-2023-insight-forum',
+		auteur: 'Max Tegmark',
+		fonction: 'Professeur de physique au MIT, président du Future of Life Institute',
+		categorie: 'scientifiques',
+		date: '2023-10-24',
+		citation:
+			'Même si nous « gagnons » la course mondiale au développement de ces systèmes d’IA incontrôlables, nous risquons d’y perdre notre stabilité sociale, notre sécurité, et peut-être même notre espèce.',
+		original:
+			'Even if we “win” the global race to develop these uncontrollable AI systems, we risk losing our social stability, security, and possibly even our species in the process.',
+		source: {
+			titre: 'Déclaration écrite au Sénat américain (AI Insight Forum).',
+			url: 'https://futureoflife.org/ai-policy/written-statement-of-dr-max-tegmark-to-the-ai-insight-forum/',
+			lien: 'Future of Life Institute'
+		},
+		portrait: 'max-tegmark'
+	},
+	{
+		id: 'yampolskiy-2025',
+		auteur: 'Roman Yampolskiy',
+		fonction: 'Professeur d’informatique à l’Université de Louisville',
+		categorie: 'scientifiques',
+		date: '2025-09',
+		citation:
+			'Nous ne pouvons pas vérifier des systèmes qui font évoluer leur propre code. Nous ne pouvons pas prédire des entités dont l’intelligence dépasse la nôtre. Et nous ne pouvons pas contrôler ce qui dépasse notre compréhension. […] Si nous n’imposons pas dès maintenant des limites strictes au développement d’IA capables de s’améliorer elles-mêmes, nous ne risquons pas seulement un échec catastrophique : nous sommes en train de fabriquer notre propre extinction.',
+		original:
+			'We cannot verify systems that evolve their own code. We cannot predict entities whose intelligence exceeds our own. And we cannot control what lies beyond our comprehension. […] Unless we impose hard limits, now, on the development of recursively self-improving AI, we are not merely risking catastrophic failure. We are engineering our own extinction.',
+		source: {
+			titre:
+				'Déclaration de soutien à la campagne de ControlAI pour l’interdiction de la superintelligence.',
+			url: 'https://web.archive.org/web/20250913013956/https://campaign.controlai.com/',
+			lien: 'ControlAI'
+		},
+		portrait: 'roman-yampolskiy'
+	},
+	{
+		id: 'harari-2025',
+		auteur: 'Yuval Noah Harari',
+		fonction: 'Historien, auteur de « Sapiens »',
+		categorie: 'personnalites',
+		date: '2025-09',
+		citation:
+			'Nous ne serons pas capables de comprendre une IA superintelligente. Elle prendra ses propres décisions, se fixera ses propres objectifs et, pour les atteindre, elle pourrait tromper les humains d’une manière que nous ne pouvons espérer comprendre. Nous sommes le Titanic qui fonce vers l’iceberg. En fait, nous sommes le Titanic occupé à fabriquer l’iceberg. Changeons de cap et construisons un avenir où les humains gardent le contrôle.',
+		original:
+			'We will not be able to understand a superintelligent AI. It will make its own decisions, set its own goals, and to achieve them it might trick and deceive humans in ways we cannot hope to understand. We are the Titanic headed towards the iceberg. In fact, we are the Titanic busy creating the iceberg. Let’s change course and build a future that keeps humans in control.',
+		source: {
+			titre:
+				'Déclaration de soutien à la campagne de ControlAI pour l’interdiction de la superintelligence.',
+			url: 'https://web.archive.org/web/20250913013956/https://campaign.controlai.com/',
+			lien: 'ControlAI'
+		},
+		portrait: 'yuval-noah-harari'
+	},
+	{
+		id: 'hendrycks-2025',
+		auteur: 'Dan Hendrycks',
+		fonction: 'Directeur du Center for AI Safety, conseiller de xAI et de Scale AI',
+		categorie: 'scientifiques',
+		date: '2025-10',
+		citation:
+			'Construire une superintelligence nous fait courir un risque sérieux d’extinction humaine. Nous ne connaissons aucun moyen d’empêcher l’extinction sur la trajectoire actuelle vers la superintelligence.',
+		original:
+			'We seriously risk human extinction by building superintelligence. We don’t know of any way to prevent extinction on the current path to superintelligence.',
+		source: {
+			titre:
+				'Déclaration de soutien à la campagne de ControlAI pour l’interdiction de la superintelligence.',
+			url: 'https://web.archive.org/web/20251012082830/https://campaign.controlai.com/',
+			lien: 'ControlAI'
+		},
+		portrait: 'dan-hendrycks'
 	}
 ]
