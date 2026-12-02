@@ -241,22 +241,7 @@ export const declarations: Declaration[] = [
 		},
 		portrait: 'yoshua-bengio'
 	},
-	{
-		id: 'bengio-2026',
-		auteur: 'Yoshua Bengio',
-		fonction:
-			'Prix Turing 2018, professeur à l’Université de Montréal, fondateur de Mila et de LawZero',
-		categorie: 'scientifiques',
-		date: '2026-09-15',
-		citation:
-			'Ce n’est pas pour rien que les compagnies disent que ça va trop vite, on perd le contrôle. […] Oui, un extrême pourrait être la destruction de l’humanité.',
-		source: {
-			titre: 'Entretien à l’AFP.',
-			url: 'https://www.noovo.info/nouvelles/technologie/article/on-perd-le-controle-avec-lintelligence-artificielle-met-en-garde-le-pionnier-yoshua-bengio/',
-			lien: 'AFP, repris par Noovo Info'
-		},
-		portrait: 'yoshua-bengio'
-	},
+
 	{
 		id: 'russell-2023',
 		auteur: 'Stuart Russell',
@@ -623,9 +608,9 @@ export const declarations: Declaration[] = [
 		categorie: 'scientifiques',
 		date: '2025-04-08',
 		citation:
-			'Nous sommes sur une trajectoire qui nous mène à construire des machines de plus en plus intelligentes. Et un jour, il est très plausible qu’elles soient plus intelligentes que nous, et alors elles auront leur propre capacité d’agir, leurs propres objectifs, qui pourraient ne pas être alignés avec les nôtres. Que nous arrivera-t-il alors ? Pouf ! Nous roulons à l’aveugle dans le brouillard.',
+			'Nous sommes sur une trajectoire qui nous mène à construire des machines de plus en plus intelligentes. Et un jour, il est très plausible qu’elles soient plus intelligentes que nous, elles auront alors leur propre capacité d’agir, leurs propres objectifs, qui pourraient ne pas être alignés avec les nôtres.',
 		original:
-			'We are on a trajectory to build machines that are smarter and smarter. And one day, it’s very plausible that they will be smarter than us, and then they will have their own agency. Their own goals, which may not be aligned with ours. What happens to us then? Poof! We are blindly driving into a fog.',
+			'We are on a trajectory to build machines that are smarter and smarter. And one day, it’s very plausible that they will be smarter than us, and then they will have their own agency. Their own goals, which may not be aligned with ours.',
 		source: {
 			titre: 'Conférence TED, Vancouver.',
 			url: 'https://www.ted.com/talks/yoshua_bengio_the_catastrophic_risks_of_ai_and_a_safer_path',
