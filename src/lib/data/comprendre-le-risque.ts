@@ -60,10 +60,9 @@ export interface Signataire {
 export const portraits: Record<string, Portrait> = {
 	'mary-robinson': {
 		fichier: '/comprendre-le-risque/mary-robinson.jpg',
-		auteur: 'Nationaal Comité 4 en 5 mei',
-		licence: 'CC BY 4.0',
-		licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
-		page: 'https://commons.wikimedia.org/wiki/File:Mary_Robinson_(2014).jpg'
+		auteur: 'Embaixada dos EUA — Brasil',
+		licence: 'Domaine public',
+		page: 'https://commons.wikimedia.org/wiki/File:Mary_Robinson_in_2024_(cropped).jpg'
 	},
 	'lord-browne': {
 		fichier: '/comprendre-le-risque/lord-browne.jpg',
