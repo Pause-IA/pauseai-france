@@ -156,7 +156,7 @@
 	}
 
 	.chapo {
-		max-width: var(--width-texte, 42rem);
+		max-width: var(--width-text);
 		margin: 0 0 2rem;
 		color: var(--text-2);
 	}
