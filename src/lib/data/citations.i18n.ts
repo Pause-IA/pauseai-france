@@ -68,6 +68,12 @@ export const FONCTIONS: Record<string, string> = {
 	'Responsable de l’interprétabilité mécaniste chez Google DeepMind':
 		'Head of mechanistic interpretability at Google DeepMind',
 	'Secrétaire général des Nations unies': 'Secretary-General of the United Nations',
+	'Ancienne présidente de l’Irlande, ancienne haute-commissaire des Nations unies aux droits de l’homme, membre des Elders':
+		'Former President of Ireland, former UN High Commissioner for Human Rights, member of The Elders',
+	'Ancien secrétaire d’État à la Défense du Royaume-Uni':
+		'Former UK Secretary of State for Defence',
+	'Directeur exécutif du Future of Life Institute, professeur à l’université de Californie à Santa Cruz':
+		'Executive director of the Future of Life Institute, professor at UC Santa Cruz',
 	'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI':
 		'Director of the Alignment Research Center, former head of the US AI Safety Institute and of OpenAI’s alignment team',
 	'Chercheur en sécurité chez Anthropic': 'Safety researcher at Anthropic',
@@ -114,6 +120,7 @@ export const SOURCES: Record<string, string> = {
 		'Interview in the From Inside AI series, produced by Palisade Research.',
 	'Entretien à la BBC.': 'Interview with the BBC.',
 	'Entretien au Tucker Carlson Show.': 'Interview on the Tucker Carlson Show.',
+	'Soutien à la campagne de ControlAI.': 'Endorsement of ControlAI’s campaign.',
 	'Entretien à NBC Nightly News, avec Lester Holt.':
 		'Interview on NBC Nightly News, with Lester Holt.',
 	'Essai « Towards Humanist Superintelligence », Microsoft AI.':
@@ -148,6 +155,7 @@ export const SOURCES: Record<string, string> = {
 export const CATEGORIES_EN: Record<string, string> = {
 	scientifiques: 'Scientists',
 	labos: 'AI lab leaders',
+	politiques: 'Political leaders',
 	personnalites: 'Public figures',
 	collectifs: 'Collective statements'
 }

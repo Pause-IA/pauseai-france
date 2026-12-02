@@ -20,11 +20,13 @@
 import { portraits, type Citation } from './comprendre-le-risque'
 import { FONCTIONS, SOURCES, dateLisibleEn } from './citations.i18n'
 
-export type CategorieDeclaration = 'scientifiques' | 'labos' | 'personnalites' | 'collectifs'
+export type CategorieDeclaration =
+	'scientifiques' | 'labos' | 'politiques' | 'personnalites' | 'collectifs'
 
 export const CATEGORIES: { value: CategorieDeclaration; label: string }[] = [
 	{ value: 'scientifiques', label: 'Scientifiques' },
 	{ value: 'labos', label: 'Dirigeants des labos' },
+	{ value: 'politiques', label: 'Responsables politiques' },
 	{ value: 'personnalites', label: 'Personnalités' },
 	{ value: 'collectifs', label: 'Textes collectifs' }
 ]
@@ -543,7 +545,7 @@ export const declarations: Declaration[] = [
 		id: 'guterres-2023',
 		auteur: 'António Guterres',
 		fonction: 'Secrétaire général des Nations unies',
-		categorie: 'personnalites',
+		categorie: 'politiques',
 		date: '2023-07-18',
 		citation:
 			'Ses propres concepteurs n’ont aucune idée de l’endroit où leur stupéfiante percée technologique pourrait mener. […] Ses créateurs eux-mêmes ont averti que des risques bien plus grands, potentiellement catastrophiques et existentiels, nous attendent.',
@@ -560,7 +562,7 @@ export const declarations: Declaration[] = [
 		id: 'sunak-2023',
 		auteur: 'Rishi Sunak',
 		fonction: 'Premier ministre du Royaume-Uni (à l’époque)',
-		categorie: 'personnalites',
+		categorie: 'politiques',
 		date: '2023-10-26',
 		citation:
 			'Et dans les cas les plus improbables mais extrêmes, il existe même le risque que l’humanité perde complètement le contrôle de l’IA, à travers le type d’IA parfois appelée « superintelligence ».',
@@ -577,7 +579,7 @@ export const declarations: Declaration[] = [
 		id: 'von-der-leyen-2023',
 		auteur: 'Ursula von der Leyen',
 		fonction: 'Présidente de la Commission européenne',
-		categorie: 'personnalites',
+		categorie: 'politiques',
 		date: '2023-09-13',
 		citation:
 			'Des centaines de développeurs, d’universitaires et d’experts de premier plan en IA nous ont récemment mis en garde en ces termes : « Réduire le risque d’extinction lié à l’IA devrait être une priorité mondiale, au même titre que d’autres risques à l’échelle de la société, comme les pandémies et la guerre nucléaire. »',
@@ -938,6 +940,56 @@ export const declarations: Declaration[] = [
 			titre: 'Infolettre Import AI nº 375.',
 			url: 'https://importai.substack.com/p/import-ai-375-gpt-2-five-years-later',
 			lien: 'Import AI'
+		}
+	},
+	{
+		id: 'robinson-2026',
+		auteur: 'Mary Robinson',
+		fonction:
+			'Ancienne présidente de l’Irlande, ancienne haute-commissaire des Nations unies aux droits de l’homme, membre des Elders',
+		categorie: 'politiques',
+		date: '2026',
+		citation:
+			'Répondre aux risques que pose une IA superintelligente ne peut pas être laissé aux engagements volontaires des entreprises. En l’absence de garde-fous appropriés et de soutien public, il est d’autant plus nécessaire de conclure un accord international entre États qui couvre les risques de l’IA superintelligente.',
+		original:
+			'Addressing the risks posed by superintelligent AI cannot be left to voluntary commitments from corporations. In the absence of appropriate guardrails and public support, there’s an even-greater need for an international agreement between governments which includes the risks of superintelligent AI.',
+		source: {
+			titre: 'Soutien à la campagne de ControlAI.',
+			url: 'https://controlai.org/',
+			lien: 'ControlAI'
+		}
+	},
+	{
+		id: 'browne-2026',
+		auteur: 'Lord Browne of Ladyton',
+		fonction: 'Ancien secrétaire d’État à la Défense du Royaume-Uni',
+		categorie: 'politiques',
+		date: '2026',
+		citation:
+			'L’histoire montre que chaque technologie de rupture redessine les rapports de force. Avec une IA superintelligente, les risques d’un développement, d’un déploiement ou d’un usage dévoyé pourraient être catastrophiques, voire existentiels, à mesure que l’intelligence numérique dépasse les capacités humaines. Le contrôle doit venir d’abord, ou nous risquons de créer des outils qui dépassent notre capacité à les gouverner.',
+		original:
+			'History shows that every breakthrough technology reshapes the balance of power. With Superintelligent AI, the risks of unsafe development, deployment, or misuse could be catastrophic—even existential—as digital intelligence surpasses human capabilities. Control must come first, or we risk creating tools that outpace our ability to govern them.',
+		source: {
+			titre: 'Soutien à la campagne de ControlAI.',
+			url: 'https://controlai.org/',
+			lien: 'ControlAI'
+		}
+	},
+	{
+		id: 'aguirre-2026',
+		auteur: 'Anthony Aguirre',
+		fonction:
+			'Directeur exécutif du Future of Life Institute, professeur à l’université de Californie à Santa Cruz',
+		categorie: 'scientifiques',
+		date: '2026',
+		citation:
+			'Au Future of Life Institute, nous avons réuni des scientifiques de premier plan pour traiter les plus grandes menaces qui pèsent sur l’humanité. Aucune n’est plus urgente qu’une IA hors de contrôle. Si nous devons construire une IA superintelligente, il faudrait d’abord nous assurer qu’elle est sûre, contrôlable, et réellement voulue par le public.',
+		original:
+			'At the Future of Life Institute, we’ve united leading scientists to address humanity’s greatest threats. None is more urgent than uncontrolled AI. If we’re going to build superintelligent AI, we’d need to ensure that it is safe, controllable, and actually desired by the public first.',
+		source: {
+			titre: 'Soutien à la campagne de ControlAI.',
+			url: 'https://controlai.org/',
+			lien: 'ControlAI'
 		}
 	},
 	{
