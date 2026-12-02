@@ -68,6 +68,8 @@ export const FONCTIONS: Record<string, string> = {
 	'Responsable de l’interprétabilité mécaniste chez Google DeepMind':
 		'Head of mechanistic interpretability at Google DeepMind',
 	'Secrétaire général des Nations unies': 'Secretary-General of the United Nations',
+	'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI':
+		'Director of the Alignment Research Center, former head of the US AI Safety Institute and of OpenAI’s alignment team',
 	'Chercheur en sécurité chez Anthropic': 'Safety researcher at Anthropic',
 	'Ancien responsable des évaluations de capacités dangereuses chez OpenAI':
 		'Former dangerous capability evaluations lead at OpenAI',

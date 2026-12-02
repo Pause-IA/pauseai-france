@@ -839,10 +839,44 @@ export const declarations: Declaration[] = [
 		portrait: 'sam-altman'
 	},
 	{
+		id: 'christiano-2026-renverser',
+		auteur: 'Paul Christiano',
+		fonction:
+			'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI',
+		categorie: 'scientifiques',
+		date: '2026-11-16',
+		citation:
+			'Il est insensé que nous soyons peut-être à six mois de systèmes d’IA capables de renverser le gouvernement.',
+		original:
+			'It is insane if we are six months away from AI systems that can overthrow the government.',
+		source: {
+			titre: 'Podcast de Dwarkesh Patel.',
+			url: 'https://www.dwarkesh.com/p/paul-christiano-2',
+			lien: 'Dwarkesh Podcast'
+		}
+	},
+	{
+		id: 'christiano-2026-risque',
+		auteur: 'Paul Christiano',
+		fonction:
+			'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI',
+		categorie: 'scientifiques',
+		date: '2026-11-16',
+		citation:
+			'Nous sommes passés d’un risque hypothétique, situé à un moment indéterminé du futur, à un risque assez grave dès les six à douze prochains mois. […] [Un risque que les IA prennent le pouvoir ou mettent l’humanité hors-jeu dans les six à douze prochains mois ? Où le situeriez-vous ?] Je dirais que nous sommes plutôt autour de 10 % que de 1 % pour l’année qui vient.',
+		original:
+			'We have moved from there being some hypothetical risk at some point in the future to there being a pretty severe risk even over the next 6-12 months. […] [A risk of takeover, of AIs taking over or disempowering humanity within the next 6-12 months? Where would you place that risk?] I would say we are looking more like a 10% risk than a 1% risk over the next year.',
+		source: {
+			titre: 'Podcast de Dwarkesh Patel.',
+			url: 'https://www.dwarkesh.com/p/paul-christiano-2',
+			lien: 'Dwarkesh Podcast'
+		}
+	},
+	{
 		id: 'christiano-2023',
 		auteur: 'Paul Christiano',
 		fonction:
-			'Responsable de la sécurité de l’IA à l’AI Safety Institute américain, fondateur de l’Alignment Research Center, ancien responsable de l’équipe d’alignement d’OpenAI',
+			'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI',
 		categorie: 'scientifiques',
 		date: '2023-10-31',
 		citation:
@@ -860,7 +894,7 @@ export const declarations: Declaration[] = [
 		id: 'christiano-2022',
 		auteur: 'Paul Christiano',
 		fonction:
-			'Responsable de la sécurité de l’IA à l’AI Safety Institute américain, fondateur de l’Alignment Research Center, ancien responsable de l’équipe d’alignement d’OpenAI',
+			'Directeur de l’Alignment Research Center, ancien responsable de l’AI Safety Institute américain et de l’équipe d’alignement d’OpenAI',
 		categorie: 'scientifiques',
 		date: '2022-06-19',
 		citation:
@@ -943,7 +977,7 @@ export const declarations: Declaration[] = [
 		auteur: 'Jan Leike',
 		fonction:
 			'Responsable de l’alignement chez Anthropic, ancien coresponsable du Superalignment d’OpenAI',
-		categorie: 'scientifiques',
+		categorie: 'labos',
 		date: '2026-09-11',
 		citation:
 			'Le secteur est enfermé dans une course au passage à l’échelle, à qui construira une superintelligence le plus vite possible, et il nous faudra peut-être donner à tous davantage de temps pour les mesures de sécurité et d’alignement.',

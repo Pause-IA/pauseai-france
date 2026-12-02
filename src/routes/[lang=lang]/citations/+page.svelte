@@ -52,10 +52,22 @@
 		count: parPersonne(declarations.filter((d) => d.categorie === c.value)).length
 	})).filter((o) => o.count > 0)
 
-	$: cartes = parPersonne(
-		declarations.filter((d) => !categorie || d.categorie === categorie),
-		en
-	)
+	// La liste est groupée par catégorie, avec un intertitre : quarante cartes à
+	// la suite, on ne sait plus où l'on en est, et un repère de structure vaut
+	// mieux qu'un code couleur, qu'il faudrait rendre lisible en thème sombre et
+	// distinguable par un daltonien pour une information secondaire. Les
+	// intertitres donnent au passage un sommaire, et sont lus par les lecteurs
+	// d'écran. Un filtre actif ne laisse qu'un groupe, dont le titre reste utile.
+	$: groupes = CATEGORIES.filter((c) => !categorie || c.value === categorie)
+		.map((c) => ({
+			cle: c.value,
+			titre: en ? (CATEGORIES_EN[c.value] ?? c.label) : c.label,
+			cartes: parPersonne(
+				declarations.filter((d) => d.categorie === c.value),
+				en
+			)
+		}))
+		.filter((g) => g.cartes.length > 0)
 
 	// Crédits des portraits (licences Creative Commons : l'attribution est due).
 	$: credits = parPersonne(declarations)
@@ -70,11 +82,14 @@
 <Page {title} {lede} eyebrow="Comprendre">
 	<FilterChips {options} selected={categorie} on:select={basculer} />
 
-	<ul class="liste">
-		{#each cartes as { id, citation } (id)}
-			<li {id}><CarteCitation c={citation} initiales={false} /></li>
-		{/each}
-	</ul>
+	{#each groupes as g (g.cle)}
+		<h2 class="groupe" id="cat-{g.cle}">{g.titre}</h2>
+		<ul class="liste">
+			{#each g.cartes as { id, citation } (id)}
+				<li {id}><CarteCitation c={citation} initiales={false} /></li>
+			{/each}
+		</ul>
+	{/each}
 
 	<!-- Les licences CC BY et CC BY-SA imposent de créditer l'auteur ; un lien
 	     replié suffit (« de toute manière raisonnable compte tenu du support »). -->
@@ -99,6 +114,18 @@
 </Page>
 
 <style>
+	.groupe {
+		margin: 2.75rem 0 0;
+		padding-bottom: 0.4rem;
+		border-bottom: 2px solid var(--brand);
+		font-size: var(--pas-titre-bloc);
+	}
+
+	/* Le premier intertitre suit les filtres : pas besoin d'un grand blanc. */
+	.groupe:first-of-type {
+		margin-top: 1.5rem;
+	}
+
 	.liste {
 		margin: 0;
 		padding: 0;
