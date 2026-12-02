@@ -58,6 +58,47 @@ export interface Signataire {
  * repartage sous la même licence, ce que la ligne de crédits indique.
  */
 export const portraits: Record<string, Portrait> = {
+	'mary-robinson': {
+		fichier: '/comprendre-le-risque/mary-robinson.jpg',
+		auteur: 'Nationaal Comité 4 en 5 mei',
+		licence: 'CC BY 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Mary_Robinson_(2014).jpg'
+	},
+	'lord-browne': {
+		fichier: '/comprendre-le-risque/lord-browne.jpg',
+		auteur: 'Roger Harris',
+		licence: 'CC BY 3.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/3.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Official_portrait_of_Lord_Browne_of_Ladyton_crop_2,_2022.jpg'
+	},
+	'jason-matheny': {
+		fichier: '/comprendre-le-risque/jason-matheny.jpg',
+		auteur: 'Office of the Director of National Intelligence',
+		licence: 'Domaine public',
+		page: 'https://commons.wikimedia.org/wiki/File:Jason_Matheny,_IARPA_Director.jpg'
+	},
+	'tristan-harris': {
+		fichier: '/comprendre-le-risque/tristan-harris.jpg',
+		auteur: 'Stephen McCarthy / Collision via Sportsfile',
+		licence: 'CC BY 2.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Tristan_Harris_at_Collision_Conf_2018_(cropped).jpg'
+	},
+	'holden-karnofsky': {
+		fichier: '/comprendre-le-risque/holden-karnofsky.jpg',
+		auteur: 'GiveWell',
+		licence: 'CC BY 3.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/3.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Holden_Karnofsky.jpg'
+	},
+	'anthony-aguirre': {
+		fichier: '/comprendre-le-risque/anthony-aguirre.jpg',
+		auteur: 'Spadeborks',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Anthony_Aguirre_at_FAS_2026.jpg'
+	},
 	'bill-gates': {
 		fichier: '/comprendre-le-risque/bill-gates.jpg',
 		auteur: 'Commission européenne — photo : Lukasz Kobus',

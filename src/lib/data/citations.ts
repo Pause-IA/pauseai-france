@@ -1074,6 +1074,7 @@ export const declarations: Declaration[] = [
 			'L’IA apportera de nombreux bénéfices, mais elle est aussi potentiellement dangereuse : elle pourrait servir à créer des armes cyber ou biologiques, ou à lancer des attaques massives de désinformation. Et s’il suffit qu’une IA soit volée ou divulguée une seule fois, il pourrait devenir impossible d’empêcher sa diffusion dans le monde entier.',
 		original:
 			'While AI will bring many benefits, it is also potentially dangerous; it could be used to create cyber or bio weapons or to launch massive disinformation attacks. And if an AI is stolen or leaked even once, it could be impossible to prevent it from spreading throughout the world.',
+		portrait: 'jason-matheny',
 		source: {
 			titre: 'Tribune publiée par la RAND Corporation.',
 			url: 'https://www.rand.org/pubs/commentary/2023/08/a-model-for-regulating-ai.html',
@@ -1123,6 +1124,7 @@ export const declarations: Declaration[] = [
 			'Quand on se demande si des IA pourraient vaincre l’humanité… elles n’ont pas besoin d’être plus capables que les humains. Elles pourraient l’être autant, et être simplement plus nombreuses.',
 		original:
 			'And when we talk about whether AI could defeat humanity… they don’t have to be more capable than humans. They could be equally capable, and there could be more of them.',
+		portrait: 'holden-karnofsky',
 		source: {
 			titre: 'Podcast de 80 000 Hours.',
 			url: 'https://80000hours.org/podcast/episodes/holden-karnofsky-how-ai-could-take-over-the-world/',
@@ -1140,6 +1142,7 @@ export const declarations: Declaration[] = [
 			'Répondre aux risques que pose une IA superintelligente ne peut pas être laissé aux engagements volontaires des entreprises. En l’absence de garde-fous appropriés et de soutien public, il est d’autant plus nécessaire de conclure un accord international entre États qui couvre les risques de l’IA superintelligente.',
 		original:
 			'Addressing the risks posed by superintelligent AI cannot be left to voluntary commitments from corporations. In the absence of appropriate guardrails and public support, there’s an even-greater need for an international agreement between governments which includes the risks of superintelligent AI.',
+		portrait: 'mary-robinson',
 		source: {
 			titre: 'Soutien à la campagne de ControlAI.',
 			url: 'https://controlai.org/',
@@ -1156,6 +1159,7 @@ export const declarations: Declaration[] = [
 			'L’histoire montre que chaque technologie de rupture redessine les rapports de force. Avec une IA superintelligente, les risques d’un développement, d’un déploiement ou d’un usage dévoyé pourraient être catastrophiques, voire existentiels, à mesure que l’intelligence numérique dépasse les capacités humaines. Le contrôle doit venir d’abord, ou nous risquons de créer des outils qui dépassent notre capacité à les gouverner.',
 		original:
 			'History shows that every breakthrough technology reshapes the balance of power. With Superintelligent AI, the risks of unsafe development, deployment, or misuse could be catastrophic—even existential—as digital intelligence surpasses human capabilities. Control must come first, or we risk creating tools that outpace our ability to govern them.',
+		portrait: 'lord-browne',
 		source: {
 			titre: 'Soutien à la campagne de ControlAI.',
 			url: 'https://controlai.org/',
@@ -1173,6 +1177,7 @@ export const declarations: Declaration[] = [
 			'Au Future of Life Institute, nous avons réuni des scientifiques de premier plan pour traiter les plus grandes menaces qui pèsent sur l’humanité. Aucune n’est plus urgente qu’une IA hors de contrôle. Si nous devons construire une IA superintelligente, il faudrait d’abord nous assurer qu’elle est sûre, contrôlable, et réellement voulue par le public.',
 		original:
 			'At the Future of Life Institute, we’ve united leading scientists to address humanity’s greatest threats. None is more urgent than uncontrolled AI. If we’re going to build superintelligent AI, we’d need to ensure that it is safe, controllable, and actually desired by the public first.',
+		portrait: 'anthony-aguirre',
 		source: {
 			titre: 'Soutien à la campagne de ControlAI.',
 			url: 'https://controlai.org/',
@@ -1189,6 +1194,7 @@ export const declarations: Declaration[] = [
 			'Nous diffusons la technologie la plus puissante que nous ayons jamais inventée, et plus vite que n’importe quelle autre dans l’histoire, sous les incitations maximales à rogner sur la sécurité, dans une course aux armements que tous les participants vivent comme existentielle. […] C’est une équation très dangereuse, et ceux qui construisent cette technologie n’ont pas de plan pour que ça se passe bien.',
 		original:
 			'We are releasing the most powerful technology that we have ever invented. We’re doing it faster than we deployed every other technology in human history. […] under the maximum incentives to cut corners on safety, with an arms race dynamic that feels existential to everybody involved. […] This is a very dangerous equation, and the people building this do not have a plan for how this goes well.',
+		portrait: 'tristan-harris',
 		source: {
 			titre: 'Entretien au Tucker Carlson Show.',
 			url: 'https://tuckercarlson.com/tucker-show-tristan-harris-101226',
@@ -1205,6 +1211,7 @@ export const declarations: Declaration[] = [
 			'Demandez-vous plutôt pourquoi 1 300 employés des laboratoires d’IA ont signé une lettre disant qu’il faut ralentir. Si 1 300 employés de Lockheed Martin disaient « nous ne savons pas construire des bombes plus grosses sans qu’elles nous explosent au visage », les écouteriez-vous ?',
 		original:
 			'Just ask, why did 1,300 employees at all the AI labs sign a letter saying we need to slow down. If 1,300 employees at Lockheed Martin said we don’t know how to build bigger nukes and have them blow up in our face, would you listen to them?',
+		portrait: 'tristan-harris',
 		source: {
 			titre: 'Entretien au Tucker Carlson Show.',
 			url: 'https://tuckercarlson.com/tucker-show-tristan-harris-101226',
@@ -1221,6 +1228,7 @@ export const declarations: Declaration[] = [
 			'Ce serait la pire erreur que l’humanité ait jamais commise. Et nous ne savons littéralement pas comment ça marche, nous ne savons pas tout ce que ça va faire. Et nous le mettons dans le monde avant de savoir si c’est sûr.',
 		original:
 			'It would be the worst of all human mistakes to have ever been made. And we literally don’t know how it works and we don’t know all the things it will do. And we’re putting it out there before we actually know whether it’s safe.',
+		portrait: 'tristan-harris',
 		source: {
 			titre: 'Entretien à NBC Nightly News, avec Lester Holt.',
 			url: 'https://www.nbcnews.com/nightly-news/video/ai-race-to-recklessness-could-have-dire-consequences-tech-experts-warn-in-new-interview-166341189759',
@@ -1237,6 +1245,7 @@ export const declarations: Declaration[] = [
 			'La course au déploiement devient une course à l’imprudence. Parce qu’on ne peut pas déployer aussi vite et bien faire les choses en même temps.',
 		original:
 			'The race to deploy becomes the race to recklessness. Because they can’t deploy it that quickly and also get it right.',
+		portrait: 'tristan-harris',
 		source: {
 			titre: 'Entretien à NBC Nightly News, avec Lester Holt.',
 			url: 'https://www.nbcnews.com/nightly-news/video/ai-race-to-recklessness-could-have-dire-consequences-tech-experts-warn-in-new-interview-166341189759',
