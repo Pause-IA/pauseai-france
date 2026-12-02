@@ -87,10 +87,10 @@ export const portraits: Record<string, Portrait> = {
 	},
 	'holden-karnofsky': {
 		fichier: '/comprendre-le-risque/holden-karnofsky.jpg',
-		auteur: 'GiveWell',
-		licence: 'CC BY 3.0',
-		licenceUrl: 'https://creativecommons.org/licenses/by/3.0/',
-		page: 'https://commons.wikimedia.org/wiki/File:Holden_Karnofsky.jpg'
+		auteur: 'Noah Berger / Open Philanthropy',
+		licence: 'CC BY-SA 4.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Holden_Karnofsky_0.jpg'
 	},
 	'anthony-aguirre': {
 		fichier: '/comprendre-le-risque/anthony-aguirre.jpg',
