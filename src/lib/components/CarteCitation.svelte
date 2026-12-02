@@ -15,6 +15,8 @@
 	import type { Citation } from '$lib/data/comprendre-le-risque'
 
 	export let c: Citation
+	/** Sans portrait : bulle aux initiales (par défaut) ou rien du tout. */
+	export let initiales = true
 
 	$: extraits = [c, ...(c.autres ?? [])]
 </script>
@@ -29,7 +31,7 @@
 				alt=""
 				loading="lazy"
 			/>
-		{:else}
+		{:else if initiales}
 			<span class="pastille" aria-hidden="true">{c.initiales}</span>
 		{/if}
 		<span>

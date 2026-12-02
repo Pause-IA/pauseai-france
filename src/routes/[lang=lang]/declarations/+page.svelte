@@ -53,7 +53,7 @@
 
 	<ul class="liste">
 		{#each cartes as { id, citation } (id)}
-			<li {id}><CarteCitation c={citation} /></li>
+			<li {id}><CarteCitation c={citation} initiales={false} /></li>
 		{/each}
 	</ul>
 
