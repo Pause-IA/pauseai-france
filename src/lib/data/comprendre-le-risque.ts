@@ -141,10 +141,10 @@ export const portraits: Record<string, Portrait> = {
 	},
 	'greg-brockman': {
 		fichier: '/comprendre-le-risque/greg-brockman.jpg',
-		auteur: 'Simulation',
-		licence: 'CC BY 3.0',
-		licenceUrl: 'https://creativecommons.org/licenses/by/3.0/',
-		page: 'https://commons.wikimedia.org/wiki/File:Greg_Brockman,_2019.jpg'
+		auteur: 'TechCrunch — photo : Steve Jennings',
+		licence: 'CC BY 2.0',
+		licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
+		page: 'https://commons.wikimedia.org/wiki/File:Disrupt_SF_TechCrunch_Disrupt_San_Francisco_2019_-_Day_2_(48838200316)_(cropped).jpg'
 	},
 	'geoffrey-hinton': {
 		fichier: '/comprendre-le-risque/geoffrey-hinton.jpg',
