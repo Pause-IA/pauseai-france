@@ -16,7 +16,7 @@
 
 	const title = 'Déclarations'
 	const lede =
-		'Scientifiques, dirigeants des laboratoires d’IA, personnalités : ce qu’ils disent des risques de perte de contrôle de l’IA, dans leurs propres mots.'
+		'Scientifiques, dirigeants des laboratoires d’IA, personnalités : ce qu’ils disent des risques de perte de contrôle de l’IA.'
 	const description =
 		'Hinton, Bengio, Altman, Amodei, Hassabis… Ce que les scientifiques et les dirigeants des laboratoires d’IA disent des risques de perte de contrôle, citations sourcées.'
 

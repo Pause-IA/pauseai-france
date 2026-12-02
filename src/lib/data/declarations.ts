@@ -681,7 +681,7 @@ export const declarations: Declaration[] = [
 		categorie: 'scientifiques',
 		date: '2025-08-01',
 		citation:
-			'Comment l’IA pourrait-elle provoquer l’extinction de l’humanité ? Eh bien, la réponse, c’est qu’elle va continuer à devenir de plus en plus intelligente. Et ce n’est pas seulement quelque chose qui pourrait arriver, c’est quelque chose que les entreprises cherchent à faire arriver.',
+			'Comment l’IA pourrait-elle provoquer l’extinction de l’humanité ? Eh bien, la réponse, c’est qu’elle va continuer à devenir de plus en plus intelligente. Et ce n’est pas seulement quelque chose qui pourrait arriver, c’est l’objectif affiché par les entreprises.',
 		original:
 			'How could AI drive humanity extinct? Well the answer is because it’s going to continue to get smarter and smarter. And it’s not just something that could happen, it’s something that the companies are trying to make happen.',
 		source: {
@@ -714,7 +714,7 @@ export const declarations: Declaration[] = [
 		categorie: 'scientifiques',
 		date: '2025-09',
 		citation:
-			'Nous ne pouvons pas vérifier des systèmes qui font évoluer leur propre code. Nous ne pouvons pas prédire des entités dont l’intelligence dépasse la nôtre. Et nous ne pouvons pas contrôler ce qui dépasse notre compréhension. […] Si nous n’imposons pas dès maintenant des limites strictes au développement d’IA capables de s’améliorer elles-mêmes, nous ne risquons pas seulement un échec catastrophique : nous sommes en train de fabriquer notre propre extinction.',
+			'Nous ne pouvons pas vérifier des systèmes qui font évoluer leur propre code. Nous ne pouvons pas prédire des entités dont l’intelligence dépasse la nôtre. Et nous ne pouvons pas contrôler ce qui dépasse notre compréhension. […] Si nous n’imposons pas dès maintenant des limites strictes au développement d’IA capables de s’améliorer elles-mêmes, nous ne risquons pas seulement un échec catastrophique : nous fabriquons notre propre extinction.',
 		original:
 			'We cannot verify systems that evolve their own code. We cannot predict entities whose intelligence exceeds our own. And we cannot control what lies beyond our comprehension. […] Unless we impose hard limits, now, on the development of recursively self-improving AI, we are not merely risking catastrophic failure. We are engineering our own extinction.',
 		source: {
@@ -982,7 +982,7 @@ export const declarations: Declaration[] = [
 		categorie: 'scientifiques',
 		date: '2026-09-29',
 		citation:
-			'Nous ne savons ni leur faire partager nos valeurs, ni déterminer de façon fiable si elles les partagent.',
+			'Nous ne savons ni leur partager nos valeurs, ni déterminer de façon fiable si elles les partagent.',
 		original:
 			'We neither know how to make them share our values nor how to reliably tell if they share our values.',
 		source: {
@@ -998,7 +998,7 @@ export const declarations: Declaration[] = [
 		categorie: 'scientifiques',
 		date: '2026-09-29',
 		citation:
-			'J’estimerais à au moins 10 % la probabilité qu’elle cause l’extinction humaine, et c’est ridiculement élevé.',
+			'J’estimerais à au moins 10 % la probabilité que l’IA cause l’extinction humaine, et c’est ridiculement élevé.',
 		original:
 			'I would put at least a 10% chance that it causes human extinction. And that is ridiculously high.',
 		source: {
