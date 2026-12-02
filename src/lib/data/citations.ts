@@ -18,6 +18,7 @@
  * Le test tests/citations.test.ts vérifie la forme de chaque entrée.
  */
 import { portraits, type Citation } from './comprendre-le-risque'
+import { FONCTIONS, SOURCES, dateLisibleEn } from './citations.i18n'
 
 export type CategorieDeclaration = 'scientifiques' | 'labos' | 'personnalites' | 'collectifs'
 
@@ -62,17 +63,24 @@ const initiales = (nom: string) =>
 		.join('')
 
 /** Adapte une déclaration à la carte de citation de la charte. */
-export function versCitation(d: Declaration): Citation {
+/**
+ * En anglais, on affiche le texte original de la personne, jamais une
+ * retraduction de notre traduction : sur une page de citations, des mots que
+ * l'intéressé n'a pas prononcés n'ont rien à faire. Nos propres textes
+ * (fonction, intitulé de source) passent par citations.i18n.ts, et retombent
+ * sur le français si la traduction manque, ce qui se voit.
+ */
+export function versCitation(d: Declaration, en = false): Citation {
 	return {
 		initiales: initiales(d.auteur),
 		nom: d.auteur,
-		titre: d.fonction,
+		titre: en ? (FONCTIONS[d.fonction] ?? d.fonction) : d.fonction,
 		portrait: d.portrait ? portraits[d.portrait] : undefined,
-		propos: d.citation,
-		source: d.source.titre,
+		propos: en ? (d.original ?? d.citation) : d.citation,
+		source: en ? (SOURCES[d.source.titre] ?? d.source.titre) : d.source.titre,
 		url: d.source.url,
 		lienTexte: d.source.lien,
-		date: dateLisible(d.date)
+		date: en ? dateLisibleEn(d.date) : dateLisible(d.date)
 	}
 }
 
@@ -102,16 +110,19 @@ export function dateLisible(date: string): string {
  * ancienne, et les personnes rangées selon leur citation la plus récente.
  * La fonction affichée est celle de la citation la plus récente.
  */
-export function parPersonne(liste: Declaration[]): { id: string; citation: Citation }[] {
+export function parPersonne(
+	liste: Declaration[],
+	en = false
+): { id: string; citation: Citation }[] {
 	const recentes = [...liste].sort((a, b) => b.date.localeCompare(a.date))
 	const groupes = new Map<string, Declaration[]>()
 	for (const d of recentes) groupes.set(d.auteur, [...(groupes.get(d.auteur) ?? []), d])
 	return [...groupes.values()].map(([premiere, ...autres]) => ({
 		id: premiere.id,
 		citation: {
-			...versCitation(premiere),
+			...versCitation(premiere, en),
 			autres: autres.map((d) => {
-				const { propos, source, url, lienTexte, date } = versCitation(d)
+				const { propos, source, url, lienTexte, date } = versCitation(d, en)
 				return { propos, source, url, lienTexte, date }
 			})
 		}

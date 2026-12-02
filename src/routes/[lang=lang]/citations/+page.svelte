@@ -19,12 +19,20 @@
 	import { FilterChips, Page } from '$components/ui'
 	import { portraitComplet, type Portrait } from '$lib/data/comprendre-le-risque'
 	import { CATEGORIES, declarations, parPersonne } from '$lib/data/citations'
+	import { CATEGORIES_EN, PAGE_EN } from '$lib/data/citations.i18n'
+	import { page } from '$app/stores'
 
-	const title = 'Citations'
-	const lede =
+	$: en = $page.params.lang === 'en'
+
+	const titleFr = 'Citations'
+	const ledeFr =
 		'Scientifiques, dirigeants des laboratoires d’IA, personnalités : ce qu’ils disent des risques de perte de contrôle de l’IA, dans leurs propres mots.'
-	const description =
+	const descriptionFr =
 		'Hinton, Bengio, Altman, Amodei, Hassabis… Ce que les scientifiques et les dirigeants des laboratoires d’IA disent des risques de perte de contrôle, citations sourcées.'
+
+	$: title = en ? PAGE_EN.title : titleFr
+	$: lede = en ? PAGE_EN.lede : ledeFr
+	$: description = en ? PAGE_EN.description : descriptionFr
 
 	// Aucun filtre au départ : tout s'affiche. Un clic sur une catégorie la
 	// sélectionne, un second clic sur la même la désélectionne (pas de bouton
@@ -36,16 +44,19 @@
 	}
 
 	// Les compteurs comptent des cartes, donc des personnes.
-	const options = CATEGORIES.map((c) => ({
+	$: options = CATEGORIES.map((c) => ({
 		value: c.value,
-		label: c.label,
+		label: en ? (CATEGORIES_EN[c.value] ?? c.label) : c.label,
 		count: parPersonne(declarations.filter((d) => d.categorie === c.value)).length
 	})).filter((o) => o.count > 0)
 
-	$: cartes = parPersonne(declarations.filter((d) => !categorie || d.categorie === categorie))
+	$: cartes = parPersonne(
+		declarations.filter((d) => !categorie || d.categorie === categorie),
+		en
+	)
 
 	// Crédits des portraits (licences Creative Commons : l'attribution est due).
-	const credits = parPersonne(declarations)
+	$: credits = parPersonne(declarations)
 		.map(({ citation: c }) => ({ nom: c.nom, portrait: c.portrait }))
 		.filter((e): e is { nom: string; portrait: Portrait } => portraitComplet(e.portrait))
 		.filter((e) => !e.portrait.logo)
@@ -67,9 +78,10 @@
 	     replié suffit (« de toute manière raisonnable compte tenu du support »). -->
 	{#if credits.length}
 		<details class="credits">
-			<summary>Crédits photos</summary>
+			<summary>{en ? PAGE_EN.credits : 'Crédits photos'}</summary>
 			<p>
-				Portraits issus de Wikimedia Commons. {#each credits as c, i (c.nom)}{i > 0 ? ' · ' : ''}<a
+				{en ? PAGE_EN.creditsIntro : 'Portraits issus de Wikimedia Commons.'}
+				{#each credits as c, i (c.nom)}{i > 0 ? ' · ' : ''}<a
 						href={c.portrait.page}
 						target="_blank"
 						rel="noopener noreferrer">{c.nom}</a
