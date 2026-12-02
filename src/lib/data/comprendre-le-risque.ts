@@ -37,6 +37,8 @@ export interface Portrait {
 	licenceUrl?: string
 	/** La page du fichier sur Commons, où licence et auteur sont vérifiables. */
 	page: string
+	/** Logo d'organisation (texte collectif) : affiché entier, sans crédit. */
+	logo?: boolean
 }
 
 export interface Signataire {
@@ -173,6 +175,18 @@ export const portraits: Record<string, Portrait> = {
 		licence: 'CC BY 2.0',
 		licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
 		page: 'https://commons.wikimedia.org/wiki/File:Vitalik_Buterin_TechCrunch_London_2015_(cropped).jpg'
+	},
+	// Logos des organisations à l'origine des textes collectifs : marques, pas
+	// photos sous licence, d'où l'absence de crédit (page = site de l'organisation).
+	'center-for-ai-safety': {
+		fichier: '/comprendre-le-risque/center-for-ai-safety.png',
+		page: 'https://safe.ai/',
+		logo: true
+	},
+	'future-of-life-institute': {
+		fichier: '/comprendre-le-risque/future-of-life-institute.png',
+		page: 'https://futureoflife.org/',
+		logo: true
 	}
 }
 
@@ -248,12 +262,14 @@ export interface Citation {
 	url?: string
 	/** Texte du lien, quand il complète la source plutôt que de la remplacer. */
 	lienTexte?: string
+	/** Date affichée à droite de la source, en évidence (« mai 2023 »). */
+	date?: string
 	/** Autres propos de la même personne, affichés dans la même carte. */
 	autres?: Extrait[]
 }
 
 /** Un propos et sa source, sans la personne (voir `Citation.autres`). */
-export type Extrait = Pick<Citation, 'propos' | 'source' | 'url' | 'lienTexte'>
+export type Extrait = Pick<Citation, 'propos' | 'source' | 'url' | 'lienTexte' | 'date'>
 
 export const citationHinton: Citation = {
 	initiales: 'GH',

@@ -43,7 +43,7 @@ export interface Declaration {
 	/** Le texte dans sa langue d'origine, si la citation est traduite. */
 	original?: string
 	source: {
-		/** Contexte : « Entretien à CBS, octobre 2023. » */
+		/** Contexte, sans la date (affichée à part) : « Entretien à CBS. » */
 		titre: string
 		url: string
 		/** Texte du lien : le média ou la source. */
@@ -71,8 +71,30 @@ export function versCitation(d: Declaration): Citation {
 		propos: d.citation,
 		source: d.source.titre,
 		url: d.source.url,
-		lienTexte: d.source.lien
+		lienTexte: d.source.lien,
+		date: dateLisible(d.date)
 	}
+}
+
+const MOIS = [
+	'janvier',
+	'février',
+	'mars',
+	'avril',
+	'mai',
+	'juin',
+	'juillet',
+	'août',
+	'septembre',
+	'octobre',
+	'novembre',
+	'décembre'
+]
+
+/** « 2023-05-27 » ou « 2023-05 » → « mai 2023 » ; « 1951 » → « 1951 ». */
+export function dateLisible(date: string): string {
+	const [annee, mois] = date.split('-')
+	return mois ? `${MOIS[Number(mois) - 1]} ${annee}` : annee
 }
 
 /**
@@ -89,8 +111,8 @@ export function parPersonne(liste: Declaration[]): { id: string; citation: Citat
 		citation: {
 			...versCitation(premiere),
 			autres: autres.map((d) => {
-				const { propos, source, url, lienTexte } = versCitation(d)
-				return { propos, source, url, lienTexte }
+				const { propos, source, url, lienTexte, date } = versCitation(d)
+				return { propos, source, url, lienTexte, date }
 			})
 		}
 	}))
@@ -109,7 +131,7 @@ export const declarations: Declaration[] = [
 			'It seems probable that once the machine thinking method had started, it would not take long to outstrip our feeble powers. […] At some stage therefore we should have to expect the machines to take control, in the way that is mentioned in Samuel Butler’s “Erewhon”.',
 		source: {
 			titre:
-				'Conférence « Intelligent Machinery, A Heretical Theory », Manchester, 1951 (citée dans Philosophy & Technology, Springer, 2023).',
+				'Conférence « Intelligent Machinery, A Heretical Theory », Manchester (citée dans Philosophy & Technology, Springer, 2023).',
 			url: 'https://link.springer.com/article/10.1007/s13347-023-00650-7',
 			lien: 'Springer'
 		},
@@ -126,8 +148,7 @@ export const declarations: Declaration[] = [
 		original:
 			'If we use, to achieve our purposes, a mechanical agency with whose operation we cannot efficiently interfere once we have started it, because the action is so fast and irrevocable that we have not the data to intervene before the action is complete, then we had better be quite sure that the purpose put into the machine is the purpose which we really desire and not merely a colorful imitation of it.',
 		source: {
-			titre:
-				'« Some Moral and Technical Consequences of Automation », revue Science, vol. 131, mai 1960.',
+			titre: '« Some Moral and Technical Consequences of Automation », revue Science, vol. 131.',
 			url: 'https://www.cs.umd.edu/users/gasarch/BLOGPAPERS/moral.pdf',
 			lien: 'Science (PDF)'
 		},
@@ -145,7 +166,7 @@ export const declarations: Declaration[] = [
 			'Thus the first ultraintelligent machine is the last invention that man need ever make, provided that the machine is docile enough to tell us how to keep it under control.',
 		source: {
 			titre:
-				'« Speculations Concerning the First Ultraintelligent Machine », Advances in Computers, vol. 6, 1965.',
+				'« Speculations Concerning the First Ultraintelligent Machine », Advances in Computers, vol. 6.',
 			url: 'https://quoteinvestigator.com/2022/01/04/ultraintelligent/',
 			lien: 'Quote Investigator'
 		}
@@ -161,7 +182,7 @@ export const declarations: Declaration[] = [
 		original:
 			'The development of full artificial intelligence could spell the end of the human race. […] It would take off on its own, and re-design itself at an ever increasing rate. Humans, who are limited by slow biological evolution, couldn’t compete, and would be superseded.',
 		source: {
-			titre: 'Entretien à la BBC, décembre 2014.',
+			titre: 'Entretien à la BBC.',
 			url: 'https://www.bbc.com/news/technology-30290540',
 			lien: 'BBC'
 		},
@@ -178,7 +199,7 @@ export const declarations: Declaration[] = [
 		original:
 			'The idea that this stuff could actually get smarter than people — a few people believed that. But most people thought it was way off. And I thought it was way off. I thought it was 30 to 50 years or even longer away. Obviously, I no longer think that.',
 		source: {
-			titre: 'Entretien, 2023, après son départ de Google.',
+			titre: 'Entretien après son départ de Google.',
 			url: 'https://www.nbcnews.com/tech/tech-news/artificial-intelligence-pioneer-leaves-google-warns-technologys-future-rcna82242',
 			lien: 'NBC News'
 		},
@@ -196,7 +217,7 @@ export const declarations: Declaration[] = [
 		original:
 			'There is also a longer term existential threat that will arise when we create digital beings that are more intelligent than ourselves. We have no idea whether we can stay in control. […] We urgently need research on how to prevent these new beings from wanting to take control. They are no longer science fiction.',
 		source: {
-			titre: 'Discours au banquet du prix Nobel, Stockholm, décembre 2024.',
+			titre: 'Discours au banquet du prix Nobel, Stockholm.',
 			url: 'https://www.nobelprize.org/prizes/physics/2024/hinton/speech/',
 			lien: 'NobelPrize.org'
 		},
@@ -214,7 +235,7 @@ export const declarations: Declaration[] = [
 		original:
 			'If we continue on the current path of building agentic systems, we are basically playing Russian roulette with humanity.',
 		source: {
-			titre: 'Propos recueillis par la MIT Technology Review, juin 2025.',
+			titre: 'Propos recueillis par la MIT Technology Review.',
 			url: 'https://www.technologyreview.com/2025/06/12/1118189/ai-agents-manus-control-autonomy-operator-openai/',
 			lien: 'MIT Technology Review'
 		},
@@ -230,7 +251,7 @@ export const declarations: Declaration[] = [
 		citation:
 			'Ce n’est pas pour rien que les compagnies disent que ça va trop vite, on perd le contrôle. […] Oui, un extrême pourrait être la destruction de l’humanité.',
 		source: {
-			titre: 'Entretien à l’AFP, septembre 2026.',
+			titre: 'Entretien à l’AFP.',
 			url: 'https://www.noovo.info/nouvelles/technologie/article/on-perd-le-controle-avec-lintelligence-artificielle-met-en-garde-le-pionnier-yoshua-bengio/',
 			lien: 'AFP, repris par Noovo Info'
 		},
@@ -248,7 +269,7 @@ export const declarations: Declaration[] = [
 		original:
 			'Alan Turing, the founder of computer science, warned in 1951 that once AI “outstrips our feeble powers ... we should have to expect the machines to take control.” We have pretty much completely ignored this warning. […] most of my work over the last decade has been on the problem of control: how do we maintain power, forever, over entities more powerful than ourselves?',
 		source: {
-			titre: 'Audition devant la commission judiciaire du Sénat américain, juillet 2023.',
+			titre: 'Audition devant la commission judiciaire du Sénat américain.',
 			url: 'https://aima.eecs.berkeley.edu/~russell/papers/russell-senate23-oral.pdf',
 			lien: 'Berkeley (PDF)'
 		},
@@ -265,7 +286,7 @@ export const declarations: Declaration[] = [
 		original:
 			'This isn’t an arms race, it’s a suicide race where everybody loses if anybody’s AI goes out of control',
 		source: {
-			titre: 'Podcast de Lex Fridman nº 371, avril 2023, vers 54 min.',
+			titre: 'Podcast de Lex Fridman nº 371, vers 54 min.',
 			url: 'https://www.youtube.com/watch?v=VcVfceTsD0A&t=3230s',
 			lien: 'Lex Fridman Podcast'
 		},
@@ -282,7 +303,7 @@ export const declarations: Declaration[] = [
 		original:
 			'Many researchers steeped in these issues, including myself, expect that the most likely result of building a superhumanly smart AI, under anything remotely like the current circumstances, is that literally everyone on Earth will die.',
 		source: {
-			titre: 'Tribune dans TIME, mars 2023.',
+			titre: 'Tribune dans TIME.',
 			url: 'https://time.com/6266923/ai-eliezer-yudkowsky-open-letter-not-enough/',
 			lien: 'TIME'
 		},
@@ -300,10 +321,11 @@ export const declarations: Declaration[] = [
 		original:
 			'Mitigating the risk of extinction from AI should be a global priority alongside other societal-scale risks such as pandemics and nuclear war.',
 		source: {
-			titre: 'Statement on AI Risk, Center for AI Safety, mai 2023.',
+			titre: 'Statement on AI Risk, Center for AI Safety.',
 			url: 'https://aistatement.com/',
 			lien: 'aistatement.com'
-		}
+		},
+		portrait: 'center-for-ai-safety'
 	},
 	{
 		id: 'altman-2015',
@@ -316,7 +338,7 @@ export const declarations: Declaration[] = [
 		original:
 			'Development of superhuman machine intelligence (SMI) is probably the greatest threat to the continued existence of humanity.',
 		source: {
-			titre: 'Billet de blog « Machine intelligence, part 1 », février 2015.',
+			titre: 'Billet de blog « Machine intelligence, part 1 ».',
 			url: 'https://blog.samaltman.com/machine-intelligence-part-1',
 			lien: 'Blog de Sam Altman'
 		},
@@ -333,7 +355,7 @@ export const declarations: Declaration[] = [
 		original:
 			'And the bad case — and I think this is important to say — is, like, lights out for all of us.',
 		source: {
-			titre: 'Entretien avec StrictlyVC, janvier 2023 (rapporté par TechCrunch).',
+			titre: 'Entretien avec StrictlyVC (rapporté par TechCrunch).',
 			url: 'https://techcrunch.com/2023/01/17/that-microsoft-deal-isnt-exclusive-video-is-coming-and-more-from-openai-ceo-sam-altman/',
 			lien: 'TechCrunch'
 		},
@@ -350,7 +372,7 @@ export const declarations: Declaration[] = [
 		original:
 			'There will be powerful models. They will be agentic. We’re getting towards them. If such a model wanted to wreak havoc and destroy humanity or whatever, we have basically no ability to stop it.',
 		source: {
-			titre: 'Podcast de Dwarkesh Patel, août 2023.',
+			titre: 'Podcast de Dwarkesh Patel.',
 			url: 'https://www.dwarkesh.com/p/dario-amodei',
 			lien: 'Dwarkesh Podcast'
 		},
@@ -365,7 +387,7 @@ export const declarations: Declaration[] = [
 		citation: 'Je pense qu’il y a 25 % de chances que les choses tournent vraiment, vraiment mal.',
 		original: 'I think there’s a 25% chance that things go really, really badly.',
 		source: {
-			titre: 'Axios AI+ DC Summit, septembre 2025.',
+			titre: 'Axios AI+ DC Summit.',
 			url: 'https://www.axios.com/2025/09/17/anthropic-dario-amodei-p-doom-25-percent',
 			lien: 'Axios'
 		},
@@ -382,7 +404,7 @@ export const declarations: Declaration[] = [
 		original:
 			'We must take the risks of AI as seriously as other major global challenges, like climate change. It took the international community too long to coordinate an effective global response to this, and we’re living with the consequences of that now. We can’t afford the same delay with AI.',
 		source: {
-			titre: 'Entretien au Guardian, octobre 2023.',
+			titre: 'Entretien au Guardian.',
 			url: 'https://www.theguardian.com/technology/2023/oct/24/ai-risk-climate-crisis-google-deepmind-chief-demis-hassabis-regulation',
 			lien: 'The Guardian'
 		},
@@ -399,7 +421,7 @@ export const declarations: Declaration[] = [
 		original:
 			'Here we are for the first time, really in human history, with something that is going to be far more intelligent than us. It’s not clear to me if we can control such a thing […]. But I do think it’s one of the existential risks that we face and it is potentially the most pressing one',
 		source: {
-			titre: 'Déclaration au sommet sur la sécurité de l’IA de Bletchley Park, novembre 2023.',
+			titre: 'Déclaration au sommet sur la sécurité de l’IA de Bletchley Park.',
 			url: 'https://thenationalnews.com/business/technology/2023/11/01/elon-musk-ai-poses-major-threat-to-humanity',
 			lien: 'The National (PA)'
 		},
@@ -416,7 +438,7 @@ export const declarations: Declaration[] = [
 		original:
 			'I always thought AI was going to be way smarter than humans and an existential risk. And that’s turning out to be true. […] The probability of a good outcome is like 80%.',
 		source: {
-			titre: 'Podcast The Joe Rogan Experience nº 2281, février 2025.',
+			titre: 'Podcast The Joe Rogan Experience nº 2281.',
 			url: 'https://www.youtube.com/watch?v=sSOxPJD-VNo',
 			lien: 'YouTube'
 		},
@@ -434,7 +456,7 @@ export const declarations: Declaration[] = [
 			'It’s my number 1 risk for this century, with an engineered biological pathogen coming a close second (though I know little about the latter).',
 		source: {
 			titre:
-				'Entretien écrit sur LessWrong, juin 2011, en réponse à une question sur le risque d’extinction le plus sérieux de ce siècle.',
+				'Entretien écrit sur LessWrong, en réponse à une question sur le risque d’extinction le plus sérieux de ce siècle.',
 			url: 'https://www.lesswrong.com/posts/No5JpRCHzBrWA4jmS/q-and-a-with-shane-legg-on-risks-from-ai',
 			lien: 'LessWrong'
 		}
@@ -451,7 +473,7 @@ export const declarations: Declaration[] = [
 		original:
 			'Building smarter-than-human machines is an inherently dangerous endeavor. OpenAI is shouldering an enormous responsibility on behalf of all of humanity. But over the past years, safety culture and processes have taken a backseat to shiny products.',
 		source: {
-			titre: 'Message publié sur X lors de sa démission d’OpenAI, mai 2024 (rapporté par CNBC).',
+			titre: 'Message publié sur X lors de sa démission d’OpenAI (rapporté par CNBC).',
 			url: 'https://www.cnbc.com/2024/05/17/openai-superalignment-sutskever-leike.html',
 			lien: 'CNBC'
 		}
@@ -468,7 +490,7 @@ export const declarations: Declaration[] = [
 		original:
 			'Superintelligence will be the most impactful technology humanity has ever invented, and could help us solve many of the world’s most important problems. But the vast power of superintelligence could also be very dangerous, and could lead to the disempowerment of humanity or even human extinction.',
 		source: {
-			titre: 'Billet « Introducing Superalignment », OpenAI, juillet 2023, cosigné avec Jan Leike.',
+			titre: 'Billet « Introducing Superalignment », OpenAI, cosigné avec Jan Leike.',
 			url: 'https://openai.com/index/introducing-superalignment/',
 			lien: 'OpenAI'
 		}
@@ -484,7 +506,7 @@ export const declarations: Declaration[] = [
 		original:
 			'At the same time we have to ask ourselves, how are we going to contain (secure and control), let alone align (make it "care" enough about humans not to harm us) a system that is – by design – intended to keep getting smarter than us? We simply don’t know what might emerge from autonomous, constantly evolving and improving systems […].',
 		source: {
-			titre: 'Essai « Towards Humanist Superintelligence », Microsoft AI, novembre 2025.',
+			titre: 'Essai « Towards Humanist Superintelligence », Microsoft AI.',
 			url: 'https://microsoft.ai/news/towards-humanist-superintelligence/',
 			lien: 'Microsoft AI'
 		},
@@ -501,8 +523,7 @@ export const declarations: Declaration[] = [
 		original:
 			'But even its own designers have no idea where their stunning technological breakthrough may lead. […] Its creators themselves have warned that much bigger, potentially catastrophic and existential risks lie ahead.',
 		source: {
-			titre:
-				'Intervention devant le Conseil de sécurité de l’ONU, juillet 2023 (procès-verbal S/PV.9381).',
+			titre: 'Intervention devant le Conseil de sécurité de l’ONU (procès-verbal S/PV.9381).',
 			url: 'https://digitallibrary.un.org/record/4016424/files/S_PV.9381-EN.pdf',
 			lien: 'ONU'
 		},
@@ -519,7 +540,7 @@ export const declarations: Declaration[] = [
 		original:
 			'And in the most unlikely but extreme cases, there is even the risk that humanity could lose control of AI completely… through the kind of AI sometimes referred to as “super intelligence”.',
 		source: {
-			titre: 'Discours sur l’IA, Londres, octobre 2023.',
+			titre: 'Discours sur l’IA, Londres.',
 			url: 'https://www.gov.uk/government/speeches/prime-ministers-speech-on-ai-26-october-2023',
 			lien: 'GOV.UK'
 		},
@@ -536,7 +557,7 @@ export const declarations: Declaration[] = [
 		original:
 			'Hundreds of leading AI developers, academics and experts warned us recently with the following words: "Mitigating the risk of extinction from AI should be a global priority alongside other societal-scale risks such as pandemics and nuclear war."',
 		source: {
-			titre: 'Discours sur l’état de l’Union, Parlement européen, septembre 2023.',
+			titre: 'Discours sur l’état de l’Union, Parlement européen.',
 			url: 'https://ec.europa.eu/commission/presscorner/detail/en/speech_23_4426',
 			lien: 'Commission européenne'
 		},
@@ -553,7 +574,7 @@ export const declarations: Declaration[] = [
 		original:
 			'It’s a new type of mind that is rapidly gaining in intelligence, and it stands a serious chance of overtaking humans’ mental faculties and becoming the new apex species on the planet. […] once AIs are more powerful than humans, there is no force that can push things back into balance.',
 		source: {
-			titre: 'Billet « My techno-optimism », blog personnel, novembre 2023.',
+			titre: 'Billet « My techno-optimism », blog personnel.',
 			url: 'https://vitalik.eth.limo/general/2023/11/27/techno_optimism.html',
 			lien: 'Blog de Vitalik Buterin'
 		},
@@ -571,9 +592,10 @@ export const declarations: Declaration[] = [
 		original:
 			'We call for a prohibition on the development of superintelligence, not lifted before there is broad scientific consensus that it will be done safely and controllably, and strong public buy-in.',
 		source: {
-			titre: 'Statement on Superintelligence, octobre 2025.',
+			titre: 'Statement on Superintelligence.',
 			url: 'https://superintelligence-statement.org/',
 			lien: 'superintelligence-statement.org'
-		}
+		},
+		portrait: 'future-of-life-institute'
 	}
 ]

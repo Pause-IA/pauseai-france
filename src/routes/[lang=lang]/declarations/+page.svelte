@@ -40,6 +40,7 @@
 	const credits = parPersonne(declarations)
 		.map(({ citation: c }) => ({ nom: c.nom, portrait: c.portrait }))
 		.filter((e): e is { nom: string; portrait: Portrait } => portraitComplet(e.portrait))
+		.filter((e) => !e.portrait.logo)
 		.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
 </script>
 
@@ -54,10 +55,13 @@
 		{/each}
 	</ul>
 
+	<!-- Les licences CC BY et CC BY-SA imposent de créditer l'auteur ; un lien
+	     replié suffit (« de toute manière raisonnable compte tenu du support »). -->
 	{#if credits.length}
-		<footer>
-			<p class="credits">
-				Portraits : Wikimedia Commons. {#each credits as c, i (c.nom)}{i > 0 ? ' · ' : ''}<a
+		<details class="credits">
+			<summary>Crédits photos</summary>
+			<p>
+				Portraits issus de Wikimedia Commons. {#each credits as c, i (c.nom)}{i > 0 ? ' · ' : ''}<a
 						href={c.portrait.page}
 						target="_blank"
 						rel="noopener noreferrer">{c.nom}</a
@@ -68,7 +72,7 @@
 								rel="noopener noreferrer">{c.portrait.licence}</a
 							>{:else}{c.portrait.licence}{/if}{/if}{/each}.
 			</p>
-		</footer>
+		</details>
 	{/if}
 </Page>
 
@@ -84,14 +88,25 @@
 		margin-top: 0;
 	}
 
-	/* Pied de page : petit et gris, il ne fait pas partie du fil de lecture. */
+	/* Pied de page replié : petit et gris, hors du fil de lecture. */
 	.credits {
-		margin-top: 3rem;
-		padding-top: 1.5rem;
-		border-top: 1px solid var(--border);
+		margin-top: 2.5rem;
 		font-size: 0.8rem;
 		line-height: 1.6;
 		color: var(--text-2);
+	}
+
+	.credits summary {
+		inline-size: fit-content;
+		cursor: pointer;
+	}
+
+	.credits summary:hover {
+		color: var(--text);
+	}
+
+	.credits p {
+		margin: 0.5rem 0 0;
 	}
 
 	.credits a {

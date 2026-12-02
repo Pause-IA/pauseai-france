@@ -64,3 +64,9 @@ Restent en initiales, faute de photo libre exploitable : I. J. Good et Jan Leike
 (rien sur Commons) et Ilya Sutskever (photos floues, prises en groupe). Shane Legg
 aussi : la seule photo sur Commons (`File:Shane_Legg.jpg`) est déclarée « own
 work » mais ressemble à une capture vidéo, donc sa licence est douteuse.
+
+Logos des textes collectifs : `center-for-ai-safety.png` et
+`future-of-life-institute.png` (fournis par l'équipe, PNG transparent 256 px,
+affichés entiers dans le rond, sans ligne de crédit). Pour Sutskever, la seule
+photo libre (`File:Democratizing_Deep_Learning_with_Nervana_and_Google_Brain_(15105407149).jpg`,
+CC BY 2.0, 2014) le montre de profil et flou : écartée.

@@ -22,7 +22,13 @@
 <figure class="citation">
 	<figcaption class="qui">
 		{#if portraitComplet(c.portrait)}
-			<img class="pastille" src={c.portrait.fichier} alt="" loading="lazy" />
+			<img
+				class="pastille"
+				class:logo={c.portrait.logo}
+				src={c.portrait.fichier}
+				alt=""
+				loading="lazy"
+			/>
 		{:else}
 			<span class="pastille" aria-hidden="true">{c.initiales}</span>
 		{/if}
@@ -35,12 +41,15 @@
 		<div class="extrait" class:suite={i > 0}>
 			<blockquote>{e.propos}</blockquote>
 			<p class="source">
-				{e.source}
-				{#if e.url}
-					<a href={e.url} target="_blank" rel="noopener noreferrer"
-						>{e.lienTexte ?? 'Source'}<MentionAnglais href={e.url} /></a
-					>
-				{/if}
+				<span>
+					{e.source}
+					{#if e.url}
+						<a href={e.url} target="_blank" rel="noopener noreferrer"
+							>{e.lienTexte ?? 'Source'}<MentionAnglais href={e.url} /></a
+						>
+					{/if}
+				</span>
+				{#if e.date}<span class="date">{e.date}</span>{/if}
 			</p>
 		</div>
 	{/each}
@@ -83,6 +92,14 @@
 		font-size: 0.95rem;
 		font-weight: 700;
 		object-fit: cover;
+	}
+
+	/* Un logo (texte collectif) ne se recadre pas comme un visage : il tient
+	   entier dans le rond, sur fond blanc, avec un peu de marge. */
+	.pastille.logo {
+		padding: 0.35rem;
+		background: var(--bg);
+		object-fit: contain;
 	}
 
 	.nom {
@@ -135,11 +152,29 @@
 		border-top: 1px solid var(--border);
 	}
 
+	/* La date à droite : c'est elle qu'on cherche en parcourant la page. En
+	   --accent et non --brand : la charte réserve l'orange de la marque à la
+	   décoration, --accent est sa déclinaison lisible en texte. */
 	.source {
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
 		margin: auto 0 0;
+		/* app.css limite la largeur des paragraphes à la colonne de lecture :
+		   ici la ligne doit aller jusqu'au bord de la carte. */
+		max-inline-size: none;
 		font-size: 0.85rem;
 		line-height: 1.5;
 		color: var(--text-2);
+	}
+
+	/* Le texte de la source prend la place restante et revient à la ligne ;
+	   la date reste sur la première ligne, calée à droite. */
+	.source > span:first-child {
+		flex: 1 1 auto;
+		min-inline-size: 0;
 	}
 
 	/* Couleur posée explicitement, pour la même raison que celle de la carte :
@@ -149,6 +184,13 @@
 	.citation .source a {
 		color: var(--accent);
 		text-decoration: underline;
+	}
+
+	.date {
+		margin-left: auto;
+		font-weight: 700;
+		color: var(--accent);
+		white-space: nowrap;
 	}
 
 	/* À l'impression, les portraits partent : ils coûtent de l'encre et
