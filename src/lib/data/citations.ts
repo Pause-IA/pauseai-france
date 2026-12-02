@@ -843,6 +843,22 @@ export const declarations: Declaration[] = [
 		}
 	},
 	{
+		id: 'adler-2026',
+		auteur: 'Steven Adler',
+		fonction: 'Ancien responsable des évaluations de capacités dangereuses chez OpenAI',
+		categorie: 'scientifiques',
+		date: '2026-01-20',
+		citation:
+			'Aujourd’hui, nous sommes vulnérables, c’est en tout cas mon évaluation. Nous dépendons trop de l’hypothèse que l’IA est de notre côté. Nous sommes trop exposés à des entreprises d’IA qui décideraient de prendre des raccourcis. Alors je me demande : réparerons-nous nos failles tant que nous le pouvons encore ?',
+		original:
+			'Right now, we are vulnerable; at least, that’s my assessment. We are too dependent on the assumption that AI is on our side. We are too exposed to AI companies deciding to cut corners. And so I wonder: Will we fix our vulnerabilities while we still can?',
+		source: {
+			titre: 'Billet « The Phases of an AI Takeover », infolettre Clear-Eyed AI.',
+			url: 'https://www.clear-eyed.ai/p/the-phases-of-an-ai-takeover',
+			lien: 'Clear-Eyed AI'
+		}
+	},
+	{
 		id: 'marks-2026',
 		auteur: 'Samuel Marks',
 		fonction: 'Chercheur en sécurité chez Anthropic',

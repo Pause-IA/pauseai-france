@@ -67,6 +67,8 @@ export const FONCTIONS: Record<string, string> = {
 		'Head of mechanistic interpretability at Google DeepMind',
 	'Secrétaire général des Nations unies': 'Secretary-General of the United Nations',
 	'Chercheur en sécurité chez Anthropic': 'Safety researcher at Anthropic',
+	'Ancien responsable des évaluations de capacités dangereuses chez OpenAI':
+		'Former dangerous capability evaluations lead at OpenAI',
 	'Responsable de l’alignement chez Anthropic, ancien coresponsable du Superalignment d’OpenAI':
 		'Head of alignment at Anthropic, former co-lead of OpenAI’s Superalignment team',
 	'Professeur d’informatique à l’université du Texas à Austin, chercheur en sécurité chez OpenAI de 2022 à 2024':
@@ -115,6 +117,8 @@ export const SOURCES: Record<string, string> = {
 		'Post on X on resigning from OpenAI (reported by CNBC).',
 	'Message publié sur X.': 'Post on X.',
 	'Message publié sur X, à titre personnel.': 'Post on X, in a personal capacity.',
+	'Billet « The Phases of an AI Takeover », infolettre Clear-Eyed AI.':
+		'Post “The Phases of an AI Takeover”, Clear-Eyed AI newsletter.',
 	'Billet « The Age of Wonders and Terrors », blog Shtetl-Optimized.':
 		'Post “The Age of Wonders and Terrors”, Shtetl-Optimized blog.',
 	'Podcast de Dwarkesh Patel.': 'Dwarkesh Patel’s podcast.',
