@@ -1,5 +1,5 @@
 /**
- * Déclarations (/fr/citations) : ce que disent des risques de perte de
+ * Déclarations (/fr/declarations) : ce que disent des risques de perte de
  * contrôle de l'IA les scientifiques, les dirigeants des laboratoires et des
  * personnalités, dans leurs propres mots.
  *
@@ -10,17 +10,14 @@
  * Règles pour ajouter une citation :
  * - une source en ligne, de préférence primaire (vidéo, transcription, texte de
  *   la personne, audition), ouverte et relue : le texte original doit y figurer ;
- * - `original` reprend ce texte mot pour mot, `citation` en est la traduction
- *   fidèle (coupes signalées par […]) ;
+ * - `original` reprend ce texte mot pour mot (il n'est pas affiché : il sert à
+ *   la relecture), `citation` en est la traduction fidèle (coupes signalées
+ *   par […]) ;
  * - la fonction est celle d'aujourd'hui, avec « à l'époque » si elle a changé ;
- * - au plus deux citations par personne ;
- * - mettre à jour `miseAJour`.
- * Le test tests/citations.test.ts vérifie la forme de chaque entrée.
+ * - au plus deux citations par personne (elles partagent une carte).
+ * Le test tests/declarations.test.ts vérifie la forme de chaque entrée.
  */
 import { portraits, type Citation } from './comprendre-le-risque'
-
-/** Date de la dernière vérification des citations et des liens. */
-export const miseAJour = '2026-12-02'
 
 export type CategorieDeclaration = 'scientifiques' | 'labos' | 'personnalites' | 'collectifs'
 
@@ -32,7 +29,7 @@ export const CATEGORIES: { value: CategorieDeclaration; label: string }[] = [
 ]
 
 export interface Declaration {
-	/** Identifiant stable, sert aussi d'ancre : /fr/citations#hinton-2023. */
+	/** Identifiant stable, sert aussi d'ancre : /fr/declarations#hinton-2023. */
 	id: string
 	/** La personne, ou le nom du texte collectif. */
 	auteur: string
@@ -74,9 +71,29 @@ export function versCitation(d: Declaration): Citation {
 		propos: d.citation,
 		source: d.source.titre,
 		url: d.source.url,
-		lienTexte: d.source.lien,
-		original: d.original
+		lienTexte: d.source.lien
 	}
+}
+
+/**
+ * Une carte par personne : ses citations de la plus récente à la plus
+ * ancienne, et les personnes rangées selon leur citation la plus récente.
+ * La fonction affichée est celle de la citation la plus récente.
+ */
+export function parPersonne(liste: Declaration[]): { id: string; citation: Citation }[] {
+	const recentes = [...liste].sort((a, b) => b.date.localeCompare(a.date))
+	const groupes = new Map<string, Declaration[]>()
+	for (const d of recentes) groupes.set(d.auteur, [...(groupes.get(d.auteur) ?? []), d])
+	return [...groupes.values()].map(([premiere, ...autres]) => ({
+		id: premiere.id,
+		citation: {
+			...versCitation(premiere),
+			autres: autres.map((d) => {
+				const { propos, source, url, lienTexte } = versCitation(d)
+				return { propos, source, url, lienTexte }
+			})
+		}
+	}))
 }
 
 export const declarations: Declaration[] = [
@@ -150,18 +167,17 @@ export const declarations: Declaration[] = [
 	{
 		id: 'hinton-2023',
 		auteur: 'Geoffrey Hinton',
-		fonction:
-			'Prix Nobel de physique 2024 et prix Turing 2018, professeur émérite à l’Université de Toronto',
+		fonction: 'Pionnier de l’apprentissage profond, prix Nobel de physique 2024',
 		categorie: 'scientifiques',
-		date: '2023-05-27',
+		date: '2023-05-01',
 		citation:
-			'Ces choses pourraient devenir plus intelligentes que nous et décider de prendre le pouvoir, et nous devons nous préoccuper dès maintenant de la façon d’empêcher que cela arrive. […] J’ai longtemps pensé que nous en étions à 30 ou 50 ans. […] Maintenant, je pense que nous en sommes peut-être beaucoup plus proches, peut-être à seulement cinq ans.',
+			'Longtemps j’ai dit que des IA capables de nous dépasser, c’était une affaire de trente à cinquante ans. Aujourd’hui je pense que ce pourrait n’être que quelques années.',
 		original:
-			'These things could get more intelligent than us and could decide to take over, and we need to worry now about how we prevent that happening. […] I thought for a long time that we were, like, 30 to 50 years away from that. […] Now, I think we may be much closer, maybe only five years away from that.',
+			'The idea that this stuff could actually get smarter than people — a few people believed that. But most people thought it was way off. And I thought it was way off. I thought it was 30 to 50 years or even longer away. Obviously, I no longer think that.',
 		source: {
-			titre: 'Entretien à NPR, Weekend Edition, mai 2023.',
-			url: 'https://www.npr.org/transcripts/1178575886',
-			lien: 'NPR'
+			titre: 'Entretien, 2023, après son départ de Google.',
+			url: 'https://www.nbcnews.com/tech/tech-news/artificial-intelligence-pioneer-leaves-google-warns-technologys-future-rcna82242',
+			lien: 'NBC News'
 		},
 		portrait: 'geoffrey-hinton'
 	},

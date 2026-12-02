@@ -179,9 +179,12 @@ export interface Citation {
 	url?: string
 	/** Texte du lien, quand il complète la source plutôt que de la remplacer. */
 	lienTexte?: string
-	/** Le propos dans sa langue d'origine, quand il est traduit. */
-	original?: string
+	/** Autres propos de la même personne, affichés dans la même carte. */
+	autres?: Extrait[]
 }
+
+/** Un propos et sa source, sans la personne (voir `Citation.autres`). */
+export type Extrait = Pick<Citation, 'propos' | 'source' | 'url' | 'lienTexte'>
 
 export const citationHinton: Citation = {
 	initiales: 'GH',

@@ -97,7 +97,7 @@
 					? [
 							{ href: `${prefix}/idees-recues`, label: t.nav.idees_recues },
 							// « Déclarations » aussi : citations traduites par nos soins.
-							{ href: `${prefix}/citations`, label: t.nav.citations }
+							{ href: `${prefix}/declarations`, label: t.nav.declarations }
 						]
 					: [])
 				// « Les dangers de l'IA » est retiré du menu le temps de retravailler le

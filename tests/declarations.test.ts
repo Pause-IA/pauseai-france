@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
-import { CATEGORIES, declarations, versCitation } from '../src/lib/data/citations'
+import { CATEGORIES, declarations, parPersonne, versCitation } from '../src/lib/data/declarations'
 
-/* La page /fr/citations n'a pas de relecture en dehors de la revue de
-   code : ce test garde les règles écrites en tête de citations.ts. */
+/* La page /fr/declarations n'a pas de relecture en dehors de la revue de
+   code : ce test garde les règles écrites en tête de declarations.ts. */
 
 describe('déclarations', () => {
 	it('la page a des citations', () => {
@@ -32,6 +32,20 @@ describe('déclarations', () => {
 		const parAuteur = new Map<string, number>()
 		for (const d of declarations) parAuteur.set(d.auteur, (parAuteur.get(d.auteur) ?? 0) + 1)
 		for (const [auteur, n] of parAuteur) expect(n, auteur).toBeLessThanOrEqual(2)
+	})
+
+	it('une carte par personne, citations de la plus récente à la plus ancienne', () => {
+		const cartes = parPersonne(declarations)
+		expect(new Set(cartes.map((c) => c.citation.nom)).size).toBe(cartes.length)
+		for (const { id, citation } of cartes) {
+			const dates = declarations
+				.filter((d) => d.auteur === citation.nom)
+				.map((d) => d.date)
+				.sort()
+				.reverse()
+			expect(declarations.find((d) => d.id === id)?.date, id).toBe(dates[0])
+			expect(citation.autres?.length ?? 0, id).toBe(dates.length - 1)
+		}
 	})
 
 	it('typographie française : apostrophes courbes, pas de guillemets droits', () => {

@@ -1,23 +1,26 @@
 <script lang="ts">
 	/**
-	 * Une citation attribuée : portrait, nom, fonction, propos et source.
+	 * Une ou plusieurs citations d'une même personne : portrait, nom, fonction,
+	 * puis chaque propos suivi de sa ligne de source.
 	 *
-	 * Composant partagé : il sert sur /comprendre-le-risque (deux sections) et
-	 * sur /citations, qui en aligne une trentaine. (Sur la branche d'origine
-	 * c'était un snippet Svelte 5 ; le site est en Svelte 4.)
-	 *
-	 * Quand le propos est traduit, `original` porte le texte dans sa langue :
-	 * il s'affiche replié sous la source, pour qui veut vérifier la traduction.
+	 * Composant partagé : il sert sur /comprendre-le-risque (une citation par
+	 * carte) et sur /declarations, qui regroupe dans une carte les citations
+	 * d'une même personne (`autres`). Chaque propos garde sa propre source juste
+	 * en dessous, et un filet sépare deux propos : on voit d'un coup d'œil quelle
+	 * source va avec quelle citation. (Sur la branche d'origine c'était un
+	 * snippet Svelte 5 ; le site est en Svelte 4.)
 	 */
 	import MentionAnglais from '$components/MentionAnglais.svelte'
 	import { portraitComplet } from '$lib/data/comprendre-le-risque'
 	import type { Citation } from '$lib/data/comprendre-le-risque'
 
 	export let c: Citation
+
+	$: extraits = [c, ...(c.autres ?? [])]
 </script>
 
 <figure class="citation">
-	<div class="qui">
+	<figcaption class="qui">
 		{#if portraitComplet(c.portrait)}
 			<img class="pastille" src={c.portrait.fichier} alt="" loading="lazy" />
 		{:else}
@@ -27,22 +30,20 @@
 			<span class="nom">{c.nom}</span>
 			<span class="fonction">{c.titre}</span>
 		</span>
-	</div>
-	<blockquote>{c.propos}</blockquote>
-	<figcaption>
-		{c.source}
-		{#if c.url}
-			<a href={c.url} target="_blank" rel="noopener noreferrer"
-				>{c.lienTexte ?? 'Source'}<MentionAnglais href={c.url} /></a
-			>
-		{/if}
-		{#if c.original}
-			<details class="original">
-				<summary>Texte original</summary>
-				<p lang="en">{c.original}</p>
-			</details>
-		{/if}
 	</figcaption>
+	{#each extraits as e, i (i)}
+		<div class="extrait" class:suite={i > 0}>
+			<blockquote>{e.propos}</blockquote>
+			<p class="source">
+				{e.source}
+				{#if e.url}
+					<a href={e.url} target="_blank" rel="noopener noreferrer"
+						>{e.lienTexte ?? 'Source'}<MentionAnglais href={e.url} /></a
+					>
+				{/if}
+			</p>
+		</div>
+	{/each}
 </figure>
 
 <style>
@@ -114,8 +115,28 @@
 		color: var(--text-2);
 	}
 
-	figcaption {
-		margin-top: auto;
+	/* Chaque propos et sa source forment un bloc. Dans une carte posée en
+	   grille (comprendre-le-risque), le dernier bloc s'étire et sa source
+	   descend en pied de carte : les sources s'alignent d'une carte à l'autre. */
+	.extrait {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.extrait:last-child {
+		flex: 1;
+	}
+
+	/* Deux propos d'une même personne : un filet les sépare, sous la source du
+	   premier. C'est ce filet qui dit à quelle citation la source appartient. */
+	.extrait.suite {
+		margin-top: 1.1rem;
+		padding-top: 1.1rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.source {
+		margin: auto 0 0;
 		font-size: 0.85rem;
 		line-height: 1.5;
 		color: var(--text-2);
@@ -125,32 +146,9 @@
 	   dans la section sombre, les liens passent en --brand, lisible sur fond
 	   sombre mais à 2,21:1 sur le blanc de la carte. La charte réserve --brand
 	   à la décoration et jamais au texte. */
-	.citation figcaption a {
+	.citation .source a {
 		color: var(--accent);
 		text-decoration: underline;
-	}
-
-	/* Repliée par défaut : la traduction suffit à la lecture, l'original est là
-	   pour qui veut vérifier. Même gris discret que la ligne de source. */
-	.original {
-		margin-top: 0.6rem;
-		font-size: 0.85rem;
-		line-height: 1.5;
-		color: var(--text-2);
-	}
-
-	.original summary {
-		inline-size: fit-content;
-		cursor: pointer;
-	}
-
-	.original summary:hover {
-		color: var(--text);
-	}
-
-	.original p {
-		margin: 0.4rem 0 0;
-		font-style: italic;
 	}
 
 	/* À l'impression, les portraits partent : ils coûtent de l'encre et
@@ -170,7 +168,7 @@
 
 		/* On ne clique pas une feuille imprimée : l'adresse de la source doit
 		   y figurer. */
-		figcaption a::after {
+		.source a::after {
 			content: ' (' attr(href) ')';
 			font-size: 0.78em;
 			font-weight: 400;
