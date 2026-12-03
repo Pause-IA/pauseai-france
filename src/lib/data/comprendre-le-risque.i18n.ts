@@ -108,7 +108,7 @@ const PROPOS: Record<
 		titre: 'Forty-five years an AI engineer, son of the physicist Richard Feynman',
 		propos:
 			'I think any reasonable person will eventually be talked into the position that P(doom) is pretty high.',
-		source: 'Doom Debates interview, LessOnline conference.',
+		source: 'Doom Debates interview, LessOnline conference, 4 July 2025.',
 		url: 'https://www.youtube.com/watch?v=MmHy2NmbTPQ',
 		lienTexte: 'Doom Debates'
 	}

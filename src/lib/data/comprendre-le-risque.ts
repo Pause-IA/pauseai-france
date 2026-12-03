@@ -451,15 +451,16 @@ export const citations: Citation[] = [
 		url: 'https://www.axios.com/2025/09/17/anthropic-dario-amodei-p-doom-25-percent',
 		lienTexte: 'Axios'
 	},
-	/* Pas de portrait : aucune photo libre de droits connue. La carte affiche
-	   ses initiales, ce que le gabarit prévoit. */
+	/* Pas de portrait : il n'a pas de photo sur Wikimedia Commons (vérifié le
+	   3 décembre 2026). La carte affiche ses initiales, ce que le gabarit
+	   prévoit. */
 	{
 		initiales: 'CF',
 		nom: 'Carl Feynman',
 		titre: 'Ingénieur en IA pendant quarante-cinq ans, fils du physicien Richard Feynman',
 		propos:
 			'Je pense que toute personne raisonnable finira par se ranger à l’idée que le risque de catastrophe est élevé.',
-		source: 'Entretien pour Doom Debates, conférence LessOnline.',
+		source: 'Entretien pour Doom Debates, conférence LessOnline, 4 juillet 2025.',
 		url: 'https://www.youtube.com/watch?v=MmHy2NmbTPQ',
 		lienTexte: 'Doom Debates'
 	}
