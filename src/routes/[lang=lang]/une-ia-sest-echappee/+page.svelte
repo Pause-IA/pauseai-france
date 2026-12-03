@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RetourAgir from '$components/RetourAgir.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { CampaignPage, CampaignHero, CampaignSection } from '$components/campaign'
 	import EcrireOutil from '$components/EcrireOutil.svelte'
@@ -719,6 +720,8 @@
 				: 'Chaque message compte. Pour amplifier votre action, partagez cette campagne autour de vous.'}
 		</span>
 	</p>
+
+	<RetourAgir lang={data.lang} />
 </CampaignPage>
 
 <style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RetourAgir from '$components/RetourAgir.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import Callout from '$components/Callout.svelte'
 	import Button from '$components/Button.svelte'
@@ -284,6 +285,8 @@
 	<p>
 		<Button href="{prefix}/guide-sensibilisation">Lire le guide complet</Button>
 	</p>
+
+	<RetourAgir lang={data.lang} />
 </Page>
 
 <style>

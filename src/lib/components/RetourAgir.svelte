@@ -1,8 +1,13 @@
 <script lang="ts">
 	/**
-	 * Renvoi vers « Toutes les façons d'agir », en pied des pages du menu Agir.
-	 * Chacune de ces pages ne propose qu'une action : sans ce renvoi, on en
-	 * ressort sans savoir qu'il en existe d'autres.
+	 * Renvoi vers « Toutes les façons d'agir », en pied des pages du menu Agir
+	 * et des pages qui expliquent le risque.
+	 *
+	 * Sur les pages Agir, chacune ne propose qu'une action : sans ce renvoi, on
+	 * en ressort sans savoir qu'il en existe d'autres. Sur les pages qui
+	 * expliquent, le besoin est l'inverse et plus fort encore : on vient de
+	 * comprendre pourquoi c'est grave, et la page se terminait sans dire quoi
+	 * faire de ce qu'on vient d'apprendre.
 	 *
 	 * Un seul composant plutôt qu'un bloc recopié sur chaque page : le bouton
 	 * « léger » est la variante `alt` de Button, déjà dans la charte.

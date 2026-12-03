@@ -1494,5 +1494,54 @@ export const declarations: Declaration[] = [
 			url: 'https://www.youtube.com/watch?v=J38ot52b2-E&t=43s',
 			lien: 'YouTube'
 		}
+	},
+	{
+		id: 'feynman-2025-morale',
+		auteur: 'Carl Feynman',
+		fonction:
+			'Ingénieur en intelligence artificielle pendant quarante-cinq ans, fils du physicien Richard Feynman',
+		categorie: 'scientifiques',
+		date: '2025-07-04',
+		citation: 'Je ne crois pas qu’une intelligence supérieure implique une morale supérieure.',
+		original: 'I don’t believe that with higher intelligence must come higher morality.',
+		source: {
+			titre: 'Entretien pour Doom Debates, conférence LessOnline.',
+			url: 'https://www.youtube.com/watch?v=MmHy2NmbTPQ&t=1908s',
+			lien: 'Doom Debates'
+		}
+	},
+	{
+		id: 'feynman-2025-probabilite',
+		auteur: 'Carl Feynman',
+		fonction:
+			'Ingénieur en intelligence artificielle pendant quarante-cinq ans, fils du physicien Richard Feynman',
+		categorie: 'scientifiques',
+		date: '2025-07-04',
+		citation:
+			'Mon estimation du risque de catastrophe est à 43 %. Elle a baissé, parce que de plus en plus de gens s’aperçoivent que c’est un problème.',
+		original:
+			'43%. […] Things have been getting better as more people have been noticing that it’s a problem.',
+		source: {
+			titre: 'Entretien pour Doom Debates, conférence LessOnline.',
+			url: 'https://www.youtube.com/watch?v=MmHy2NmbTPQ&t=531s',
+			lien: 'Doom Debates'
+		}
+	},
+	{
+		id: 'feynman-2025-superintelligence',
+		auteur: 'Carl Feynman',
+		fonction:
+			'Ingénieur en intelligence artificielle pendant quarante-cinq ans, fils du physicien Richard Feynman',
+		categorie: 'scientifiques',
+		date: '2025-07-04',
+		citation:
+			'Imaginez mille personnes logées dans la tête d’un seul homme, pensant cent fois plus vite que nous, qui s’organisent pour le faire marcher et parler. Tout ce qu’il dirait serait écrit par une équipe de diplomates, tout ce qu’il inventerait réglé par une équipe d’ingénieurs. Voilà ce à quoi nous serions confrontés. Sauf qu’ils seraient nombreux, et qu’ils se reproduiraient très vite.',
+		original:
+			'What if you were […] a little person in a big person’s head, and with you is a thousand other people, and you think a hundred times faster than human, and you staff up an organization to make the person walk around and move and talk. […] Everything they say would be written by a staff of diplomats and comedy writers, and everything they invent there’d be a staff of engineers working out all the details. That’s the kind of thing we’d be contending against, except there’d be a lot of them and they’d be able to reproduce very quickly.',
+		source: {
+			titre: 'Entretien pour Doom Debates, conférence LessOnline.',
+			url: 'https://www.youtube.com/watch?v=MmHy2NmbTPQ&t=1812s',
+			lien: 'Doom Debates'
+		}
 	}
 ]

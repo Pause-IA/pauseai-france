@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RetourAgir from '$components/RetourAgir.svelte'
 	import { CampaignPage, CampaignHero, CampaignSection, CampaignEmbed } from '$components/campaign'
 	import ArticleCard from '$components/ArticleCard.svelte'
 	import EcrireOutil from '$components/EcrireOutil.svelte'
@@ -387,6 +388,8 @@
 			</ul>
 		{/each}
 	</CampaignSection>
+
+	<RetourAgir lang={data.lang} />
 </CampaignPage>
 
 <style>
