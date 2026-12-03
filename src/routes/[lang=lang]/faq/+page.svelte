@@ -3,6 +3,7 @@
 	// /fr#faq ne se positionne pas seule). Elle porte les données structurées
 	// FAQPage ; l'accueil n'en montre qu'un aperçu, sans données structurées,
 	// pour ne pas dupliquer le contenu ni le balisage.
+	import RetourAgir from '$components/RetourAgir.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import FaqList from '$components/FaqList.svelte'
 	import Button from '$components/Button.svelte'
@@ -115,6 +116,8 @@
 		<Button href="mailto:contact@pauseia.fr">{tr.contact}</Button>
 		<a href="{prefix}/qui-sommes-nous">{isEn ? 'Who are we?' : 'Qui sommes-nous ?'}</a>
 	</aside>
+
+	<RetourAgir lang={data.lang} />
 </Page>
 
 <style>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Idées reçues sur l'IA : une carte par objection, filtrable par catégorie,
 	// avec une recherche. Données : table Notion « Idées reçues » (+page.server.ts).
+	import RetourAgir from '$components/RetourAgir.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import TexteNotion from '$components/TexteNotion.svelte'
 	import { Card, FilterChips, LinkGrid, Page } from '$components/ui'
@@ -106,6 +107,8 @@
 	{:else}
 		<p class="vide">Les premières réponses arrivent très bientôt.</p>
 	{/if}
+
+	<RetourAgir lang={data.lang} />
 </Page>
 
 <style>

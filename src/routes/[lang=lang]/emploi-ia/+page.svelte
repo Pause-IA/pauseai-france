@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RetourAgir from '$components/RetourAgir.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import Button from '$components/Button.svelte'
 	import { LinkCard, LinkGrid } from '$components/ui'
@@ -232,6 +233,8 @@
 			<ArticleShowcase articles={articleShowcaseItems} {lang} />
 		</CampaignSection>
 	{/if}
+
+	<RetourAgir lang={data.lang} />
 </CampaignPage>
 
 <style>
