@@ -35,6 +35,32 @@
 		{/if}
 	</svelte:fragment>
 
+	<!-- Collecte Dift, bloc temporaire. À RETIRER LE 14 DÉCEMBRE 2026 :
+	     supprimer cette section et la règle .collecte plus bas. Les dons ne sont
+	     doublés que jusqu'au 13 au soir ; laissé en place après, ce bloc promet
+	     quelque chose qui n'existe plus. -->
+	<section class="collecte">
+		{#if lang === 'en'}
+			<p class="collecte-titre">Until 13 December, your donation is doubled</p>
+			<p>
+				A group of donors matches every euro given through our end-of-year fundraiser, up to €7,000.
+				A €50 donation becomes €100 for our advocacy work.
+			</p>
+			<Button href="https://dift.com/leaderboard/pause-ia-challenge" target="_blank" rel="noopener">
+				Donate with matching
+			</Button>
+		{:else}
+			<p class="collecte-titre">Jusqu'au 13 décembre, votre don est doublé</p>
+			<p>
+				Un groupe de mécènes double chaque euro donné via notre collecte de fin d'année, à hauteur
+				de 7 000 €. Un don de 50 € en vaut 100 pour notre travail de plaidoyer.
+			</p>
+			<Button href="https://dift.com/leaderboard/pause-ia-challenge" target="_blank" rel="noopener">
+				Donner avec le doublement
+			</Button>
+		{/if}
+	</section>
+
 	<section class="hero">
 		{#if lang === 'en'}
 			<div class="tax-benefit">
@@ -269,6 +295,25 @@
 <style>
 	/* En-tête au modèle : aligné à gauche, sans carte. C'était un encadré
 	   blanc posé sur un fond devenu blanc, que seule son ombre trahissait. */
+	/* Collecte Dift, temporaire : à retirer avec la section .collecte. */
+	.collecte {
+		margin-bottom: 2rem;
+		padding: 1.25rem 1.5rem;
+		background-color: var(--bg-subtle);
+		border-left: 4px solid var(--brand);
+		border-radius: var(--radius-md);
+	}
+
+	.collecte-titre {
+		margin: 0 0 0.5rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+
+	.collecte p {
+		margin-bottom: 1rem;
+	}
+
 	.hero {
 		margin-bottom: 3rem;
 	}
