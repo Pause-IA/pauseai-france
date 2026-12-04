@@ -53,6 +53,12 @@
 	   s'inversent en thème sombre, et une page imprimée depuis le thème sombre
 	   sortirait en blanc sur blanc. */
 	--encre-impression: #000;
+	/* Fond d'aperçu d'un logo. Fixe dans les deux thèmes, comme l'encre
+	   d'impression : un logo est dessiné pour un fond blanc, et le montrer sur
+	   le fond sombre du thème nuit donnerait une idée fausse de ce qu'on
+	   télécharge. */
+	--fond-logo: #fff;
+
 	--filet-impression: #999;
 
 	--surface-sombre-rgb: 14, 36, 51;
@@ -164,6 +170,25 @@
 	--radius-lg: 16px; /* grands encadrés */
 	--radius-btn: 0.625rem;
 	--radius-pill: 999px;
+
+	/* ── Paliers de titre ────────────────────────────────────────────────
+	   L'échelle globale (h1 à h3) vaut pour le texte courant. Une carte, un
+	   bloc d'accueil ou un titre de section n'en relèvent pas : leur propre
+	   texte est plus petit, et un h3 à 1,5 rem y écraserait tout.
+
+	   Faute de paliers, chaque page choisissait son chiffre : relevé du
+	   29 novembre 2026, vingt-six valeurs différentes entre 0,95 et 1,75 rem,
+	   soit la même intention écrite de vingt-six façons. Elles se regroupaient
+	   pourtant en trois familles, que voici. Une page pose désormais un palier,
+	   pas un nombre.
+
+	   Le palier de bloc est la valeur que `SectionTitle` appliquait déjà : il
+	   n'invente rien, il nomme ce qui existait. */
+	--pas-titre-bloc: clamp(1.4rem, 3vw, 1.75rem); /* titre de bloc ou de section */
+	--pas-titre-carte: 1.3rem; /* titre de carte mise en avant */
+	/* 1,125 rem : la taille du corps de texte. Le texte d'une carte descend à
+	   1 rem, son titre reste donc toujours au-dessus. C'est le plancher. */
+	--pas-titre-carte-compact: 1.125rem; /* titre de carte dense : liste, fiche */
 
 	/* Ombres — très discrètes, la carte se lit d'abord par sa bordure */
 	--shadow-card: 0 4px 20px rgba(0, 0, 0, 0.03);
@@ -292,7 +317,11 @@ h2 {
 }
 
 h3 {
-	font-weight: 500;
+	/* 600 et non 500 : seules les graisses 600, 700 et 800 de Libre Franklin
+	   sont chargées (voir +layout.svelte). Une graisse absente est fabriquée
+	   par le navigateur en épaississant le trait, ce qui donnait à tous les
+	   h3 du site un gras synthétique plus lourd que le vrai 600. */
+	font-weight: 600;
 	font-size: 1.5rem;
 }
 
@@ -888,4 +917,91 @@ details.depliable > summary > :is(h2, h3, h4) {
 details.depliable > summary:focus-visible {
 	outline: 2px solid var(--brand);
 	outline-offset: 4px;
+}
+
+/* Au survol, l'orange de marque revient, mais par le trait et non par le
+   texte. Le titre en plein --brand ne fait que 2,21:1 sur fond clair, très
+   au-dessous du minimum lisible ; --accent en donne 5,34 mais tire vers le
+   brun, et l'orange le plus vif qui tienne 4,5:1 à la même teinte serait
+   #b46100, à peine plus clair. C'est donc le soulignement qui porte la
+   couleur, comme pour le titre du héros d'accueil (voir Mark.svelte) : une
+   décoration n'a aucune contrainte de contraste, et l'orange y est franc.
+   Sur fond sombre, la page qui l'utilise rétablit --brand sur le texte, où
+   il donne 7,20. */
+details.depliable > summary:hover,
+details.depliable > summary:hover > :is(h2, h3, h4) {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-color: var(--brand);
+	text-decoration-thickness: 0.09em;
+	text-underline-offset: 0.22em;
+}
+
+/* Le contenu ouvert est décalé sous le chevron, avec un filet de couleur sur
+   toute sa hauteur : on voit où la partie commence et où elle s'arrête
+   (demande d'Antonin, 19/11/2026). */
+details.depliable > .depliable-contenu {
+	margin-inline-start: 0.4rem;
+	padding-inline-start: 1.25rem;
+	border-inline-start: 3px solid var(--brand);
+}
+
+details.depliable > .depliable-contenu > :first-child {
+	margin-block-start: 0;
+}
+
+details.depliable > .depliable-contenu > :last-child {
+	margin-block-end: 0;
+}
+
+@media (max-width: 600px) {
+	details.depliable > .depliable-contenu {
+		margin-inline-start: 0;
+		padding-inline-start: 0.85rem;
+	}
+}
+
+/* Tableaux du guide venus de Notion : un vrai tableau, aux colonnes alignées,
+   qui défile horizontalement sur téléphone. Les règles globales de `table`
+   font de chaque ligne un tableau à part, à colonnes égales : ici la colonne
+   des exemples doit pouvoir être la plus large. */
+.tableau-guide {
+	overflow-x: auto;
+	margin: 1.5rem 0;
+}
+
+.tableau-guide table {
+	display: table;
+	width: 100%;
+	min-width: 36rem;
+	margin: 0;
+	overflow: visible;
+	white-space: normal;
+}
+
+.tableau-guide thead {
+	display: table-header-group;
+}
+
+.tableau-guide tbody {
+	display: table-row-group;
+}
+
+.tableau-guide tr {
+	display: table-row;
+}
+
+.tableau-guide table :is(th, td):nth-child(n) {
+	min-width: 0;
+	vertical-align: top;
+	line-height: 1.5;
+}
+
+/* Mention « (en anglais) » après un lien vers un site anglophone (voir
+   src/lib/liensAnglais.ts). Globale : elle est posée par custom/a.svelte,
+   MentionAnglais.svelte et le HTML de la FAQ. */
+.en-anglais {
+	font-size: 0.85em;
+	opacity: 0.75;
+	white-space: nowrap;
 }

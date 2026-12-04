@@ -387,7 +387,7 @@
 	}
 
 	.donation-card h2 {
-		font-size: 1.3rem;
+		font-size: var(--pas-titre-carte);
 		margin-top: 0;
 		margin-bottom: 1rem;
 		color: var(--text);

@@ -129,8 +129,9 @@
 	}
 
 	h3 {
-		font-size: 1.35rem;
-		font-weight: 500;
+		font-size: var(--pas-titre-carte);
+		/* 600 : la graisse 500 de Libre Franklin n'est pas chargée. */
+		font-weight: 600;
 		margin: 0;
 		color: var(--carousel-text);
 	}
@@ -161,10 +162,6 @@
 		.slide {
 			padding: 1.5rem 1.4rem;
 			height: 500px;
-		}
-
-		h3 {
-			font-size: 1.2rem;
 		}
 	}
 

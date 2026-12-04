@@ -1,7 +1,9 @@
 <script lang="ts">
+	import RetourAgir from '$components/RetourAgir.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { CampaignPage, CampaignHero, CampaignSection } from '$components/campaign'
 	import EcrireOutil from '$components/EcrireOutil.svelte'
+	import MentionAnglais from '$components/MentionAnglais.svelte'
 	import { PRESS_TOOL_ENABLED } from '$lib/data/elu-actions'
 	import { Landmark, Newspaper, MoveUpRight, ArrowRight, Share2 } from 'lucide-svelte'
 	import type { PageData } from './$types'
@@ -275,7 +277,9 @@
 						rel="noopener noreferrer"
 					>
 						{isEn ? 'Zvi Mowshowitz’s account' : 'Le récit de Zvi Mowshowitz'}
-						<MoveUpRight size="0.85em" aria-hidden="true" />
+						<MentionAnglais
+							href="https://thezvi.substack.com/p/what-happened-openai-and-huggingface"
+						/><MoveUpRight size="0.85em" aria-hidden="true" />
 					</a>
 					<a
 						class="read-chip"
@@ -337,7 +341,9 @@
 			>
 				{isEn
 					? 'Internal reasoning of one of the models, reported by OpenAI'
-					: 'Raisonnement interne de l’un des modèles, rapporté par OpenAI'}
+					: 'Raisonnement interne de l’un des modèles, rapporté par OpenAI'}<MentionAnglais
+					href="https://thezvi.substack.com/p/what-happened-openai-and-huggingface"
+				/>
 			</a>
 		</figcaption>
 	</figure>
@@ -465,6 +471,12 @@
 	<CampaignSection>
 		<div class="sources">
 			<h2>{isEn ? 'Sources' : 'Sources'}</h2>
+			{#if !isEn}
+				<p class="note-langue">
+					Sauf mention contraire, ces ressources sont en anglais : c’est la langue de la
+					quasi-totalité des travaux de référence sur le sujet.
+				</p>
+			{/if}
 			<ul>
 				<li>
 					<a
@@ -708,6 +720,8 @@
 				: 'Chaque message compte. Pour amplifier votre action, partagez cette campagne autour de vous.'}
 		</span>
 	</p>
+
+	<RetourAgir lang={data.lang} />
 </CampaignPage>
 
 <style>
@@ -741,7 +755,7 @@
 
 	.frise > h2,
 	.actions h2 {
-		font-size: clamp(1.4rem, 3vw, 1.75rem);
+		font-size: var(--pas-titre-bloc);
 		line-height: 1.2;
 		margin: 0 0 1.5rem;
 	}
@@ -768,7 +782,7 @@
 
 	.phase-head h3 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: var(--pas-titre-carte-compact);
 		line-height: 1.25;
 	}
 
@@ -1103,7 +1117,7 @@
 		align-items: center;
 		gap: 0.6rem;
 		margin: 0;
-		font-size: 1.25rem;
+		font-size: var(--pas-titre-carte);
 		line-height: 1.3;
 	}
 
@@ -1171,8 +1185,15 @@
 	}
 
 	.sources h2 {
-		font-size: 1.2rem;
+		font-size: var(--pas-titre-carte-compact);
 		margin: 0 0 1rem;
+	}
+
+	/* Même note que la section « Pour approfondir » de /comprendre-le-risque. */
+	.note-langue {
+		margin: -0.5rem 0 1rem;
+		font-size: 0.9rem;
+		color: var(--text-2);
 	}
 
 	.sources ul {

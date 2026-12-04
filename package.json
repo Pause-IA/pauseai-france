@@ -5,7 +5,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"dev:watch": "svelte-kit sync && concurrently --names \"VITEST,SVELTE-CHECK,SERVER\" --prefix-colors \"bgMagenta.bold,bgCyan.bold,bgGreen.bold\" \"vitest\" \"svelte-check --tsconfig ./tsconfig.json --watch\" \"vite dev\"",
-		"build": "node --env-file-if-exists=.env scripts/photos-equipe.mjs --build && node --env-file-if-exists=.env scripts/photos-evenements.mjs --build && node --env-file-if-exists=.env scripts/guide-notion.mjs --build && vite build",
+		"build": "node --env-file-if-exists=.env scripts/photos-equipe.mjs --build && node --env-file-if-exists=.env scripts/photos-evenements.mjs --build && node --env-file-if-exists=.env scripts/credits-photos.mjs --build && node --env-file-if-exists=.env scripts/guide-notion.mjs --build && node --env-file-if-exists=.env scripts/groupes-locaux-notion.mjs --build && vite build",
 		"build:dev": "vite build --mode development",
 		"preview": "vite preview",
 		"check": "vitest --run && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -14,13 +14,18 @@
 		"format": "prettier --write .",
 		"prepare": "svelte-kit sync && husky",
 		"test": "vitest --run",
+		"verifier-typographie": "node scripts/verifier-typographie.mjs",
 		"optimize-images": "node scripts/optimize-images.js",
 		"generate-elus": "node scripts/generate-elus.js",
 		"plan-du-site": "node scripts/plan-du-site.mjs",
 		"photos-equipe": "node --env-file-if-exists=.env scripts/photos-equipe.mjs",
 		"photos-evenements": "node --env-file-if-exists=.env scripts/photos-evenements.mjs",
 		"guide-notion": "node --env-file-if-exists=.env scripts/guide-notion.mjs",
-		"lint:css": "stylelint \"src/**/*.{css,svelte}\""
+		"lint:css": "stylelint \"src/**/*.{css,svelte}\"",
+		"groupes-locaux-notion": "node --env-file-if-exists=.env scripts/groupes-locaux-notion.mjs",
+		"generate-eurodeputes": "node scripts/generate-eurodeputes.mjs",
+		"photos-eurodeputes": "node scripts/photos-eurodeputes.mjs",
+		"credits-photos": "node scripts/credits-photos.mjs"
 	},
 	"devDependencies": {
 		"@netlify/functions": "^6.0.3",

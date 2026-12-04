@@ -98,9 +98,17 @@
 		line-height: 1.35;
 	}
 
+	/* Au survol, l'orange de marque revient par le trait plutôt que par le
+	   texte : en plein, il ne fait que 2,21:1 sur fond clair. Le titre prend
+	   --accent, lisible, et le soulignement porte la couleur franche. Même
+	   principe que le titre du héros d'accueil (Mark.svelte). */
 	.header:hover .title,
 	.header:focus-visible .title {
 		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-color: var(--brand);
+		text-decoration-thickness: 0.09em;
+		text-underline-offset: 0.22em;
 	}
 
 	.details {

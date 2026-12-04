@@ -93,9 +93,8 @@
 		{:else}
 			Nous sommes une <a href="{prefix}/mentions-legales">association</a> qui alerte les citoyens et
 			les pouvoirs publics français sur les
-			<a href="{prefix}/dangers/economiques-et-materiels">graves dangers</a> de la course à
-			l’intelligence artificielle, et les incite à agir pour s’y opposer. Nous représentons en
-			France
+			<a href="{prefix}/comprendre-le-risque">graves dangers</a> de la course à l’intelligence
+			artificielle, et les incite à agir pour s’y opposer. Nous représentons en France
 			<a href="https://pauseai.info" target="_blank" rel="noopener noreferrer">PauseAI Global</a>.
 		{/if}
 	</svelte:fragment>
@@ -273,7 +272,7 @@
 	.en-bref h3 {
 		margin: 0 0 0.5rem;
 		font-family: var(--font-heading);
-		font-size: 1.05rem;
+		font-size: var(--pas-titre-carte-compact);
 		line-height: 1.3;
 	}
 
@@ -338,7 +337,7 @@
 
 	.equipe h3 {
 		margin: 0 0 0.3rem;
-		font-size: 1.05rem;
+		font-size: var(--pas-titre-carte-compact);
 		color: var(--text);
 	}
 
@@ -372,7 +371,7 @@
 	.section-title {
 		margin-top: 0;
 		margin-bottom: 0.5rem;
-		font-size: 1.5rem;
+		font-size: var(--pas-titre-bloc);
 		font-weight: 700;
 		text-align: center;
 	}

@@ -206,7 +206,7 @@
 	}
 
 	h2 {
-		font-size: 1.25rem;
+		font-size: var(--pas-titre-carte);
 		font-family: var(--font-heading);
 		font-weight: 700;
 		margin: 0 0 0.25rem;

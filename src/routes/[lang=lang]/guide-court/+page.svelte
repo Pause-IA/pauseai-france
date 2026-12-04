@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RetourAgir from '$components/RetourAgir.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import Callout from '$components/Callout.svelte'
 	import Button from '$components/Button.svelte'
@@ -284,18 +285,23 @@
 	<p>
 		<Button href="{prefix}/guide-sensibilisation">Lire le guide complet</Button>
 	</p>
+
+	<RetourAgir lang={data.lang} />
 </Page>
 
 <style>
 	.guide-content :global(h3) {
 		margin: 2.5rem 0 1rem;
-		font-size: 1.4rem;
+		font-size: var(--pas-titre-bloc);
 		color: var(--text);
 	}
 
+	/* Les paragraphes du guide sont à 1,2 rem : un h4 à 1,1 rem passait sous
+	   le texte qu'il introduit. La charte n'a pas de pas pour h4, d'où une
+	   taille posée ici, au-dessus du corps de cette page. */
 	.guide-content :global(h4) {
 		margin: 1.75rem 0 0.6rem;
-		font-size: 1.1rem;
+		font-size: 1.3rem;
 		color: var(--text);
 	}
 

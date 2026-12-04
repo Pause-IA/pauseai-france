@@ -4,26 +4,40 @@ Extraite du code du site (`src/app.css`, `src/reset.css`, composants de `src/lib
 Source de vérité : **`src/app.css`**. Toute nouvelle page doit utiliser ces variables CSS,
 jamais des valeurs en dur, c'est ce qui garantit le fonctionnement du mode sombre.
 
+> **En cas d'écart, c'est `app.css` qui a raison, et ce fichier qui a tort.** Ce
+> document a décrit pendant un temps une palette crème qui n'existait plus :
+> `--bg-subtle` y valait encore `#fff5e8`, et il affirmait que le fond de page
+> était crème partout sauf sur l'accueil. Les deux étaient faux, et ont conduit
+> à peindre des cartes de la couleur supposée du fond. Relu et aligné sur le
+> code le 2 décembre 2026. Avant de dessiner quoi que ce soit à partir d'ici,
+> vérifier la valeur dans `app.css`.
+
 ## 1. Couleurs
 
 ### Marque
 
-| Token            | Clair     | Sombre    | Usage                                          |
-| ---------------- | --------- | --------- | ---------------------------------------------- |
-| `--brand`        | `#ff9416` | identique | Orange Pause IA : boutons, soulignés, puces    |
-| `--brand-light`  | `#fff5e8` | `#2a1f0a` | Fond orangé très clair                         |
-| `--brand-subtle` | `#a85400` | `#ffab40` | Orange foncé : le seul orange lisible en texte |
-| `--surface-sombre` | `rgb(14, 36, 51)` | identique | Couleur secondaire : fond des bandeaux |
-| `--surface-sombre-2` | `rgb(34, 56, 72)` | identique | Panneaux et séparateurs sur ce fond |
+| Token                | Clair             | Sombre              | Usage                                          |
+| -------------------- | ----------------- | ------------------- | ---------------------------------------------- |
+| `--brand`            | `#ff9416`         | identique           | Orange Pause IA : boutons, soulignés, puces    |
+| `--brand-light`      | `#fff5e8`         | `#2a1f0a`           | Fond orangé très clair                         |
+| `--accent`           | `rgb(168, 84, 0)` | `rgb(255, 171, 64)` | Orange foncé : le seul orange lisible en texte |
+| `--surface-sombre`   | `rgb(14, 36, 51)` | identique           | Couleur secondaire : fond des bandeaux         |
+| `--surface-sombre-2` | `rgb(34, 56, 72)` | identique           | Panneaux et séparateurs sur ce fond            |
 
-> Le fond de page est `--bg-subtle` (crème `#fff5e8`) sur **toutes les pages sauf
-> l'accueil**, qui seule passe en blanc (`bgWhite` dans `src/routes/+layout.svelte`).
-> `--bg-card` est donc un blanc cassé _chaud_, et non un gris : un gris froid posé
-> sur ce crème se voit immédiatement.
+> **Le fond de page est blanc** (`--bg`), sur l'accueil comme ailleurs. La page a
+> été crème un temps : il n'en reste que la classe `bgWhite`, qui ne sert plus
+> qu'à une règle d'impression. `--bg-card` vaut donc `var(--bg)`, c'est-à-dire du
+> blanc, et non un blanc cassé.
+>
+> Conséquence pratique : **`--bg-subtle` ne peut pas servir de fond de carte sur
+> une page ordinaire.** C'est la teinte des bandes et des listes, elle se lit
+> comme un aplat posé sur le blanc. Une carte posée dessus sans autre signe
+> distinctif donne une dalle grise, et une page qui en empile cinquante
+> ressemble à un formulaire.
 
 > `--brand` (#ff9416) n'a **jamais** un contraste suffisant pour du texte : 2,2:1
-> sur le crème, en dessous même du seuil des grands caractères. Pour un lien, un
-> chiffre ou un sur-titre, c'est `--brand-subtle` (4,9:1). `--brand` reste réservé
+> sur le blanc, en dessous même du seuil des grands caractères. Pour un lien, un
+> chiffre ou un sur-titre, c'est `--accent` (4,9:1). `--brand` reste réservé
 > aux aplats, boutons, filets, puces, bordures.
 
 > **Couleur secondaire** : `--surface-sombre` est le complément perceptuel de
@@ -36,22 +50,26 @@ jamais des valeurs en dur, c'est ce qui garantit le fonctionnement du mode sombr
 > **Texte sur un aplat orange** : toujours `--on-brand` (7,9:1). Le blanc n'y
 > donne que 2,2:1.
 
-> `--brand-subtle` est une couleur de **texte**, pas une surface. En aplat elle
+> `--accent` est une couleur de **texte**, pas une surface. En aplat elle
 > vire au brun et jure avec le reste : un fond, une bordure ou un état actif
 > prennent `--brand`, et un survol `--btn-hover-bg` / `--btn-active-bg`.
 
 ### Neutres et surfaces
 
-| Token              | Clair     | Sombre    | Usage                                  |
-| ------------------ | --------- | --------- | -------------------------------------- |
-| `--bg`             | blanc     | `#272727` | Fond de page                           |
-| `--bg-subtle`      | `#fff5e8` | `#312e29` | Fond de mise en avant (callout, stats) |
-| `--bg-card`        | `#fffcf8` | `#35322c` | Fond de carte / encadré                |
-| `--text`           | noir      | `#f0f0f0` | Texte courant                          |
-| `--text-2`         | `#555`    | `#a0a8b4` | Texte secondaire, chapô, légendes      |
-| `--text-secondary` | `#676e7a` | `#a0a8b4` | Alias UI (`--text-muted` idem)         |
-| `--border`         | `#e5e7eb` | `#3e4048` | Bordures et filets                     |
-| `--bg-secondary`   | `#fdfaf6` | `#303030` | Fond de zone secondaire (onglets, RIB) |
+| Token              | Clair                | Sombre            | Usage                                        |
+| ------------------ | -------------------- | ----------------- | -------------------------------------------- |
+| `--bg`             | blanc                | `#272727`         | Fond de page                                 |
+| `--bg-subtle`      | `rgb(248, 246, 242)` | `rgb(50, 48, 45)` | Fond de bande ou de liste, et des citations  |
+| `--bg-card`        | `var(--bg)`, blanc   | `rgb(55, 53, 50)` | Fond de carte / encadré                      |
+| `--text`           | noir                 | `#f0f0f0`         | Texte courant                                |
+| `--text-2`         | `rgb(112, 107, 100)` | `#a0a8b4`         | Texte secondaire, chapô, légendes            |
+| `--text-secondary` | `rgb(109, 104, 97)`  | `#a0a8b4`         | Alias UI (`--text-muted` : `#676e7a` / idem) |
+| `--border`         | `rgb(229, 225, 220)` | `#3e4048`         | Bordures et filets                           |
+| `--bg-secondary`   | `rgb(249, 247, 243)` | `#303030`         | Fond de zone secondaire (onglets, RIB)       |
+
+> Ces neutres sont **chauds**, et c'est voulu : `app.css` les décrit comme la
+> trace de l'ancienne page crème, « une page tiède au lieu d'une page clinique ».
+> Un gris froid posé à côté se voit immédiatement.
 
 ### Texte sur un fond qui ne change pas
 
@@ -103,12 +121,49 @@ ailleurs dans l'interface.
   chargée est fabriquée par le navigateur en épaississant le trait, et une
   italique absente en penchant le romain. C'était le cas de toutes les
   italiques du site avant cette charte.
-- Corps de texte : `1.2rem`, interligne `1.5`.
+- Corps de texte : `1.125rem` (18 px), interligne `1.55`, vérifié dans `app.css`. C'était `1.2rem`
+  jusqu'au 12 novembre 2026 : au-dessus de la fourchette retenue pour du texte
+  long, la page paraissait écrite en gros.
 - `h1`/`h2` : 700, `1.7rem` → `2rem` à partir de 640 px.
-- `h3` : 500, `1.5rem`.
-- Titres de campagne : `clamp(2rem, 5.5vw, 3rem)` pour le h1, `clamp(1.4rem, 3vw, 1.75rem)` pour les h2.
+- `h3` : 600, `1.5rem`. Pas de pas pour `h4` : il hérite du corps, et une page
+  qui en a besoin le pose chez elle, au-dessus de son propre corps de texte.
+- Titre de page (`PageHero`) : `clamp(2.3rem, 5vw, 3rem)`. Titres de campagne :
+  `clamp(2rem, 5.5vw, 3rem)` pour le h1. Titre de section (`SectionTitle`) :
+  `clamp(1.4rem, 3vw, 1.75rem)`.
+- **Paliers de titre**, pour ce qui ne relève pas du texte courant : une carte
+  ou un bloc a son propre texte, plus petit, et l'échelle globale y écraserait
+  tout. Trois paliers, dans `src/app.css` :
+  - `--pas-titre-bloc` : `clamp(1.4rem, 3vw, 1.75rem)`, titre de bloc ou de
+    section. C'est la valeur qu'appliquait déjà `SectionTitle`.
+  - `--pas-titre-carte` : `1.3rem`, titre de carte mise en avant.
+  - `--pas-titre-carte-compact` : `1.125rem`, titre de carte dense. C'est la
+    taille du corps de texte : le texte d'une carte descend à `1rem`, donc son
+    titre reste toujours au-dessus.
+
+  Avant ces paliers, chaque page choisissait son chiffre : vingt-six valeurs
+  entre 0,95 et 1,75 rem pour trois intentions. Une page pose un palier, pas un
+  nombre.
+
+- **L'échelle est appliquée une seule fois, dans `src/app.css`. Une page ou un
+  composant ne refixe pas la taille d'un titre**, sauf à poser un palier. Si le dessin l'exige (titre de
+  carte dont le texte est lui aussi plus petit, sur-titre en capitales), la
+  surcharge se déclare dans `tests/charteTypographie.test.ts`, avec sa raison.
+  Le test refuse toute surcharge non déclarée, et accepte `var(--pas-titre-…)` :
+  la règle est vérifiée par la CI, pas seulement écrite ici. Les 80 surcharges
+  relevées le 29 novembre 2026 ont toutes été soldées le même jour, converties
+  en paliers ou déclarées en exception avec leur raison. La règle ne doit donc
+  plus rien à l'indulgence : toute taille de titre posée dans une page sans
+  être déclarée fait échouer la CI. Un titre ne descend jamais sous
+  la taille du texte qu'il coiffe.
+- **Un paragraphe d'article ne descend jamais sous la taille du corps, et un
+  titre n'est jamais plus petit que le texte qu'il introduit.** Une carte, une
+  légende, un pied d'article ont leur propre échelle, plus petite : c'est leur
+  conteneur qui l'autorise, pas une taille posée sur le paragraphe.
+  `node scripts/verifier-typographie.mjs` le vérifie sur les pages rendues,
+  parce que la règle est contextuelle : seule la page sait si un paragraphe est
+  dans une carte ou dans le fil de l'article.
 - Chapô : `clamp(1.05rem, 2vw, 1.25rem)`, couleur `--text-2`, largeur max `44rem`.
-- Les liens sont soulignés, en `--brand-subtle`. Au survol, ils s'assombrissent :
+- Les liens sont soulignés, en `--accent`. Au survol, ils s'assombrissent :
   jamais `--brand`, qui n'est pas lisible en texte.
 - Typographie française appliquée automatiquement au Markdown
   (`src/lib/typographyPlugin.js`) : espace fine insécable avant `; ? ! %`,
@@ -126,7 +181,8 @@ ailleurs dans l'interface.
 - Ombres, par token : `--shadow-card` (très discrète, sur les encadrés),
   `--shadow-raised` (au survol d'une carte cliquable), `--shadow-brand`
   (bouton principal). Elles sont renforcées en mode sombre.
-- Largeurs, par token : `--width-text` (44 rem, corps de texte),
+- Largeurs, par token : `--width-text` (44 rem, corps de texte ; attention, le
+  token s'écrit `--width-text` et non `--width-texte`),
   `--width-content` (54 rem, pages éditoriales et campagnes),
   `--width-wide` (62 rem, grilles et cartes). Aucune page ne définit sa propre
   largeur : sept valeurs distinctes coexistaient, elles sont ramenées à ces trois.
@@ -137,7 +193,9 @@ ailleurs dans l'interface.
 - **Filet de marque** : trait orange de `3rem × 4px`, arrondi, au-dessus du titre de hero.
 - **Titre souligné** (`UnderlinedTitle`) : dégradé orange → transparent sur toute la largeur.
 - **Callout** (`Callout`) : fond `--bg-subtle`, bordure `2px` `--brand`.
-- **Citation** : fond `--bg-subtle`, barre gauche `4px` `--brand`.
+- **Citation** : fond `--bg-subtle`, barre gauche `4px` `--brand`, rayon
+  `0.3125rem`. C'est la règle `blockquote` d'`app.css` : les deux vont ensemble,
+  le fond seul ne dit rien.
 - **Chronologie** : axe vertical orange à 30 % d'opacité, pastilles pleines `--brand`.
 
 ### Composants partagés (`$components/ui`)

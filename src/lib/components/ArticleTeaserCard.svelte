@@ -159,7 +159,7 @@
 	}
 
 	.title {
-		font-size: 1.05rem;
+		font-size: var(--pas-titre-carte-compact);
 		font-weight: 600;
 		line-height: 1.35;
 		margin: 0;
@@ -212,10 +212,6 @@
 
 		.content {
 			padding: 1rem 1.2rem 1.25rem;
-		}
-
-		.title {
-			font-size: 1rem;
 		}
 
 		.summary {

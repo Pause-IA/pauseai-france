@@ -193,6 +193,56 @@ Run `scripts/create-wise-webhook.sh <profile_id>` on the Hetzner server to regis
 
 **No new environment variables required** — uses existing CiviCRM credentials.
 
+#### Adresses des groupes locaux (`src/lib/data/local-groups.ts`)
+
+Source unique de la carte, des compteurs et de la liste de contacts de
+`/{lang}/groupes-locaux`. Le contenu vient de la **table Notion « Groupes
+locaux »**, relue à chaque déploiement (voir `scripts/groupes-locaux-notion.mjs`
+plus bas) : ce fichier ne garde que le type et les compteurs, et lit
+l'instantané `local-groups.json`.
+
+**Une ville `forming: true` n'a pas d'adresse** : pas
+de référent sur place, donc personne pour répondre, et son adresse n'est pas
+dans la table Notion. Elle reste sur la carte, mais sa bulle renvoie vers le
+formulaire d'inscription. Quand un référent arrive, on retire `forming` **et**
+on ajoute l'adresse, dans le même changement. Seules des adresses de groupe
+`ville@pauseia.fr` : aucune adresse personnelle de référent ne doit apparaître
+sur le site. **Ces deux règles sont appliquées à l'import**, pas seulement dans
+Notion. Vérifié par `tests/groupesLocaux.test.ts` (données versionnées) et
+`tests/groupesLocauxNotion.test.ts` (import, sans appel réseau).
+
+#### Espace presse : logos et photos (`/{lang}/presse/ressources`)
+
+Les logos sont des fichiers versionnés (`static/presse/logos/`). Les photos
+sont **celles des actions de la page des groupes locaux**, reprises
+automatiquement : rien à tenir à jour en double, une action ajoutée dans Notion
+est du même coup proposée aux journalistes.
+
+**Une action peut être sortie de l'espace presse sans disparaître du site** :
+colonne Notion à cocher « Exclure de l'espace presse », pensée pour une photo où
+une personne est nettement reconnaissable. Cochée, les photos restent sur
+`/groupes-locaux` et ne sont plus proposées à la reprise. La règle tient dans
+`actionsPourLaPresse()` (`src/lib/presse.ts`), testée par `tests/presse.test.ts`.
+Le drapeau est **recopié dans l'instantané** par `photos-evenements.mjs` : sans
+cela, une panne de Notion ferait réapparaître une action qu'on en avait sortie.
+Un instantané antérieur à la colonne ne dit rien, et vaut alors exclusion : une
+photo absente à tort de l'espace presse ne coûte rien, une photo présente à tort
+ne se rattrape pas.
+
+Licence : les photos **ne sont pas** sous la licence CC-BY du site. Une licence
+Creative Commons ne couvre que le droit d'auteur, pas le droit à l'image des
+personnes photographiées, et elle est irrévocable. La page annonce donc un usage
+éditorial avec la mention « Photo : Pause IA », sans publicité ni revente. Le
+crédit est aussi inscrit dans le fichier (métadonnées XMP) par
+`scripts/credits-photos.mjs`, lancé par `pnpm build` : un filigrane visible se
+fait recadrer ou fait écarter la photo, les métadonnées sont lues par les outils
+de rédaction. Une photo déjà créditée n'est jamais retraitée, un WebP réencodé à
+chaque déploiement finirait par s'abîmer.
+
+**Attention à `static/_redirects`** : la règle `/presse/*` est forcée (`301!`),
+donc tout fichier servi sous `/presse/` a besoin d'une exception avant elle,
+sans quoi il part vers une page de langue qui n'existe pas.
+
 #### Local groups → Discord #bienvenue (`/api/bienvenue-groupe-local`)
 
 When someone fills the Notion form « Inscriptions aux groupes locaux », a Notion database automation (« Send webhook », configured by an admin, no personal token) POSTs the new row here; the endpoint posts one line in Discord #bienvenue: `bob_dupont souhaite rejoindre un groupe local dans le département "Ain" (01)`.
@@ -491,23 +541,67 @@ Copy `template.env` to `.env` and configure:
   il n'échoue jamais. À lancer à la main (`pnpm run photos-evenements`, puis
   committer `static/evenements/` et `src/lib/data/evenements.json`) seulement
   pour rafraîchir le dépôt sans attendre un déploiement. Les photos sont
-  ramenées à 1200 px de large en WebP (la page n'en demande jamais plus de
-  1100 au CDN) et ne sont retéléchargées que si elles ont changé, la clé de
+  ramenées à 2000 px de large en WebP. La page n'en demande que 400 ou 1100 au
+  CDN ; les 2000 px servent à la visionneuse plein écran, qui ne charge la
+  grande version qu'au clic et ne sont retéléchargées que si elles ont changé, la clé de
   comparaison étant le chemin S3 hors signature. `getLocalEvents()` sert les
   photos versionnées plutôt que celles de Notion, et retombe entièrement sur
   l'instantané si Notion ne répond pas ou ne renvoie rien. Vérifié par
   `tests/photosEvenements.test.ts`. Il faut `NOTION_EVENTS_DATABASE_ID`.
+- `scripts/groupes-locaux-notion.mjs` - **Les groupes locaux sont tenus dans
+  Notion** et relus à chaque déploiement : lancé par `pnpm build`, le script
+  réécrit `src/lib/data/local-groups.json` depuis la table Notion
+  (`NOTION_GROUPES_LOCAUX_DATABASE_ID` ; la table doit être connectée à
+  l'intégration du site, sinon Notion répond 404 sur une base qui existe
+  pourtant). Ajouter une ville, passer un groupe de « en création » à « actif »
+  ou renseigner son adresse se fait donc dans Notion, et le site suit au
+  déploiement suivant. Pour que ce soit automatique, une automatisation Notion
+  « Send webhook » peut appeler un build hook Netlify à chaque modification.
+  Les noms de colonnes ne sont pas devinés : ils sont rapprochés sans accents,
+  casse ni ponctuation, et plusieurs intitulés sont acceptés (`Ville`/`Nom`,
+  `Statut`/`État`, `Email`/`Adresse e-mail`/`Courriel`…). **Un statut non
+  reconnu est traité comme « en création »**, jamais comme actif : mieux vaut ne
+  pas publier une adresse que d'en publier une sans destinataire. Les
+  coordonnées ne viennent pas de Notion mais de
+  `src/lib/data/villes-coordonnees.json` : personne n'a à manipuler une latitude
+  dans un tableau, et une ville de Notion qui n'y figure pas est signalée
+  nommément plutôt qu'affichée au large des côtes. Les messages d'alerte ne
+  citent jamais une adresse écartée, pour que les journaux de déploiement
+  restent sans donnée personnelle. En mode build le script n'échoue jamais :
+  sans clé, si Notion ne répond pas ou si la base revient vide, l'instantané
+  versionné reste en ligne et la carte ne se vide pas. À lancer à la main
+  (`pnpm run groupes-locaux-notion`, puis committer `local-groups.json`)
+  seulement pour rafraîchir le dépôt sans attendre un déploiement.
+  Tests : `tests/groupesLocauxNotion.test.ts`.
+- `scripts/photos-eurodeputes.mjs` - **Versionne les portraits des eurodéputés**
+  (`static/eurodeputes/`, manifeste `src/lib/data/photos-eurodeputes.json`).
+  Le Parlement européen publie des portraits **en hauteur**, alors que
+  l'Assemblée et le Sénat servent des photos **carrées déjà cadrées sur le
+  visage** (`/photos/carre/`) : dans la pastille ronde d'« Écrire à vos élus »,
+  un portrait en hauteur recadré au centre tombait sur le menton. Le script
+  télécharge chaque portrait une fois, le recadre en carré **sur le haut**,
+  l'enregistre en WebP 320 px, et `eurodeputes.ts` sert ce chemin local plutôt
+  que l'URL du Parlement. Un élu pas encore versionné garde cette URL, et
+  l'outil retombe sur ses initiales si elle échoue. Lancé **avec
+  `generate-eurodeputes`** (workflow GitHub et script serveur), donc à la mise
+  à jour mensuelle des élus, et **pas** à chaque `pnpm build` : les portraits
+  ne changent qu'avec la composition du Parlement, re-télécharger 81 images à
+  chaque déploiement serait du gaspillage. Il ne retélécharge que ce qui
+  manque ; `--force` refait tout. En mode `--build` il n'échoue jamais ; hors
+  build, il sort en erreur si tout a échoué et que rien n'était versionné.
+  Tests : `tests/photosEurodeputes.test.ts`.
 - `scripts/guide-notion.mjs` - **Le guide de sensibilisation est tenu dans Notion**
   (par Antonin) et relu à chaque déploiement : lancé par `pnpm build`, le script
   réécrit le **corps** de `src/posts/guide-sensibilisation.md` depuis la page Notion
   (`NOTION_GUIDE_PAGE_ID`, par défaut celle du guide ; la page doit être connectée à
   l'intégration du site). L'en-tête du fichier (titre, description, chapô) reste
   celui du dépôt : c'est là qu'on le modifie. Le corps, lui, se modifie dans Notion.
-  Conversion dans `scripts/guide-notion/convertir.mjs` : encadrés -> `<Callout>`
+  Conversion dans `scripts/guide-notion/convertir.mjs` : encadrés -> `<Callout>` (avec leur emoji, prop `icon`)
   (première ligne en gras = titre), blocs et titres dépliables -> `<details class="depliable">`
-  (le titre lui-même ouvre la partie, styles dans `app.css`), liens dont le texte
-  est l'adresse affichés sans `https://`, tableaux ->
-  listes (lisibles sur téléphone), images téléchargées en WebP dans
+  (le titre lui-même ouvre la partie ; contenu dans `.depliable-contenu`, décalé
+  avec un filet orange ; styles dans `app.css`), liens dont le texte
+  est l'adresse affichés sans `https://`, tableaux -> tableaux Markdown dans
+  `.tableau-guide` (colonnes alignées, défilement horizontal sur téléphone), images téléchargées en WebP dans
   `static/guides/notion-*.webp` (jamais l'URL Notion, valable une heure). Les
   ancres utilisées par le guide court (`#outil-1-…`) sont posées par motif sur
   les titres (`ANCRES`), pour survivre à une reformulation. En mode build le
@@ -516,6 +610,15 @@ Copy `template.env` to `.env` and configure:
   publication : choix d'Antonin (18/11/2026). À lancer à la main
   (`pnpm run guide-notion`, puis committer le fichier et les images) pour
   rafraîchir la version versionnée. Tests : `tests/guideNotion.test.ts`.
+- `scripts/verifier-typographie.mjs` - **Vérifie la typographie sur les pages
+  rendues** : aucun paragraphe d'article sous la taille du corps, aucun titre
+  plus petit que le texte qu'il introduit. Un script et non un test, parce que
+  la règle est contextuelle : un texte de carte ou une légende sont
+  légitimement plus petits, et seule la page rendue sait dans quel contexte se
+  trouve un paragraphe. Un relevé statique des feuilles de style donnait 95
+  règles, presque toutes justes. `pnpm run verifier-typographie` avec
+  `pnpm run dev` ouvert, ou en passant l'adresse d'un aperçu. Le pendant
+  statique, pour les titres, est `tests/charteTypographie.test.ts`.
 - `src/lib/typographyPlugin.js` - French typography transformation (remark + Vite plugin)
 - `src/lib/faqPlugin.js` - FAQ accordion transformation
 - `src/lib/rehypeWBWPlugins.js` - Wait But Why popup and box plugins

@@ -186,7 +186,7 @@
 		align-items: center;
 		gap: 0.45rem;
 		font-family: var(--font-heading);
-		font-size: 1.4rem;
+		font-size: var(--pas-titre-bloc);
 		font-weight: 700;
 		margin: 0;
 		color: var(--text);
@@ -265,10 +265,6 @@
 	@media (min-width: 640px) {
 		.local-groups {
 			padding: 2.25rem 2.5rem;
-		}
-
-		.title {
-			font-size: 1.6rem;
 		}
 	}
 

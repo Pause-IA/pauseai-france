@@ -87,8 +87,12 @@
 			id: 'comprendre',
 			label: t.nav.comprendre,
 			items: [
+				// En tête : c'est la page qui explique le problème. Le menu ne
+				// proposait que des listes et des outils, jamais l'exposé lui-même.
+				{ href: `${prefix}/comprendre-le-risque`, label: t.nav.comprendre_le_risque },
 				{ href: `${prefix}/ressources`, label: t.nav.liens_utiles },
 				{ href: `${prefix}/fresque`, label: t.nav.fresque },
+				{ href: `${prefix}/citations`, label: t.nav.citations },
 				// « Idées reçues » n'existe qu'en français : pas de lien depuis le site anglais.
 				...(lang === 'fr' ? [{ href: `${prefix}/idees-recues`, label: t.nav.idees_recues }] : [])
 				// « Les dangers de l'IA » est retiré du menu le temps de retravailler le
@@ -592,7 +596,7 @@
 	}
 
 	/* « Rejoindre » : l'action secondaire. Elle a été noire, puis bleu
-	   sombre — correct, mais froid à côté du « Donner » orange.
+	   sombre, correct mais froid à côté du « Donner » orange.
 
 	   Elle passe en orange CREUX : même couleur que l'action principale,
 	   mais en contour. La hiérarchie se lit à la densité (plein contre
