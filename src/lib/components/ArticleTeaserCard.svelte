@@ -214,7 +214,6 @@
 			padding: 1rem 1.2rem 1.25rem;
 		}
 
-
 		.summary {
 			font-size: 0.875rem;
 		}

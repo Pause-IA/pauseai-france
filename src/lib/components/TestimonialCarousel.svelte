@@ -163,7 +163,6 @@
 			padding: 1.5rem 1.4rem;
 			height: 500px;
 		}
-
 	}
 
 	section {

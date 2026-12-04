@@ -293,7 +293,6 @@
 			aspect-ratio: auto;
 			min-height: 18rem;
 		}
-
 	}
 
 	/* ─── Secondary grid (other campaigns) ────────────────── */

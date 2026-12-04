@@ -38,7 +38,7 @@ const EXCEPTIONS: Record<string, { selecteur: string; raison: string }[]> = {
 		{
 			selecteur: 'h1',
 			raison:
-				"Titre de page de campagne : pas dédié de la charte, au même titre que celui de PageHero."
+				'Titre de page de campagne : pas dédié de la charte, au même titre que celui de PageHero.'
 		}
 	],
 	'src/lib/components/WhoCard.svelte': [
@@ -93,21 +93,21 @@ const EXCEPTIONS: Record<string, { selecteur: string; raison: string }[]> = {
 		{
 			selecteur: '.pr-header h1',
 			raison:
-				"Titre de communiqué : la page est un document de presse, son titre a son propre pas, comme un titre de page."
+				'Titre de communiqué : la page est un document de presse, son titre a son propre pas, comme un titre de page.'
 		}
 	],
 	'src/lib/components/ui/Page.svelte': [
 		{
 			selecteur: '.ui-page--note',
 			raison:
-				"Variante « note » du gabarit : typographie resserrée de bout en bout, décrite dans la charte, posée une seule fois ici."
+				'Variante « note » du gabarit : typographie resserrée de bout en bout, décrite dans la charte, posée une seule fois ici.'
 		}
 	],
 	'src/lib/components/UnderlinedTitle.svelte': [
 		{
 			selecteur: 'h3',
 			raison:
-				"Composant de titre souligné : sa taille fait partie de son dessin, et elle est posée une seule fois, ici."
+				'Composant de titre souligné : sa taille fait partie de son dessin, et elle est posée une seule fois, ici.'
 		}
 	],
 	'src/routes/[lang=lang]/comprendre-le-risque/+page.svelte': [
@@ -164,9 +164,7 @@ function taillesDeTitre(contenu: string): { selecteur: string; valeur: string }[
 /** Un sélecteur est-il couvert par une exception du fichier ? */
 function admis(fichier: string, selecteur: string): boolean {
 	const nu = selecteur.replace(/:global\(([^)]*)\)/g, '$1').replace(/\s+/g, ' ')
-	return (EXCEPTIONS[fichier] ?? []).some((e) =>
-		nu.includes(e.selecteur.replace(/\s+/g, ' '))
-	)
+	return (EXCEPTIONS[fichier] ?? []).some((e) => nu.includes(e.selecteur.replace(/\s+/g, ' ')))
 }
 
 /* Les surcharges déjà en place au 29 novembre 2026, relevées par ce test le

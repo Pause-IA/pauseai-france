@@ -629,7 +629,6 @@
 		.interet :global(.bande-interet) {
 			padding: 1.25rem;
 		}
-
 	}
 
 	@media (max-width: 820px) {

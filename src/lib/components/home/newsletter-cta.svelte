@@ -187,7 +187,6 @@
 		.newsletter-cta {
 			padding: 2.25rem 2.5rem;
 		}
-
 	}
 
 	@media (min-width: 1024px) {

@@ -75,7 +75,8 @@ const releve = async (page) =>
 			if (!e.offsetParent || e.textContent.trim().length < 60) continue
 			if (!dansLeFil(e)) continue
 			const t = px(e)
-			if (t < corps) fautes.push({ quoi: 'texte', t, corps, extrait: e.textContent.trim().slice(0, 60) })
+			if (t < corps)
+				fautes.push({ quoi: 'texte', t, corps, extrait: e.textContent.trim().slice(0, 60) })
 		}
 		for (const h of main.querySelectorAll('h2, h3, h4')) {
 			if (!h.offsetParent) continue

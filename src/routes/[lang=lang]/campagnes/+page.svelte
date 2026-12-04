@@ -471,7 +471,6 @@
 	}
 
 	@media (max-width: 600px) {
-
 		.campaigns-list :global(.campaign-card) {
 			padding: 1.5rem;
 		}

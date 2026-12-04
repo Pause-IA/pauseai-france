@@ -35,6 +35,32 @@
 		{/if}
 	</svelte:fragment>
 
+	<!-- Collecte Dift, bloc temporaire. À RETIRER LE 14 DÉCEMBRE 2026 :
+	     supprimer ce paragraphe et la règle .collecte plus bas. Les dons ne sont
+	     doublés que jusqu'au 13 au soir ; laissé en place après, ce bloc promet
+	     quelque chose qui n'existe plus.
+	     Une ligne, pas un panneau : la page en a déjà deux (l'avantage fiscal et
+	     les deux moyens de don). Un troisième encadré à filet orange juste
+	     au-dessus du premier les faisait se concurrencer. -->
+	<p class="collecte">
+		<Badge size="sm">{lang === 'en' ? 'Until 13 December' : "Jusqu'au 13 décembre"}</Badge>
+		{#if lang === 'en'}
+			<span
+				><strong>Your donation is doubled</strong> by a group of patrons, up to €7,000.
+				<a href="https://dift.com/leaderboard/pause-ia-challenge" target="_blank" rel="noopener"
+					>Give through the fundraiser</a
+				></span
+			>
+		{:else}
+			<span
+				><strong>Votre don est doublé</strong> par un groupe de mécènes, à hauteur de 7 000 €.
+				<a href="https://dift.com/leaderboard/pause-ia-challenge" target="_blank" rel="noopener"
+					>Donner via la collecte</a
+				></span
+			>
+		{/if}
+	</p>
+
 	<section class="hero">
 		{#if lang === 'en'}
 			<div class="tax-benefit">
@@ -269,6 +295,32 @@
 <style>
 	/* En-tête au modèle : aligné à gauche, sans carte. C'était un encadré
 	   blanc posé sur un fond devenu blanc, que seule son ombre trahissait. */
+	/* Collecte Dift, temporaire : à retirer avec le paragraphe .collecte. */
+	.collecte {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0 0 2rem;
+		padding: 0.85rem 1.1rem;
+		border-radius: var(--radius-md);
+		background-color: var(--bg-subtle);
+		font-size: 1rem;
+		color: var(--text);
+	}
+
+	/* Pas de filet orange ici : la page en a déjà deux plus bas, et trois
+	   panneaux au même dessin se neutralisent. La teinte suffit à détacher. */
+	.collecte strong {
+		font-weight: 700;
+	}
+
+	.collecte a {
+		color: var(--accent);
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
 	.hero {
 		margin-bottom: 3rem;
 	}
