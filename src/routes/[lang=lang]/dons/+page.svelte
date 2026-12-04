@@ -46,14 +46,14 @@
 		<Badge size="sm">{lang === 'en' ? 'Until 13 December' : "Jusqu'au 13 décembre"}</Badge>
 		{#if lang === 'en'}
 			<span
-				>Your donation is doubled by a group of patrons, up to €7,000.
+				><strong>Your donation is doubled</strong> by a group of patrons, up to €7,000.
 				<a href="https://dift.com/leaderboard/pause-ia-challenge" target="_blank" rel="noopener"
 					>Give through the fundraiser</a
 				></span
 			>
 		{:else}
 			<span
-				>Votre don est doublé par un groupe de mécènes, à hauteur de 7 000 €.
+				><strong>Votre don est doublé</strong> par un groupe de mécènes, à hauteur de 7 000 €.
 				<a href="https://dift.com/leaderboard/pause-ia-challenge" target="_blank" rel="noopener"
 					>Donner via la collecte</a
 				></span
@@ -299,18 +299,25 @@
 	.collecte {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.5rem;
-		margin: 0 0 1.5rem;
-		padding-bottom: 1rem;
-		border-bottom: 1px solid var(--border);
-		font-size: 0.95rem;
-		color: var(--text-2);
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0 0 2rem;
+		padding: 0.85rem 1.1rem;
+		border-radius: var(--radius-md);
+		background-color: var(--bg-subtle);
+		font-size: 1rem;
+		color: var(--text);
+	}
+
+	/* Pas de filet orange ici : la page en a déjà deux plus bas, et trois
+	   panneaux au même dessin se neutralisent. La teinte suffit à détacher. */
+	.collecte strong {
+		font-weight: 700;
 	}
 
 	.collecte a {
 		color: var(--accent);
-		font-weight: 600;
+		font-weight: 700;
 		white-space: nowrap;
 	}
 
