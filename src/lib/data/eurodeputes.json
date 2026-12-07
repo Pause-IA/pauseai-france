@@ -82,6 +82,15 @@
 			"photo": "https://www.europarl.europa.eu/mepphoto/197543.jpg"
 		},
 		{
+			"civ": "M",
+			"contactUrl": "https://www.europarl.europa.eu/meps/fr/5565",
+			"email": "brice.hortefeux@europarl.europa.eu",
+			"groupe": "PPE",
+			"id": "5565",
+			"nom": "Brice Hortefeux",
+			"photo": "https://www.europarl.europa.eu/mepphoto/5565.jpg"
+		},
+		{
 			"civ": "Mme",
 			"contactUrl": "https://www.europarl.europa.eu/meps/fr/94649",
 			"email": "catherine.griset@europarl.europa.eu",
@@ -134,15 +143,6 @@
 			"id": "256919",
 			"nom": "Christophe Gomart",
 			"photo": "https://www.europarl.europa.eu/mepphoto/256919.jpg"
-		},
-		{
-			"civ": "M",
-			"contactUrl": "https://www.europarl.europa.eu/meps/fr/197557",
-			"email": "christophe.grudler@europarl.europa.eu",
-			"groupe": "Renew",
-			"id": "197557",
-			"nom": "Christophe Grudler",
-			"photo": "https://www.europarl.europa.eu/mepphoto/197557.jpg"
 		},
 		{
 			"civ": "Mme",
@@ -368,15 +368,6 @@
 			"id": "256925",
 			"nom": "Laurence Trochu",
 			"photo": "https://www.europarl.europa.eu/mepphoto/256925.jpg"
-		},
-		{
-			"civ": "M",
-			"contactUrl": "https://www.europarl.europa.eu/meps/fr/256921",
-			"email": "laurent.castillo@europarl.europa.eu",
-			"groupe": "PfE",
-			"id": "256921",
-			"nom": "Laurent Castillo",
-			"photo": "https://www.europarl.europa.eu/mepphoto/256921.jpg"
 		},
 		{
 			"civ": "Mme",
@@ -730,6 +721,6 @@
 			"photo": "https://www.europarl.europa.eu/mepphoto/30482.jpg"
 		}
 	],
-	"generatedAt": "2026-11-17",
+	"generatedAt": "2026-12-07",
 	"source": "https://data.europarl.europa.eu/api/v2/meps/show-current?country-of-representation=FR"
 }
