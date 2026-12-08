@@ -1,0 +1,10 @@
+# En-têtes Netlify. Les flux lus par PauseAI Global sont publics et doivent
+# pouvoir être lus depuis un autre domaine : aujourd'hui leur site les lit au
+# moment de son build, côté serveur, où le CORS ne s'applique pas, mais le jour
+# où leur page devient dynamique l'appel échouerait sans message clair.
+# /api/groupes-locaux.json est prérendue, donc un en-tête posé dans le code ne
+# la suivrait pas : il doit être déclaré ici.
+/api/groupes-locaux.json
+  Access-Control-Allow-Origin: *
+/api/declaration/signataires.json
+  Access-Control-Allow-Origin: *

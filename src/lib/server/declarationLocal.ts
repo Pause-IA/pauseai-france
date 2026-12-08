@@ -12,7 +12,13 @@ import {
 // Jamais d'adresse e-mail : seulement le nom, la fonction et le commentaire
 // des personnes qui ont accepté d'être affichées.
 
-const MAX_PUBLIC = 5000
+// Taille d'une page de lecture. La liste publique est lue page par page
+// jusqu'au bout : une limite fixe aurait tronqué la liste en silence le jour
+// où on la dépasse, et une liste tronquée se voit d'autant moins qu'elle est
+// longue. Le garde-fou ci-dessous n'est là que contre une boucle infinie si
+// CiviCRM renvoyait toujours une page pleine.
+const PAGE = 1000
+const MAX_PAGES = 100
 
 export interface SignataireLocal {
 	name: string
@@ -28,26 +34,18 @@ export interface StatsLocales {
 	signatories: SignataireLocal[]
 }
 
-export async function fetchLocalStats(): Promise<StatsLocales> {
-	const allGroup = signatoriesGroup()
-	const pubGroup = publicGroup()
+interface LignePublique {
+	contact_id: number
+	'contact_id.first_name'?: string | null
+	'contact_id.last_name'?: string | null
+	'contact_id.job_title'?: string | null
+}
 
-	const [all, pub] = await Promise.all([
-		callApi4('GroupContact', 'get', {
-			checkPermissions: false,
-			select: ['row_count'],
-			where: [
-				['group_id', '=', allGroup],
-				['status', '=', 'Added'],
-				['contact_id.is_deleted', '=', false]
-			]
-		}),
-		callApi4<{
-			contact_id: number
-			'contact_id.first_name'?: string | null
-			'contact_id.last_name'?: string | null
-			'contact_id.job_title'?: string | null
-		}>('GroupContact', 'get', {
+/** Toute la liste publique, lue page par page, du plus récent au plus ancien. */
+async function lirePublics(pubGroup: number): Promise<LignePublique[]> {
+	const rows: LignePublique[] = []
+	for (let page = 0; page < MAX_PAGES; page++) {
+		const res = await callApi4<LignePublique>('GroupContact', 'get', {
 			checkPermissions: false,
 			select: [
 				'contact_id',
@@ -61,11 +59,34 @@ export async function fetchLocalStats(): Promise<StatsLocales> {
 				['contact_id.is_deleted', '=', false]
 			],
 			orderBy: { id: 'DESC' },
-			limit: MAX_PUBLIC
+			limit: PAGE,
+			offset: page * PAGE
 		})
+		const lot = res.values ?? []
+		rows.push(...lot)
+		if (lot.length < PAGE) return rows
+	}
+	console.warn('[declaration] liste publique tronquée : plus de', MAX_PAGES * PAGE, 'signataires')
+	return rows
+}
+
+export async function fetchLocalStats(): Promise<StatsLocales> {
+	const allGroup = signatoriesGroup()
+	const pubGroup = publicGroup()
+
+	const [all, rows] = await Promise.all([
+		callApi4('GroupContact', 'get', {
+			checkPermissions: false,
+			select: ['row_count'],
+			where: [
+				['group_id', '=', allGroup],
+				['status', '=', 'Added'],
+				['contact_id.is_deleted', '=', false]
+			]
+		}),
+		lirePublics(pubGroup)
 	])
 
-	const rows = pub.values ?? []
 	// Les commentaires ne sont qu'un complément : leur lecture ne doit pas
 	// empêcher d'afficher la liste.
 	const comments = await confirmedComments(rows.map((v) => Number(v.contact_id))).catch(
