@@ -3,7 +3,6 @@ import { json, type RequestHandler } from '@sveltejs/kit'
 import { url as siteUrl } from '$config'
 import {
 	callApi4,
-	confirmedComments,
 	createPendingComment,
 	isPlaceholderName,
 	groupStatuses,
@@ -17,6 +16,7 @@ import {
 import { confirmationEmail } from '$lib/server/declarationEmail'
 import { fetchGlobalSignatories, type GlobalSignatories } from '$lib/server/declarationGlobal'
 import { createToken } from '$lib/server/declarationToken'
+import { fetchLocalStats } from '$lib/server/declarationLocal'
 import { isMailConfigured, sendMail } from '$lib/server/mailer'
 
 // Déclaration PauseAI (page /fr/declaration).
@@ -42,7 +42,6 @@ import { isMailConfigured, sendMail } from '$lib/server/mailer'
 // rabat sinon sur la copie figée au déploiement (/api/declaration/global.json).
 export const prerender = false
 
-const MAX_PUBLIC = 5000
 const EMAIL_SENT_SUBJECT = 'Déclaration PauseAI : e-mail de confirmation envoyé'
 /** Délai minimal entre deux e-mails de confirmation à la même adresse. */
 const RESEND_DELAY_MS = 10 * 60 * 1000
@@ -79,72 +78,6 @@ async function getGlobal(fetchFn: typeof fetch): Promise<GlobalSignatories | nul
 		console.warn('[declaration] liste de Global indisponible (ignoré) :', e)
 	}
 	return lastGlobal
-}
-
-async function fetchLocalStats(): Promise<NonNullable<DeclarationStats['local']>> {
-	const allGroup = signatoriesGroup()
-	const pubGroup = publicGroup()
-
-	const [all, pub] = await Promise.all([
-		callApi4('GroupContact', 'get', {
-			checkPermissions: false,
-			select: ['row_count'],
-			where: [
-				['group_id', '=', allGroup],
-				['status', '=', 'Added'],
-				['contact_id.is_deleted', '=', false]
-			]
-		}),
-		callApi4<{
-			contact_id: number
-			'contact_id.first_name'?: string | null
-			'contact_id.last_name'?: string | null
-			'contact_id.job_title'?: string | null
-		}>('GroupContact', 'get', {
-			checkPermissions: false,
-			select: [
-				'contact_id',
-				'contact_id.first_name',
-				'contact_id.last_name',
-				'contact_id.job_title'
-			],
-			where: [
-				['group_id', '=', pubGroup],
-				['status', '=', 'Added'],
-				['contact_id.is_deleted', '=', false]
-			],
-			orderBy: { id: 'DESC' },
-			limit: MAX_PUBLIC
-		})
-	])
-
-	const rows = pub.values ?? []
-	// Les commentaires ne sont qu'un complément : leur lecture ne doit pas
-	// empêcher d'afficher la liste.
-	const comments = await confirmedComments(rows.map((v) => Number(v.contact_id))).catch(
-		(e: unknown) => {
-			console.warn('[declaration] lecture des commentaires impossible (ignoré) :', e)
-			return new Map<number, string>()
-		}
-	)
-	const signatories = rows
-		.map((v) => ({
-			name: [v['contact_id.first_name'], v['contact_id.last_name']]
-				.filter(Boolean)
-				.join(' ')
-				.trim(),
-			title: v['contact_id.job_title']?.trim() || undefined,
-			comment: comments.get(Number(v.contact_id))
-		}))
-		// Un nom provisoire de don (« Donateur Stripe ») n'est pas un nom : la
-		// signature reste comptée, comme anonyme.
-		.filter(
-			(s, i) =>
-				s.name &&
-				!isPlaceholderName(rows[i]['contact_id.first_name'], rows[i]['contact_id.last_name'])
-		)
-
-	return { count: all.count ?? all.countMatched ?? 0, signatories }
 }
 
 export const GET: RequestHandler = async ({ fetch, setHeaders }) => {
