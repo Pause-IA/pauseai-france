@@ -46,7 +46,7 @@ Non, au contraire. Nous pensons qu'une vraie innovation est une innovation maît
 
 Les IA actuelles servent déjà à diffuser de la désinformation à grande échelle, à influencer des élections, à mener des cyberattaques et à fragiliser des emplois entiers. L'avenir est encore plus inquiétant : les laboratoires des géants de la tech développent des systèmes toujours plus puissants qu'[eux-mêmes admettent ne pas savoir contrôler](https://internationalaisafetyreport.org/). Le risque va jusqu'à des attaques biologiques facilitées par l'IA, voire une perte de contrôle qui pourrait menacer l'humanité dans son ensemble.
 
-Pour en savoir plus : [Les dangers de l'IA](/fr/dangers).
+Pour en savoir plus : [Comprendre le risque](/fr/comprendre-le-risque).
 
 ### L'IA n'apporte-t-elle pas surtout des bénéfices ?
 
