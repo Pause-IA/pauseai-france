@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { jsonLdTag } from '$lib/jsonLd'
-	import { onMount, onDestroy, tick } from 'svelte'
+	import { onMount, tick } from 'svelte'
 	import { afterNavigate, replaceState } from '$app/navigation'
-	import { browser } from '$app/environment'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { Page } from '$components/ui'
 	import { url as siteUrl } from '$config'
@@ -89,13 +88,9 @@
 		risques: ['general']
 	}
 
-	// Le menu « Type » ne propose que les types effectivement présents, avec
-	// leur nombre : une case qui ne ramène rien n'a rien à faire là.
-	const TYPE_COUNTS = resources.reduce<Partial<Record<MediaType, number>>>((acc, r) => {
-		acc[r.type] = (acc[r.type] ?? 0) + 1
-		return acc
-	}, {})
-	const AVAILABLE_TYPES = MEDIA_TYPE_ORDER.filter((mt) => (TYPE_COUNTS[mt] ?? 0) > 0)
+	// Une pastille par type présent dans les données : un filtre qui ne
+	// ramène jamais rien n'a rien à faire là.
+	const AVAILABLE_TYPES = MEDIA_TYPE_ORDER.filter((mt) => resources.some((r) => r.type === mt))
 
 	// Une icône par type : la rangée de filtres se lit d'un coup d'œil.
 	const TYPE_ICONS: Record<MediaType, ComponentType> = {
@@ -203,7 +198,7 @@
 		const p = new URLSearchParams(window.location.search)
 		query = p.get('q') ?? ''
 		// ?lang= n'accepte plus qu'une valeur. Un ancien lien « fr,en » revient
-		// à « Toutes », ce qui est bien ce qu'il demandait.
+		// à toutes les langues, ce qui est bien ce qu'il demandait.
 		const l = p.get('lang')
 		langChoice = l === 'fr' || l === 'en' ? l : 'all'
 		typeFilter = (p.get('type') ?? '').split(',').filter(isMediaType)
@@ -219,15 +214,14 @@
 
 	onMount(() => {
 		window.addEventListener('hashchange', onHashChange)
-	})
-
-	onDestroy(() => {
-		if (browser) window.removeEventListener('hashchange', onHashChange)
+		return () => {
+			window.removeEventListener('hashchange', onHashChange)
+		}
 	})
 
 	// Écrit l'état dans l'adresse (sans historique ni rechargement). Le hash
 	// de la section ouverte est conservé.
-	$: if (browser && initialized) {
+	$: if (initialized) {
 		const params = new URLSearchParams()
 		if (query.trim()) params.set('q', query.trim())
 		if (langChoice !== 'all') params.set('lang', langChoice)
@@ -241,7 +235,11 @@
 	// Normalize for search: lowercase + strip accents + collapse whitespace.
 	// "Bénézet" → "benezet", "à l'écosystème" → "a l ecosysteme"
 	function normalize(s: string): string {
-		return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['']/g, ' ')
+		return s
+			.toLowerCase()
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.replace(/['’]/g, ' ')
 	}
 
 	// Synonyms / aliases so that searches in either language find the
@@ -394,45 +392,17 @@
 			.join(' ')
 	}
 
-	// Format the auto-injected YYYY-MM-DD update date in a human, localised way.
-	const MONTHS_FR = [
-		'janvier',
-		'février',
-		'mars',
-		'avril',
-		'mai',
-		'juin',
-		'juillet',
-		'août',
-		'septembre',
-		'octobre',
-		'novembre',
-		'décembre'
-	]
-	const MONTHS_EN = [
-		'January',
-		'February',
-		'March',
-		'April',
-		'May',
-		'June',
-		'July',
-		'August',
-		'September',
-		'October',
-		'November',
-		'December'
-	]
+	// Date de mise à jour (AAAA-MM-JJ, injectée au build), au format de la
+	// langue : « 9 décembre 2026 », « December 9, 2026 ».
 	function formatUpdated(iso: string, l: Lang): string {
-		const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-		if (!m) return iso
-		const [, year, month, day] = m
-		const d = parseInt(day, 10)
-		const mi = parseInt(month, 10) - 1
-		if (l === 'en') {
-			return `${MONTHS_EN[mi]} ${d}, ${year}`
-		}
-		return `${d} ${MONTHS_FR[mi]} ${year}`
+		const d = new Date(`${iso}T00:00:00Z`)
+		if (Number.isNaN(d.getTime())) return iso
+		return new Intl.DateTimeFormat(l === 'en' ? 'en-US' : 'fr-FR', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'UTC'
+		}).format(d)
 	}
 
 	function clearFilters() {
@@ -567,22 +537,20 @@
 				{/if}
 			</div>
 
-			<div class="filter-side">
-				<div class="segmented" role="group" aria-label={t.filter_lang}>
-					{#each LANG_CHOICES as l}
-						<button
-							type="button"
-							class="segment"
-							class:active={langChoice === l}
-							aria-pressed={langChoice === l}
-							on:click={() => {
-								toggleLang(l)
-							}}
-						>
-							{l.toUpperCase()}
-						</button>
-					{/each}
-				</div>
+			<div class="segmented" role="group" aria-label={t.filter_lang}>
+				{#each LANG_CHOICES as l}
+					<button
+						type="button"
+						class="segment"
+						class:active={langChoice === l}
+						aria-pressed={langChoice === l}
+						on:click={() => {
+							toggleLang(l)
+						}}
+					>
+						{l.toUpperCase()}
+					</button>
+				{/each}
 			</div>
 
 			<!-- Compteur compact : « 21/52 » pendant un filtre, « 52 ressources »
@@ -841,11 +809,6 @@
 		color: var(--accent);
 	}
 
-	.filter-side {
-		display: flex;
-		gap: 0.5rem;
-	}
-
 	/* Langue : deux boutons à bascule */
 	.segmented {
 		display: inline-flex;
@@ -881,9 +844,6 @@
 		color: var(--on-brand);
 	}
 
-	/* Menu « Type » */
-	/* La liste s'ouvre à droite du bouton, centrée sur lui : elle ne
-	   recouvre pas les sections et reste dans l'axe du geste. */
 	/* Types : pastilles à bascule, choix multiple. Chacune annonce combien
 	   de ressources elle montrera avec la recherche et la langue en cours ;
 	   à zéro, elle s'éteint au lieu de disparaître, pour que la rangée ne

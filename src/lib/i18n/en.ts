@@ -179,7 +179,6 @@ export default {
 		reset: 'Reset',
 		updated: 'Updated:',
 		empty: 'No resource matches your search.',
-		toc_title: 'Sections',
 		cta_title: 'Got a resource to suggest?',
 		cta_desc:
 			'Know a French or international reference that should be listed here? Email us with the pre-filled template; your mail client will open with all fields ready.',

@@ -180,7 +180,6 @@ export default {
 		reset: 'Réinitialiser',
 		updated: 'Mise à jour :',
 		empty: 'Aucune ressource ne correspond à votre recherche.',
-		toc_title: 'Sections',
 		cta_title: 'Une ressource à suggérer ?',
 		cta_desc:
 			'Vous connaissez une référence francophone ou internationale qui devrait figurer ici ? Écrivez-nous avec le modèle pré-rempli ; votre client mail s’ouvrira directement avec tous les champs prêts.',

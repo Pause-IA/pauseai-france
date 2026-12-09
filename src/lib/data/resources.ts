@@ -26,18 +26,6 @@ export const MEDIA_TYPE_ORDER: MediaType[] = [
 	'site'
 ]
 
-export const MEDIA_TYPE_LABELS: Record<MediaType, string> = {
-	book: 'Livre',
-	article: 'Article',
-	video: 'Vidéo',
-	podcast: 'Podcast',
-	newsletter: 'Newsletter',
-	org: 'Organisation',
-	declaration: 'Déclaration',
-	tool: 'Outil',
-	site: 'Site'
-}
-
 // Carte "fantasy" zones, kept as-is for backward compat with the map artwork
 export type Zone =
 	| 'foret' // blogs
@@ -78,15 +66,6 @@ export interface Resource {
 	fallbackText?: string
 	x?: number
 	y?: number
-}
-
-export const SUBGROUPS: Record<string, string> = {
-	essentiels: 'Essentiels (alignement et risque existentiel)',
-	recommandes: 'Recommandés (contexte plus large)',
-	demarrer: 'Pour démarrer',
-	'vue-ensemble': 'Vue d’ensemble : capacités et tendances actuelles',
-	'aller-plus-loin': 'Pour aller plus loin',
-	general: 'Perte de contrôle et menaces d’extinction'
 }
 
 export const CATEGORY_ORDER: Category[] = [
