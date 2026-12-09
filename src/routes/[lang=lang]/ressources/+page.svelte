@@ -17,7 +17,6 @@
 		Search,
 		X,
 		ChevronDown,
-		ChevronRight,
 		ListFilter
 	} from 'lucide-svelte'
 	import type { ComponentType } from 'svelte'
@@ -418,6 +417,35 @@
 	let typeMenuOpen = false
 	let typeMenuEl: HTMLDivElement
 	let typeButtonEl: HTMLButtonElement
+	let typePopEl: HTMLDivElement | undefined
+	// Décalage vertical de la liste, pour qu'elle reste entière à l'écran :
+	// centrée sur le bouton, elle passerait sinon sous le header collant
+	// quand la page est défilée.
+	let popShift = 0
+
+	function placeTypePop() {
+		if (!typePopEl) return
+		popShift = 0
+		typePopEl.style.setProperty('--pop-shift', '0px')
+		const r = typePopEl.getBoundingClientRect()
+		const header = document.querySelector('.site-header')
+		const minTop = (header ? Math.max(0, header.getBoundingClientRect().bottom) : 0) + 8
+		const maxBottom = window.innerHeight - 8
+		if (r.top < minTop) popShift = minTop - r.top
+		else if (r.bottom > maxBottom) popShift = Math.max(minTop - r.top, maxBottom - r.bottom)
+		typePopEl.style.setProperty('--pop-shift', `${popShift}px`)
+	}
+
+	async function toggleTypeMenu() {
+		typeMenuOpen = !typeMenuOpen
+		if (typeMenuOpen) {
+			await tick()
+			placeTypePop()
+		}
+	}
+	function onWindowScroll() {
+		if (typeMenuOpen) placeTypePop()
+	}
 
 	function onWindowClick(e: MouseEvent) {
 		if (typeMenuOpen && !typeMenuEl.contains(e.target as Node)) {
@@ -526,7 +554,12 @@
 	{@html jsonLdScript}
 </svelte:head>
 
-<svelte:window on:click={onWindowClick} on:keydown={onWindowKeydown} />
+<svelte:window
+	on:click={onWindowClick}
+	on:keydown={onWindowKeydown}
+	on:scroll={onWindowScroll}
+	on:resize={onWindowScroll}
+/>
 
 <!-- Les pastilles de catégorie ont été retirées : les en-têtes de section,
      fermés au chargement, servent eux-mêmes de sommaire. -->
@@ -583,16 +616,21 @@
 						aria-expanded={typeMenuOpen}
 						aria-controls="type-menu-list"
 						bind:this={typeButtonEl}
-						on:click={() => (typeMenuOpen = !typeMenuOpen)}
+						on:click={toggleTypeMenu}
 					>
 						<ListFilter size={15} aria-hidden="true" />
 						<span>
 							{t.type_button}{#if typeFilter.length > 0}&nbsp;({typeFilter.length}){/if}
 						</span>
-						<ChevronRight size={15} class="type-chevron" aria-hidden="true" />
 					</button>
 					{#if typeMenuOpen}
-						<div id="type-menu-list" class="type-pop" role="group" aria-label={t.filter_type}>
+						<div
+							id="type-menu-list"
+							class="type-pop"
+							role="group"
+							aria-label={t.filter_type}
+							bind:this={typePopEl}
+						>
 							{#each AVAILABLE_TYPES as mt}
 								<label class="type-opt">
 									<input type="checkbox" value={mt} bind:group={typeFilter} />
@@ -919,18 +957,13 @@
 		color: var(--on-brand);
 	}
 
-	.type-btn :global(.type-chevron) {
-		margin-left: 0.1rem;
-		opacity: 0.7;
-	}
-
 	/* La liste s'ouvre à droite du bouton, centrée sur lui : elle ne
 	   recouvre pas les sections et reste dans l'axe du geste. */
 	.type-pop {
 		position: absolute;
 		top: 50%;
 		left: calc(100% + 0.5rem);
-		transform: translateY(-50%);
+		transform: translateY(calc(-50% + var(--pop-shift, 0px)));
 		z-index: 20;
 		min-width: 15rem;
 		padding: 0.35rem;
@@ -1097,7 +1130,7 @@
 		width: 2.9rem;
 		height: 2.9rem;
 		border-radius: var(--radius-sm);
-		border: 2px solid var(--brand);
+		border: 1px solid rgba(var(--brand-rgb), 0.55);
 		background: rgba(var(--brand-rgb), 0.14);
 		color: var(--brand);
 		flex-shrink: 0;
