@@ -104,12 +104,12 @@ export const resources: Resource[] = [
 		id: 'pauseia-dangers',
 		logo: '/favicon.png',
 		title: {
-			fr: 'Dangers pour les individus, la société et l’humanité',
-			en: 'Dangers for individuals, society and humanity'
+			fr: 'Pourquoi l’IA pourrait échapper à notre contrôle',
+			en: 'Why AI could escape our control'
 		},
 		description: {
-			fr: 'Panorama des dangers de l’IA, du niveau individuel à la société, jusqu’au scénario de perte de contrôle. Point d’entrée idéal pour découvrir les enjeux.',
-			en: 'Overview of AI dangers, from the individual to society and the loss-of-control scenario. An ideal entry point to discover the stakes.'
+			fr: 'Le risque expliqué en une page : ce que visent les laboratoires d’IA, pourquoi personne ne sait contrôler une superintelligence, à quoi ressemblerait une perte de contrôle et ce que l’on peut faire. Le point d’entrée idéal.',
+			en: 'The risk explained on one page: what AI labs are aiming for, why nobody knows how to control a superintelligence, what a loss of control would look like and what we can do. The ideal entry point.'
 		},
 		url: '/fr/comprendre-le-risque',
 		internal: true,

@@ -1295,15 +1295,16 @@
 			transform 0.15s ease;
 	}
 
-	/* Survol : la carte se soulève vers le haut à droite et prend un filet
-	   orange épais sur son bord gauche, qui se lit du coin de l'œil. Le
-	   padding compense l'épaisseur, pour que le texte ne bouge pas. */
+	/* Survol : la carte se soulève vers le haut à droite, prend un filet
+	   orange épais sur son bord gauche et pose une ombre nette, sans flou, en
+	   bleu sombre : un code d'affiche, franc comme le logo. Le padding
+	   compense l'épaisseur du filet, pour que le texte ne bouge pas. */
 	.res-card:hover {
 		border-color: var(--brand);
 		border-inline-start: 5px solid var(--brand);
 		padding-inline-start: calc(1rem - 4px);
 		transform: translate(2px, -3px);
-		box-shadow: -4px 6px 14px rgba(var(--ink-rgb), 0.1);
+		box-shadow: -4px 4px 0 var(--surface-sombre);
 	}
 
 	.res-card-header {
@@ -1447,8 +1448,10 @@
 		border-color: rgba(var(--on-dark-rgb), 0.1);
 	}
 
+	/* Le bleu sombre ne se verrait pas sur le fond sombre : l'ombre y est noire. */
 	:global([data-theme='dark']) .res-card:hover {
 		border-color: var(--brand);
+		box-shadow: -4px 4px 0 rgba(var(--ink-rgb), 0.6);
 	}
 
 	:global([data-theme='dark']) .res-name {
