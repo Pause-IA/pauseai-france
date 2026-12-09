@@ -166,7 +166,7 @@ export default {
 			'A curated library of resources, in French and English, to understand AI, its existential risks and the alignment problem: explainer videos, research papers, reference books, international statements and newsletters.',
 		hero_title: 'Resources',
 		hero_desc:
-			'A library of resources to understand artificial intelligence and its risks. Books, videos, research papers and sources to follow the news.',
+			'A library of resources to understand artificial intelligence and its risks. Books, videos, articles and newsletters to follow the news.',
 		search_placeholder: 'Search a resource…',
 		search_clear: 'Clear search',
 		filter_lang: 'Language',
@@ -210,9 +210,7 @@ export default {
 		sg_vue_ensemble: 'Overview: current capabilities and trends',
 		sg_aller_plus_loin: 'To go further',
 		sg_general: 'Loss of control and extinction threats',
-		sg_recherche_alignement: 'Alignment research',
 		mt_book: 'Book',
-		mt_paper: 'Scientific paper',
 		mt_article: 'Article',
 		mt_video: 'Video',
 		mt_podcast: 'Podcast',

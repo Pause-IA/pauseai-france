@@ -167,7 +167,7 @@ export default {
 			'Une bibliothèque de ressources sélectionnées, en français et en anglais, pour comprendre l’IA, ses risques existentiels et le problème de l’alignement : vidéos de vulgarisation, articles scientifiques, livres de référence, déclarations internationales et newsletters.',
 		hero_title: 'Ressources',
 		hero_desc:
-			'Une bibliothèque de ressources pour comprendre l’intelligence artificielle et ses risques. Livres, vidéos, articles scientifiques et sources pour suivre l’actualité.',
+			'Une bibliothèque de ressources pour comprendre l’intelligence artificielle et ses risques. Livres, vidéos, articles et newsletters pour suivre l’actualité.',
 		search_placeholder: 'Rechercher une ressource…',
 		search_clear: 'Effacer la recherche',
 		filter_lang: 'Langue',
@@ -212,9 +212,7 @@ export default {
 		sg_vue_ensemble: 'Vue d’ensemble : capacités et tendances actuelles',
 		sg_aller_plus_loin: 'Pour aller plus loin',
 		sg_general: 'Perte de contrôle et menaces d’extinction',
-		sg_recherche_alignement: 'Recherche en alignement',
 		mt_book: 'Livre',
-		mt_paper: 'Article scientifique',
 		mt_article: 'Article',
 		mt_video: 'Vidéo',
 		mt_podcast: 'Podcast',

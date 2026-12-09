@@ -16,7 +16,9 @@
 		MoveUpRight,
 		Search,
 		X,
-		ChevronDown
+		ChevronDown,
+		ChevronRight,
+		ListFilter
 	} from 'lucide-svelte'
 	import type { ComponentType } from 'svelte'
 	import { getT } from '$lib/i18n'
@@ -61,13 +63,11 @@
 		demarrer: t.sg_demarrer,
 		'vue-ensemble': t.sg_vue_ensemble,
 		'aller-plus-loin': t.sg_aller_plus_loin,
-		general: t.sg_general,
-		'recherche-alignement': t.sg_recherche_alignement
+		general: t.sg_general
 	} as Record<string, string>
 
 	$: MEDIA_TYPE_LABELS = {
 		book: t.mt_book,
-		paper: t.mt_paper,
 		article: t.mt_article,
 		video: t.mt_video,
 		podcast: t.mt_podcast,
@@ -82,7 +82,7 @@
 	const SUBGROUP_ORDER: Record<string, string[]> = {
 		livres: ['essentiels', 'recommandes'],
 		comprendre: ['demarrer', 'vue-ensemble', 'aller-plus-loin'],
-		risques: ['general', 'recherche-alignement']
+		risques: ['general']
 	}
 
 	// Le menu « Type » ne propose que les types effectivement présents, avec
@@ -439,7 +439,6 @@
 	// fall back to CreativeWork.
 	const SCHEMA_TYPE: Record<MediaType, string> = {
 		book: 'Book',
-		paper: 'ScholarlyArticle',
 		article: 'Article',
 		video: 'VideoObject',
 		podcast: 'PodcastSeries',
@@ -586,10 +585,11 @@
 						bind:this={typeButtonEl}
 						on:click={() => (typeMenuOpen = !typeMenuOpen)}
 					>
+						<ListFilter size={15} aria-hidden="true" />
 						<span>
 							{t.type_button}{#if typeFilter.length > 0}&nbsp;({typeFilter.length}){/if}
 						</span>
-						<ChevronDown size={16} class="type-chevron" aria-hidden="true" />
+						<ChevronRight size={15} class="type-chevron" aria-hidden="true" />
 					</button>
 					{#if typeMenuOpen}
 						<div id="type-menu-list" class="type-pop" role="group" aria-label={t.filter_type}>
@@ -656,7 +656,7 @@
 				>
 					<summary class="res-summary">
 						<span class="section-icon" aria-hidden="true">
-							<svelte:component this={CATEGORIES[cat].icon} size="1.15em" />
+							<svelte:component this={CATEGORIES[cat].icon} size={22} />
 						</span>
 						<span class="summary-text">
 							<h2>{CATEGORIES[cat].label}</h2>
@@ -688,6 +688,16 @@
 												rel={entry.internal ? undefined : 'noopener noreferrer'}
 											>
 												<span class="res-card-header">
+													{#if entry.logo}
+														<img
+															class="res-logo"
+															src={entry.logo}
+															alt=""
+															width="22"
+															height="22"
+															loading="lazy"
+														/>
+													{/if}
 													<h3 class="res-name">{localized(entry.title, lang)}</h3>
 													{#if !entry.internal}
 														<MoveUpRight class="res-arrow" size={16} aria-hidden="true" />
@@ -910,17 +920,17 @@
 	}
 
 	.type-btn :global(.type-chevron) {
-		transition: transform 0.2s ease;
+		margin-left: 0.1rem;
+		opacity: 0.7;
 	}
 
-	.type-btn[aria-expanded='true'] :global(.type-chevron) {
-		transform: rotate(180deg);
-	}
-
+	/* La liste s'ouvre à droite du bouton, centrée sur lui : elle ne
+	   recouvre pas les sections et reste dans l'axe du geste. */
 	.type-pop {
 		position: absolute;
-		top: calc(100% + 0.35rem);
-		left: 0;
+		top: 50%;
+		left: calc(100% + 0.5rem);
+		transform: translateY(-50%);
 		z-index: 20;
 		min-width: 15rem;
 		padding: 0.35rem;
@@ -1084,10 +1094,11 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 2.3rem;
-		height: 2.3rem;
+		width: 2.9rem;
+		height: 2.9rem;
 		border-radius: var(--radius-sm);
-		background: rgba(var(--brand-rgb), 0.16);
+		border: 2px solid var(--brand);
+		background: rgba(var(--brand-rgb), 0.14);
 		color: var(--brand);
 		flex-shrink: 0;
 	}
@@ -1247,23 +1258,38 @@
 		color: var(--text);
 		transition:
 			border-color 0.15s ease,
-			box-shadow 0.15s ease;
+			box-shadow 0.15s ease,
+			transform 0.15s ease;
 	}
 
-	/* Survol : la bordure passe à l'orange, rien d'autre. */
+	/* Survol : la carte se soulève vers le haut à droite et prend un filet
+	   orange épais sur son bord gauche, qui se lit du coin de l'œil. Le
+	   padding compense l'épaisseur, pour que le texte ne bouge pas. */
 	.res-card:hover {
 		border-color: var(--brand);
-		box-shadow: 0 0 0 1px var(--brand);
+		border-inline-start: 5px solid var(--brand);
+		padding-inline-start: calc(1rem - 4px);
+		transform: translate(2px, -3px);
+		box-shadow: -4px 6px 14px rgba(var(--ink-rgb), 0.1);
 	}
 
 	.res-card-header {
 		display: flex;
 		align-items: flex-start;
-		justify-content: space-between;
 		gap: 0.6rem;
 	}
 
+	.res-logo {
+		flex-shrink: 0;
+		width: 22px;
+		height: 22px;
+		margin-top: 0.05rem;
+		border-radius: 4px;
+		object-fit: contain;
+	}
+
 	.res-name {
+		flex: 1;
 		font-family: var(--font-heading);
 		font-weight: 700;
 		font-size: var(--pas-titre-carte-compact);
@@ -1452,12 +1478,18 @@
 		.search {
 			flex: 1 1 100%;
 		}
-		.res-summary {
-			gap: 0.7rem;
-			padding: 0.8rem 0.9rem;
+		/* Pas de place à droite sur un téléphone : la liste repasse dessous. */
+		.type-pop {
+			top: calc(100% + 0.35rem);
+			left: 0;
+			transform: none;
 		}
 		.section-icon {
 			display: none;
+		}
+		.res-summary {
+			gap: 0.7rem;
+			padding: 0.8rem 0.9rem;
 		}
 		.section-intro {
 			white-space: normal;
@@ -1476,8 +1508,11 @@
 			animation: none;
 		}
 		.chevron,
-		.type-btn :global(.type-chevron) {
+		.res-card {
 			transition: none;
+		}
+		.res-card:hover {
+			transform: none;
 		}
 	}
 </style>

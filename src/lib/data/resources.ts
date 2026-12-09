@@ -1,8 +1,9 @@
 // Source de vérité unique pour la page /ressources.
 // Chaque entrée est rangée par `category` + `subgroup` (rendu) et porte
-// un `type` (filtrable). Les champs `zone` / `logo` / `fallbackText` sont
-// des reliquats de l’ancienne carte ; ils sont conservés sans usage actif
-// au cas où on réactiverait une vue cartographique plus tard.
+// un `type` (filtrable). `logo` : petit logo affiché sur la carte, pris
+// parmi les fichiers déjà servis par le site (symbole Pause IA, logos des
+// textes collectifs de /citations). Les champs `zone` / `fallbackText` sont
+// des reliquats de l’ancienne carte, conservés sans usage actif.
 
 export type Lang = 'fr' | 'en'
 
@@ -11,20 +12,10 @@ export type Category =
 
 // Type of media, second filter axis on the /ressources page.
 export type MediaType =
-	| 'book'
-	| 'paper'
-	| 'article'
-	| 'video'
-	| 'podcast'
-	| 'newsletter'
-	| 'org'
-	| 'declaration'
-	| 'tool'
-	| 'site'
+	'book' | 'article' | 'video' | 'podcast' | 'newsletter' | 'org' | 'declaration' | 'tool' | 'site'
 
 export const MEDIA_TYPE_ORDER: MediaType[] = [
 	'book',
-	'paper',
 	'article',
 	'video',
 	'podcast',
@@ -37,7 +28,6 @@ export const MEDIA_TYPE_ORDER: MediaType[] = [
 
 export const MEDIA_TYPE_LABELS: Record<MediaType, string> = {
 	book: 'Livre',
-	paper: 'Article scientifique',
 	article: 'Article',
 	video: 'Vidéo',
 	podcast: 'Podcast',
@@ -96,8 +86,7 @@ export const SUBGROUPS: Record<string, string> = {
 	demarrer: 'Pour démarrer',
 	'vue-ensemble': 'Vue d’ensemble : capacités et tendances actuelles',
 	'aller-plus-loin': 'Pour aller plus loin',
-	general: 'Perte de contrôle et menaces d’extinction',
-	'recherche-alignement': 'Recherche en alignement (papiers fondateurs et empiriques)'
+	general: 'Perte de contrôle et menaces d’extinction'
 }
 
 export const CATEGORY_ORDER: Category[] = [
@@ -113,6 +102,7 @@ export const resources: Resource[] = [
 	// ── PAUSE IA ─────────────────────────────────────────────
 	{
 		id: 'pauseia-dangers',
+		logo: '/favicon.png',
 		title: {
 			fr: 'Dangers pour les individus, la société et l’humanité',
 			en: 'Dangers for individuals, society and humanity'
@@ -129,6 +119,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'pauseia-comprendre',
+		logo: '/favicon.png',
 		title: {
 			fr: 'Comprendre l’IA et ses risques existentiels',
 			en: 'Understanding AI and its existential risks'
@@ -146,6 +137,7 @@ export const resources: Resource[] = [
 	// restent accessibles depuis les ressources de Pause IA.
 	{
 		id: 'pauseia-senat-2025',
+		logo: '/favicon.png',
 		title: {
 			fr: 'Colloque au Sénat (31 octobre 2025)',
 			en: 'Senate colloquium (October 31, 2025)'
@@ -163,6 +155,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'pauseia-forum-solutions-2025',
+		logo: '/favicon.png',
 		title: {
 			fr: 'Reprendre le contrôle : Forum des solutions (8 février 2025)',
 			en: 'Taking back control: Solutions Forum (February 8, 2025)'
@@ -425,6 +418,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'cais-dashboard',
+		logo: '/comprendre-le-risque/center-for-ai-safety.png',
 		title: { fr: 'Tableau de bord du CAIS', en: 'CAIS Dashboard' },
 		description: {
 			fr: 'Comparaison interactive des IA de pointe sur les axes capacité et sécurité.',
@@ -464,6 +458,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'fli-safety-index-2026',
+		logo: '/comprendre-le-risque/future-of-life-institute.png',
 		title: { fr: 'AI Safety Index, été 2026', en: 'AI Safety Index, Summer 2026' },
 		description: {
 			fr: 'Future of Life Institute, juillet 2026. Des experts notent la sécurité de neuf entreprises d’IA : aucune ne dépasse C+, le français Mistral est dernier avec F.',
@@ -505,8 +500,7 @@ export const resources: Resource[] = [
 		category: 'comprendre',
 		type: 'tool',
 		subgroup: 'aller-plus-loin',
-		zone: 'ile',
-		logo: '/carte/logos/aisafety.png'
+		zone: 'ile'
 	},
 	{
 		id: 'intl-safety-report',
@@ -609,8 +603,7 @@ export const resources: Resource[] = [
 		category: 'risques',
 		type: 'article',
 		subgroup: 'general',
-		zone: 'avant-poste',
-		logo: '/carte/logos/miri.jpg'
+		zone: 'avant-poste'
 	},
 	{
 		id: 'russell-berkeley',
@@ -642,22 +635,6 @@ export const resources: Resource[] = [
 		date: 'août 2026'
 	},
 
-	// Recherche en alignement (travaux empiriques)
-	{
-		id: 'apollo-scheming',
-		title: 'Frontier Models are Capable of In-Context Scheming',
-		description: {
-			fr: 'Apollo Research, 2024. Détection de comportements de « scheming » (tromperie stratégique, désactivation de la supervision, tentatives d’exfiltration) dans o1 et Claude 3.5 Sonnet.',
-			en: 'Apollo Research, 2024. Detection of "scheming" behaviors (strategic deception, oversight subversion, exfiltration attempts) in o1 and Claude 3.5 Sonnet.'
-		},
-		url: 'https://www.apolloresearch.ai/research/scheming-reasoning-evaluations',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'recherche-alignement',
-		date: '2024'
-	},
-
 	// ── DÉCLARATIONS ────────────────────────────────────────
 	{
 		id: 'red-lines',
@@ -674,6 +651,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'superintelligence-statement',
+		logo: '/comprendre-le-risque/future-of-life-institute.png',
 		title: {
 			fr: 'Déclaration sur la Superintelligence (FLI)',
 			en: 'Statement on Superintelligence (FLI)'
@@ -690,6 +668,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'cais-statement',
+		logo: '/comprendre-le-risque/center-for-ai-safety.png',
 		title: 'Statement on AI Risk (CAIS)',
 		description: {
 			fr: '« La réduction du risque d’extinction lié à l’IA devrait être une priorité mondiale au même titre que les pandémies et la guerre nucléaire. »',
@@ -705,6 +684,7 @@ export const resources: Resource[] = [
 	// ── NEWSLETTERS / SUIVRE L’ACTU ─────────────────────────
 	{
 		id: 'pauseia-newsletter',
+		logo: '/favicon.png',
 		title: 'Pause IA',
 		description: {
 			fr: 'Newsletter mensuelle de Pause IA : actualités du mouvement, actions en cours et points sur la situation française.',
@@ -714,11 +694,11 @@ export const resources: Resource[] = [
 		langs: ['fr'],
 		category: 'newsletters',
 		type: 'newsletter',
-		zone: 'monts',
-		logo: '/carte/logos/pauseia_newsletter.svg'
+		zone: 'monts'
 	},
 	{
 		id: 'pauseai-global',
+		logo: '/favicon.png',
 		title: 'PauseAI Global',
 		description: {
 			fr: 'Organisation mère du mouvement à l’international : ressources, FAQ et coordination des branches nationales.',
@@ -728,8 +708,7 @@ export const resources: Resource[] = [
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'plaine',
-		logo: '/carte/logos/pauseai.svg'
+		zone: 'plaine'
 	},
 	{
 		id: 'controlai',
@@ -742,8 +721,7 @@ export const resources: Resource[] = [
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'plaine',
-		logo: '/carte/logos/controlai.png'
+		zone: 'plaine'
 	},
 	{
 		id: 'cesia',
@@ -759,8 +737,7 @@ export const resources: Resource[] = [
 		langs: ['fr'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'village',
-		logo: '/carte/logos/cesia.svg'
+		zone: 'village'
 	},
 	{
 		id: 'transformer',
@@ -773,8 +750,7 @@ export const resources: Resource[] = [
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'newsletter',
-		zone: 'monts',
-		logo: '/carte/logos/transformer.png'
+		zone: 'monts'
 	},
 	{
 		id: 'contre-courant',
@@ -799,6 +775,7 @@ export const resources: Resource[] = [
 	// ── ENTRÉES "MAP-ONLY" (existing carte content kept for the map) ──
 	{
 		id: 'fli',
+		logo: '/comprendre-le-risque/future-of-life-institute.png',
 		title: 'Future of Life Institute',
 		description: {
 			fr: 'Institut de recherche et de plaidoyer sur les risques existentiels, à l’origine de la lettre ouverte de mars 2023.',
@@ -808,11 +785,11 @@ export const resources: Resource[] = [
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'plaine',
-		logo: '/carte/logos/fli.svg'
+		zone: 'plaine'
 	},
 	{
 		id: 'cais',
+		logo: '/comprendre-le-risque/center-for-ai-safety.png',
 		title: 'Center for AI Safety (CAIS)',
 		description: {
 			fr: 'Recherche académique sur les risques catastrophiques liés à l’IA. Publie l’AI Safety Newsletter, une synthèse régulière de l’actualité.',
@@ -822,8 +799,7 @@ export const resources: Resource[] = [
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'village',
-		logo: '/carte/logos/cais.png'
+		zone: 'village'
 	},
 	{
 		id: 'ai-2027',
@@ -854,8 +830,6 @@ export const resources: Resource[] = [
 		type: 'article',
 		subgroup: 'general',
 		zone: 'avant-poste',
-		logo: '/carte/logos/intelligencecurse.jpg',
-		logoSize: 'large',
 		date: 'avril 2025'
 	},
 	{
@@ -870,11 +844,11 @@ export const resources: Resource[] = [
 		category: 'comprendre',
 		type: 'site',
 		subgroup: 'aller-plus-loin',
-		zone: 'ile',
-		logo: '/carte/logos/aisafetyinfo.png'
+		zone: 'ile'
 	},
 	{
 		id: 'pauseia-blog',
+		logo: '/favicon.png',
 		title: { fr: 'Blog Pause IA', en: 'Pause IA Blog' },
 		description: {
 			fr: 'Articles, analyses et tribunes publiés par Pause IA pour suivre l’actualité française de la sécurité de l’IA.',
@@ -884,8 +858,7 @@ export const resources: Resource[] = [
 		langs: ['fr'],
 		category: 'newsletters',
 		type: 'newsletter',
-		zone: 'foret',
-		logo: '/carte/logos/pauseia.svg'
+		zone: 'foret'
 	}
 ]
 
