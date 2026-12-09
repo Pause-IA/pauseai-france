@@ -172,8 +172,6 @@ export default {
 		filter_type: 'Type de média',
 		lang_in_fr: 'en français',
 		lang_in_en: 'en anglais',
-		type_button: 'Type',
-		type_clear: 'Tout décocher',
 		section_match_singular: 'résultat',
 		section_match_plural: 'résultats',
 		count_singular: 'ressource',

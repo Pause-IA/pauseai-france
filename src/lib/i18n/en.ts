@@ -171,8 +171,6 @@ export default {
 		filter_type: 'Media type',
 		lang_in_fr: 'in French',
 		lang_in_en: 'in English',
-		type_button: 'Type',
-		type_clear: 'Clear all',
 		section_match_singular: 'match',
 		section_match_plural: 'matches',
 		count_singular: 'resource',

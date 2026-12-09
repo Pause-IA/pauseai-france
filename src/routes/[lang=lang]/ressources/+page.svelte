@@ -17,7 +17,13 @@
 		Search,
 		X,
 		ChevronDown,
-		ListFilter
+		Newspaper,
+		CirclePlay,
+		Mic,
+		Building2,
+		PenLine,
+		LineChart,
+		Globe
 	} from 'lucide-svelte'
 	import type { ComponentType } from 'svelte'
 	import { getT } from '$lib/i18n'
@@ -91,6 +97,23 @@
 		return acc
 	}, {})
 	const AVAILABLE_TYPES = MEDIA_TYPE_ORDER.filter((mt) => (TYPE_COUNTS[mt] ?? 0) > 0)
+
+	// Une icône par type : la rangée de filtres se lit d'un coup d'œil.
+	const TYPE_ICONS: Record<MediaType, ComponentType> = {
+		book: Book,
+		article: Newspaper,
+		video: CirclePlay,
+		podcast: Mic,
+		newsletter: Mail,
+		org: Building2,
+		declaration: PenLine,
+		tool: LineChart,
+		site: Globe
+	}
+
+	function toggleType(mt: MediaType) {
+		typeFilter = typeFilter.includes(mt) ? typeFilter.filter((x) => x !== mt) : [...typeFilter, mt]
+	}
 
 	const isCategory = (v: string): v is Category => (CATEGORY_ORDER as string[]).includes(v)
 	const isMediaType = (v: string): v is MediaType => (MEDIA_TYPE_ORDER as string[]).includes(v)
@@ -275,28 +298,34 @@
 		haystacks.set(r.id, expandSynonyms(normalize(parts.join(' '))))
 	}
 
-	// Reactive filtering. IMPORTANT: keep the expression inline so Svelte's
-	// compiler picks up `langChoice`, `typeFilter` and `query` as deps.
-	// (Wrapping it in a helper function broke reactivity in the previous
-	// version.)
-	$: filtered = (() => {
-		// Expand the query the same way we expanded the haystacks. Searching
-		// "livre" still matches haystacks that only contain "book" (and the
-		// reverse), without us having to enumerate every variant in both
-		// directions in the data.
-		const tokens = expandSynonyms(normalize(query.trim()))
-			.split(/\s+/)
-			.filter((t) => t.length > 0)
-		return resources.filter((r) => {
-			if (langChoice !== 'all' && !r.langs.includes(langChoice)) return false
-			if (typeFilter.length > 0 && !typeFilter.includes(r.type)) return false
-			if (tokens.length === 0) return true
-			const hay = haystacks.get(r.id) ?? ''
-			// Each query token (or its synonym) must appear somewhere in the
-			// haystack ; AND semantic across tokens, OR within synonyms.
-			return tokens.every((t) => hay.includes(t))
-		})
-	})()
+	// Filtrage en deux temps. D'abord la recherche et la langue, qui donnent
+	// aussi le nombre de ressources de chaque type : la pastille d'un type
+	// annonce combien de résultats elle donnera, et s'éteint à zéro. Puis le
+	// type. Les expressions restent dans des déclarations réactives pour que
+	// Svelte suive `query`, `langChoice` et `typeFilter`.
+	//
+	// The query is expanded the same way as the haystacks: searching "livre"
+	// still matches haystacks that only contain "book", and the reverse.
+	$: queryTokens = expandSynonyms(normalize(query.trim()))
+		.split(/\s+/)
+		.filter((tok) => tok.length > 0)
+
+	$: baseFiltered = resources.filter((r) => {
+		if (langChoice !== 'all' && !r.langs.includes(langChoice)) return false
+		if (queryTokens.length === 0) return true
+		const hay = haystacks.get(r.id) ?? ''
+		// Each query token (or its synonym) must appear somewhere in the
+		// haystack ; AND semantic across tokens, OR within synonyms.
+		return queryTokens.every((tok) => hay.includes(tok))
+	})
+
+	$: filtered =
+		typeFilter.length > 0 ? baseFiltered.filter((r) => typeFilter.includes(r.type)) : baseFiltered
+
+	$: typeCounts = baseFiltered.reduce<Partial<Record<MediaType, number>>>((acc, r) => {
+		acc[r.type] = (acc[r.type] ?? 0) + 1
+		return acc
+	}, {})
 
 	$: byCategory = (() => {
 		const m: Record<string, Resource[]> = {}
@@ -413,52 +442,6 @@
 		typeFilter = []
 	}
 
-	// ─── Menu « Type » ──────────────────────────────────────────
-	let typeMenuOpen = false
-	let typeMenuEl: HTMLDivElement
-	let typeButtonEl: HTMLButtonElement
-	let typePopEl: HTMLDivElement | undefined
-	// Décalage vertical de la liste, pour qu'elle reste entière à l'écran :
-	// centrée sur le bouton, elle passerait sinon sous le header collant
-	// quand la page est défilée.
-	let popShift = 0
-
-	function placeTypePop() {
-		if (!typePopEl) return
-		popShift = 0
-		typePopEl.style.setProperty('--pop-shift', '0px')
-		const r = typePopEl.getBoundingClientRect()
-		const header = document.querySelector('.site-header')
-		const minTop = (header ? Math.max(0, header.getBoundingClientRect().bottom) : 0) + 8
-		const maxBottom = window.innerHeight - 8
-		if (r.top < minTop) popShift = minTop - r.top
-		else if (r.bottom > maxBottom) popShift = Math.max(minTop - r.top, maxBottom - r.bottom)
-		typePopEl.style.setProperty('--pop-shift', `${popShift}px`)
-	}
-
-	async function toggleTypeMenu() {
-		typeMenuOpen = !typeMenuOpen
-		if (typeMenuOpen) {
-			await tick()
-			placeTypePop()
-		}
-	}
-	function onWindowScroll() {
-		if (typeMenuOpen) placeTypePop()
-	}
-
-	function onWindowClick(e: MouseEvent) {
-		if (typeMenuOpen && !typeMenuEl.contains(e.target as Node)) {
-			typeMenuOpen = false
-		}
-	}
-	function onWindowKeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape' && typeMenuOpen) {
-			typeMenuOpen = false
-			typeButtonEl.focus()
-		}
-	}
-
 	const totalCount = resources.length
 	$: visibleCount = filtered.length
 
@@ -554,13 +537,6 @@
 	{@html jsonLdScript}
 </svelte:head>
 
-<svelte:window
-	on:click={onWindowClick}
-	on:keydown={onWindowKeydown}
-	on:scroll={onWindowScroll}
-	on:resize={onWindowScroll}
-/>
-
 <!-- Les pastilles de catégorie ont été retirées : les en-têtes de section,
      fermés au chargement, servent eux-mêmes de sommaire. -->
 <!-- En-tête volontairement court : en arrivant, on doit voir les sections
@@ -573,7 +549,8 @@
 		</span>
 	</svelte:fragment>
 
-	<!-- Barre de filtres : recherche, langue, type et compteur sur une ligne -->
+	<!-- Filtres : recherche, langue et compteur sur une ligne, puis les types
+	     en pastilles directes (un clic, sans menu à ouvrir ni à fermer). -->
 	<section class="controls">
 		<div class="filter-bar">
 			<div class="search">
@@ -607,45 +584,6 @@
 						</button>
 					{/each}
 				</div>
-
-				<div class="type-menu" bind:this={typeMenuEl}>
-					<button
-						type="button"
-						class="type-btn"
-						class:active={typeFilter.length > 0}
-						aria-expanded={typeMenuOpen}
-						aria-controls="type-menu-list"
-						bind:this={typeButtonEl}
-						on:click={toggleTypeMenu}
-					>
-						<ListFilter size={15} aria-hidden="true" />
-						<span>
-							{t.type_button}{#if typeFilter.length > 0}&nbsp;({typeFilter.length}){/if}
-						</span>
-					</button>
-					{#if typeMenuOpen}
-						<div
-							id="type-menu-list"
-							class="type-pop"
-							role="group"
-							aria-label={t.filter_type}
-							bind:this={typePopEl}
-						>
-							{#each AVAILABLE_TYPES as mt}
-								<label class="type-opt">
-									<input type="checkbox" value={mt} bind:group={typeFilter} />
-									<span class="type-opt-label">{MEDIA_TYPE_LABELS[mt]}</span>
-									<span class="type-opt-count">{TYPE_COUNTS[mt]}</span>
-								</label>
-							{/each}
-							{#if typeFilter.length > 0}
-								<button type="button" class="type-clear" on:click={() => (typeFilter = [])}>
-									{t.type_clear}
-								</button>
-							{/if}
-						</div>
-					{/if}
-				</div>
 			</div>
 
 			<!-- Compteur compact : « 21/52 » pendant un filtre, « 52 ressources »
@@ -671,6 +609,27 @@
 					</button>
 				{/if}
 			</div>
+		</div>
+
+		<div class="type-row" role="group" aria-label={t.filter_type}>
+			{#each AVAILABLE_TYPES as mt}
+				{@const n = typeCounts[mt] ?? 0}
+				{@const on = typeFilter.includes(mt)}
+				<button
+					type="button"
+					class="type-chip"
+					class:active={on}
+					aria-pressed={on}
+					disabled={n === 0 && !on}
+					on:click={() => {
+						toggleType(mt)
+					}}
+				>
+					<svelte:component this={TYPE_ICONS[mt]} size={14} aria-hidden="true" />
+					<span>{MEDIA_TYPE_LABELS[mt]}</span>
+					<span class="type-chip-count">{n}</span>
+				</button>
+			{/each}
 		</div>
 	</section>
 
@@ -837,8 +796,7 @@
 	}
 
 	.search input,
-	.segmented,
-	.type-btn {
+	.segmented {
 		height: 2.5rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
@@ -925,98 +883,73 @@
 	}
 
 	/* Menu « Type » */
-	.type-menu {
-		position: relative;
+	/* La liste s'ouvre à droite du bouton, centrée sur lui : elle ne
+	   recouvre pas les sections et reste dans l'axe du geste. */
+	/* Types : pastilles à bascule, choix multiple. Chacune annonce combien
+	   de ressources elle montrera avec la recherche et la langue en cours ;
+	   à zéro, elle s'éteint au lieu de disparaître, pour que la rangée ne
+	   bouge pas sous le doigt. */
+	.type-row {
 		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin-top: 0.6rem;
 	}
 
-	.type-btn {
+	.type-chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
-		padding: 0 0.75rem;
+		gap: 0.3rem;
+		flex-shrink: 0;
+		height: 2rem;
+		padding: 0 0.6rem 0 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-pill);
+		background: var(--bg);
 		color: var(--text);
 		font-family: var(--font-heading);
-		font-weight: 700;
-		font-size: 0.82rem;
+		font-weight: 600;
+		font-size: 0.8rem;
 		white-space: nowrap;
 		cursor: pointer;
 		transition:
 			border-color 0.15s,
-			background 0.15s;
+			background 0.15s,
+			color 0.15s;
 	}
 
-	.type-btn:hover,
-	.type-btn[aria-expanded='true'] {
+	.type-chip :global(svg) {
+		color: var(--accent);
+	}
+
+	.type-chip:hover:not(:disabled) {
 		border-color: var(--brand);
 	}
 
-	.type-btn.active {
+	.type-chip.active {
 		background: var(--brand);
 		border-color: var(--brand);
 		color: var(--on-brand);
 	}
 
-	/* La liste s'ouvre à droite du bouton, centrée sur lui : elle ne
-	   recouvre pas les sections et reste dans l'axe du geste. */
-	.type-pop {
-		position: absolute;
-		top: 50%;
-		left: calc(100% + 0.5rem);
-		transform: translateY(calc(-50% + var(--pop-shift, 0px)));
-		z-index: 20;
-		min-width: 15rem;
-		padding: 0.35rem;
-		background: var(--bg);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-raised);
+	.type-chip.active :global(svg) {
+		color: var(--on-brand);
 	}
 
-	.type-opt {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.45rem 0.55rem;
-		border-radius: 6px;
-		font-size: 0.92rem;
-		color: var(--text);
-		cursor: pointer;
+	.type-chip:disabled {
+		opacity: 0.4;
+		cursor: default;
 	}
 
-	.type-opt:hover {
-		background: rgba(var(--surface-sombre-rgb), 0.07);
-	}
-
-	.type-opt input {
-		width: 1rem;
-		height: 1rem;
-		margin: 0;
-		accent-color: var(--brand);
-	}
-
-	.type-opt-label {
-		flex: 1;
-	}
-
-	.type-opt-count {
-		font-size: 0.8rem;
+	.type-chip-count {
+		font-size: 0.72rem;
+		font-weight: 700;
 		color: var(--text-secondary);
+		font-variant-numeric: tabular-nums;
 	}
 
-	.type-clear {
-		width: 100%;
-		margin-top: 0.25rem;
-		padding: 0.45rem 0.55rem;
-		border: none;
-		border-top: 1px solid var(--border);
-		background: transparent;
-		color: var(--accent);
-		font-family: var(--font-heading);
-		font-weight: 600;
-		font-size: 0.82rem;
-		text-align: left;
-		cursor: pointer;
+	.type-chip.active .type-chip-count {
+		color: var(--on-brand-muted);
 	}
 
 	/* Compteur et Réinitialiser, au bout de la même ligne */
@@ -1398,8 +1331,7 @@
 	   survol et la sélection. */
 	:global([data-theme='dark']) .search input,
 	:global([data-theme='dark']) .segmented,
-	:global([data-theme='dark']) .type-btn,
-	:global([data-theme='dark']) .type-pop {
+	:global([data-theme='dark']) .type-chip {
 		background: var(--surface-sombre-2);
 		border-color: rgba(var(--on-dark-rgb), 0.12);
 	}
@@ -1409,18 +1341,17 @@
 	}
 
 	:global([data-theme='dark']) .search input:focus,
-	:global([data-theme='dark']) .type-btn:hover,
-	:global([data-theme='dark']) .type-btn[aria-expanded='true'] {
+	:global([data-theme='dark']) .type-chip:hover:not(:disabled) {
 		border-color: var(--brand);
 	}
 
-	:global([data-theme='dark']) .type-btn.active {
+	:global([data-theme='dark']) .type-chip.active {
 		background: var(--brand);
 		border-color: var(--brand);
+		color: var(--on-brand);
 	}
 
-	:global([data-theme='dark']) .segment:hover,
-	:global([data-theme='dark']) .type-opt:hover {
+	:global([data-theme='dark']) .segment:hover {
 		background: rgba(var(--brand-rgb), 0.18);
 		color: var(--text);
 	}
@@ -1510,15 +1441,24 @@
 	}
 
 	/* ─── Responsive ───────────────────────────────────────── */
+	/* Sous 900 px, une seule ligne qui défile au doigt plutôt que deux ou
+	   trois lignes de pastilles qui repoussent les sections. Le fondu à
+	   droite signale qu'il y a une suite. */
+	@media (max-width: 900px) {
+		.type-row {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+			mask-image: linear-gradient(to right, var(--black) 88%, transparent);
+		}
+		.type-row::-webkit-scrollbar {
+			display: none;
+		}
+	}
+
 	@media (max-width: 640px) {
 		.search {
 			flex: 1 1 100%;
-		}
-		/* Pas de place à droite sur un téléphone : la liste repasse dessous. */
-		.type-pop {
-			top: calc(100% + 0.35rem);
-			left: 0;
-			transform: none;
 		}
 		.section-icon {
 			display: none;
