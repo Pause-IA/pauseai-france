@@ -21,7 +21,7 @@
 	let anchor: HTMLAnchorElement
 
 	// Les fichiers Markdown écrivent leurs liens internes sans préfixe de langue
-	// (/propositions, /dangers…) pour rester lisibles et communs aux deux
+	// (/propositions, /ressources…) pour rester lisibles et communs aux deux
 	// langues. Les pages n'existent plus qu'en /fr et /en : on préfixe ici,
 	// d'après la langue de la page courante, plutôt que dans chaque fichier.
 	const LANG_FREE = ['/fr/', '/en/', '/api/', '/pdfs/', '/campaigns/', '/hero/', '/membres/']

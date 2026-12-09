@@ -5,7 +5,7 @@
 > du menu principal, du pied de page et des articles du dépôt, donc il ne
 > peut pas diverger du site.
 >
-> Dernière génération : 2026-12-02.
+> Dernière génération : 2026-12-09.
 
 Ce document décrit le site **réel**. Le plan _souhaité_ est une décision
 d'équipe et se tient ailleurs.
@@ -13,8 +13,8 @@ d'équipe et se tient ailleurs.
 ## En un coup d’œil
 
 - **43 pages** (hors routes dynamiques), chacune en français et en anglais via le préfixe `/fr` ou `/en`
-- **7 gabarits dynamiques** (articles, campagnes, dangers…)
-- **37 articles** en Markdown dans `src/posts`
+- **6 gabarits dynamiques** (articles, campagnes, dangers…)
+- **29 articles** en Markdown dans `src/posts`
 - **24 pages hors menu** : en ligne, mais qu’aucun menu ni pied de page n’atteint
 
 ## Arborescence depuis le menu principal
@@ -29,8 +29,8 @@ flowchart LR
   g0 --> n1["Le risque de perte de contrôle<br/><small>/comprendre-le-risque</small>"]
   g0 --> n2["Ressources<br/><small>/ressources</small>"]
   g0 --> n3["La fresque des risques de l’IA<br/><small>/fresque</small>"]
-  g0 --> n4["Idées reçues<br/><small>/idees-recues</small>"]
-  g0 --> n5["Citations<br/><small>/citations</small>"]
+  g0 --> n4["Citations<br/><small>/citations</small>"]
+  g0 --> n5["Idées reçues<br/><small>/idees-recues</small>"]
   accueil --> g1["Agir"]
   g1 --> n6["Écrire à vos élus<br/><small>/ecrire-a-mes-elus</small>"]
   g1 --> n7["Signer l’appel<br/><small>/declaration</small>"]
@@ -106,8 +106,8 @@ flowchart LR
 | Le risque de perte de contrôle | `/comprendre-le-risque` |
 | Ressources                     | `/ressources`           |
 | La fresque des risques de l’IA | `/fresque`              |
-| Idées reçues                   | `/idees-recues`         |
 | Citations                      | `/citations`            |
+| Idées reçues                   | `/idees-recues`         |
 
 ### Agir
 
@@ -216,7 +216,6 @@ Une seule route sert toutes les pages d’une famille ; le contenu vient de
 
 - `/[slug]`
 - `/articles/[slug]`
-- `/dangers/[slug]`
 - `/idees-recues/[slug]`
 - `/newsletters/[slug]`
 - `/presse/local/[slug]`
@@ -231,17 +230,9 @@ Une seule route sert toutes les pages d’une famille ; le contenu vient de
 | Personne ne contrôle l’IA, le danger est imminent            | `src/posts/articles/2026-09-15-personne-ne-controle-lia.md`                    |
 | Non, course et sécurité ne sont plus compatibles             | `src/posts/articles/2026-09-17-course-et-securite-ne-sont-plus-compatibles.md` |
 | Charte des valeurs                                           | `src/posts/charte-des-valeurs.md`                                              |
-| Dangers économiques et matériels                             | `src/posts/dangers/economiques-et-materiels.md`                                |
-| Dangers pour l’humanité                                      | `src/posts/dangers/pour-l'humanite.md`                                         |
-| Dangers pour la société                                      | `src/posts/dangers/pour-la-societe.md`                                         |
-| Dangers pour les individus                                   | `src/posts/dangers/pour-les-individus.md`                                      |
 | All the ways to act                                          | `src/posts/en/agir.md`                                                         |
 | An AI escaped its test and hacked a company                  | `src/posts/en/articles/2026-08-10-incident-openai-hugging-face.md`             |
 | Values Charter                                               | `src/posts/en/charte-des-valeurs.md`                                           |
-| Economic and Material Dangers                                | `src/posts/en/dangers/economic-and-material.md`                                |
-| Dangers for Humanity                                         | `src/posts/en/dangers/for-humanity.md`                                         |
-| Dangers for Individuals                                      | `src/posts/en/dangers/for-individuals.md`                                      |
-| Dangers for Society                                          | `src/posts/en/dangers/for-society.md`                                          |
 | FAQ                                                          | `src/posts/en/faq.md`                                                          |
 | Our funding                                                  | `src/posts/en/financements.md`                                                 |
 | AI governance: the efforts under way                         | `src/posts/en/gouvernance-ia-demarches.md`                                     |

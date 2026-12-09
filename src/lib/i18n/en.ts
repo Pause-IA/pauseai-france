@@ -6,7 +6,6 @@ export default {
 		article: 'Article',
 		actualites: 'News',
 		apropos: 'About',
-		dangers: 'Dangers of AI',
 		faq: 'FAQ',
 		carte: 'Ecosystem map',
 		comprendre_le_risque: 'The risk of losing control',
@@ -57,7 +56,6 @@ export default {
 		newsletter_invalid_email: 'Invalid email address',
 		// Learn
 		inform_title: 'Learn',
-		dangers: 'The dangers of AI',
 		resources: 'Resources',
 		fresque: 'The AI Risks Fresk',
 		newsletter: 'Newsletter',

@@ -46,7 +46,7 @@ No, quite the opposite. We believe that real innovation is controlled innovation
 
 Today's AI is already used to spread disinformation at scale, to influence elections, to carry out cyberattacks and to weaken entire sectors of employment. The future is even more worrying: the labs of the tech giants are building ever more powerful systems that they themselves [admit they cannot control](https://internationalaisafetyreport.org/). The risk goes as far as biological attacks made easier by AI, or even a loss of control that could threaten humanity as a whole.
 
-Learn more: [The dangers of AI](/en/dangers).
+Learn more: [Understanding the risk](/en/comprendre-le-risque).
 
 ### Doesn't AI mainly bring benefits?
 

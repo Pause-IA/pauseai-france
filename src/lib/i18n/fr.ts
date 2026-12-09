@@ -6,7 +6,6 @@ export default {
 		article: 'Article',
 		actualites: 'Actualités',
 		apropos: 'À propos',
-		dangers: 'Les dangers de l’IA',
 		faq: 'FAQ',
 		carte: 'Carte de l’écosystème',
 		comprendre_le_risque: 'Le risque de perte de contrôle',
@@ -58,7 +57,6 @@ export default {
 		newsletter_invalid_email: 'Adresse e-mail invalide',
 		// S’informer
 		inform_title: 'S’informer',
-		dangers: 'Les dangers de l’IA',
 		resources: 'Ressources',
 		fresque: 'Fresque des risques de l’IA',
 		newsletter: 'Newsletter',

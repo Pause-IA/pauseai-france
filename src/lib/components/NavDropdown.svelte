@@ -13,11 +13,7 @@
 
 	$: hasActiveChild = items.some((item) => {
 		if (!item.href.startsWith('/')) return false
-		return (
-			$page.url.pathname === item.href ||
-			$page.url.pathname.startsWith(item.href + '/') ||
-			($page.url.pathname.startsWith('/dangers') && item.href === '/dangers')
-		)
+		return $page.url.pathname === item.href || $page.url.pathname.startsWith(item.href + '/')
 	})
 
 	function handleKeydown(e: KeyboardEvent) {
@@ -68,9 +64,7 @@
 				<a
 					href={item.href}
 					class:active={!item.href.startsWith('http') &&
-						($page.url.pathname === item.href ||
-							$page.url.pathname.startsWith(item.href + '/') ||
-							($page.url.pathname.startsWith('/dangers') && item.href === '/dangers'))}
+						($page.url.pathname === item.href || $page.url.pathname.startsWith(item.href + '/'))}
 					class:muted={item.muted}
 					target={item.external ? '_blank' : undefined}
 					rel={item.external ? 'noopener noreferrer' : undefined}

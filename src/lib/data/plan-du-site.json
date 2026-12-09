@@ -1,5 +1,5 @@
 {
-	"genere": "2026-12-02",
+	"genere": "2026-12-09",
 	"groupes": [
 		{
 			"label": "Comprendre",
@@ -20,13 +20,13 @@
 					"externe": false
 				},
 				{
-					"href": "/idees-recues",
-					"label": "Idées reçues",
+					"href": "/citations",
+					"label": "Citations",
 					"externe": false
 				},
 				{
-					"href": "/citations",
-					"label": "Citations",
+					"href": "/idees-recues",
+					"label": "Idées reçues",
 					"externe": false
 				}
 			]
@@ -320,7 +320,6 @@
 	"dynamiques": [
 		"/[slug]",
 		"/articles/[slug]",
-		"/dangers/[slug]",
 		"/idees-recues/[slug]",
 		"/newsletters/[slug]",
 		"/presse/local/[slug]",
@@ -348,22 +347,6 @@
 			"titre": "Charte des valeurs"
 		},
 		{
-			"slug": "/dangers/economiques-et-materiels",
-			"titre": "Dangers économiques et matériels"
-		},
-		{
-			"slug": "/dangers/pour-l'humanite",
-			"titre": "Dangers pour l’humanité"
-		},
-		{
-			"slug": "/dangers/pour-la-societe",
-			"titre": "Dangers pour la société"
-		},
-		{
-			"slug": "/dangers/pour-les-individus",
-			"titre": "Dangers pour les individus"
-		},
-		{
 			"slug": "/en/agir",
 			"titre": "All the ways to act"
 		},
@@ -374,22 +357,6 @@
 		{
 			"slug": "/en/charte-des-valeurs",
 			"titre": "Values Charter"
-		},
-		{
-			"slug": "/en/dangers/economic-and-material",
-			"titre": "Economic and Material Dangers"
-		},
-		{
-			"slug": "/en/dangers/for-humanity",
-			"titre": "Dangers for Humanity"
-		},
-		{
-			"slug": "/en/dangers/for-individuals",
-			"titre": "Dangers for Individuals"
-		},
-		{
-			"slug": "/en/dangers/for-society",
-			"titre": "Dangers for Society"
 		},
 		{
 			"slug": "/en/faq",
@@ -478,7 +445,7 @@
 	],
 	"total": {
 		"pages": 43,
-		"dynamiques": 7,
-		"articles": 37
+		"dynamiques": 6,
+		"articles": 29
 	}
 }
