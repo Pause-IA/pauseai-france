@@ -135,8 +135,6 @@
 		<nav class="footer-links" aria-label={lang === 'en' ? 'Site map' : 'Plan du site'}>
 			<div class="column">
 				<h2>{t.footer.inform_title}</h2>
-				<!-- « Les dangers de l’IA » est retiré, comme dans le menu, le temps de
-				     retravailler le discours (t.footer.dangers reste prêt). -->
 				<a href="{prefix}/ressources">{t.footer.resources}</a>
 				<a href="{prefix}/fresque">{t.footer.fresque}</a>
 				<a href="{prefix}/newsletters">{t.footer.newsletter}</a>

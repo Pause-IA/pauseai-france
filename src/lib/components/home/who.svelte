@@ -87,8 +87,8 @@
 		{#if lang === 'en'}
 			Pause AI France is an <a href="{prefix}/mentions-legales">association</a> that alerts French
 			citizens and public authorities to the
-			<a href="{prefix}/dangers/economic-and-material">serious dangers</a> of the artificial
-			intelligence race, and encourages them to act against it. We represent
+			<a href="{prefix}/comprendre-le-risque">serious dangers</a> of the artificial intelligence
+			race, and encourages them to act against it. We represent
 			<a href="https://pauseai.info" target="_blank" rel="noopener noreferrer">PauseAI Global</a> in France.
 		{:else}
 			Nous sommes une <a href="{prefix}/mentions-legales">association</a> qui alerte les citoyens et

@@ -21,7 +21,7 @@ We are not against all forms of AI. We are against **the uncontrolled and unlimi
 ## Why?
 
 - General-purpose AI models (today GPT, Claude, Gemini…) become more powerful every day, are easy to use and are spreading rapidly through society, with no real [safety standards](https://www.gov.uk/government/publications/international-ai-safety-report-2025) and outside any institutional control.
-- They already pose major risks to the security of our [infrastructure](/en/dangers/economic-and-material), to [our institutions](/en/dangers/for-society) and to [our social model](/en/dangers/for-individuals).
+- They already pose major risks to the security of our [infrastructure](/en/comprendre-le-risque), to [our institutions](/en/comprendre-le-risque) and to [our social model](/en/comprendre-le-risque).
 - These models are starting to [escape their creators](https://www.anthropic.com/research/alignment-faking), and some of those creators say so publicly. In a catastrophic scenario that cannot be ruled out, they could give rise to an [uncontrollable superintelligence](https://www.safe.ai/work/statement-on-ai-risk).
 
 ## Why a pause, and not just regulation?

@@ -95,8 +95,6 @@
 				{ href: `${prefix}/citations`, label: t.nav.citations },
 				// « Idées reçues » n'existe qu'en français : pas de lien depuis le site anglais.
 				...(lang === 'fr' ? [{ href: `${prefix}/idees-recues`, label: t.nav.idees_recues }] : [])
-				// « Les dangers de l'IA » est retiré du menu le temps de retravailler le
-				// discours. La route reste en place : les liens existants fonctionnent.
 				// La FAQ est rangée dans « À propos ».
 			]
 		},

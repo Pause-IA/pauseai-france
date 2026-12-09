@@ -23,7 +23,7 @@ Nous ne sommes pas contre toute forme d'IA. Nous sommes contre **le développeme
 ## Pourquoi ?
 
 - Les modèles d'IA généralistes (aujourd'hui GPT, Claude, Gemini…) deviennent chaque jour plus puissants, sont faciles à utiliser et se déploient à grande vitesse dans la société, sans réelles [normes de sécurité](https://www.gov.uk/government/publications/international-ai-safety-report-2025) et hors de tout contrôle institutionnel.
-- Ils présentent déjà des risques majeurs pour la sécurité de nos [infrastructures](/fr/dangers/economiques-et-materiels), pour [nos institutions](/fr/dangers/pour-la-societe) et pour [notre modèle social](/fr/dangers/pour-les-individus).
+- Ils présentent déjà des risques majeurs pour la sécurité de nos [infrastructures](/fr/comprendre-le-risque), pour [nos institutions](/fr/comprendre-le-risque) et pour [notre modèle social](/fr/comprendre-le-risque).
 - Ces modèles commencent à [échapper à leurs créateurs](https://www.anthropic.com/research/alignment-faking), et certains le reconnaissent publiquement. Dans un scénario catastrophe que l'on ne peut exclure, ils pourraient donner naissance à une [super-intelligence incontrôlable](https://www.safe.ai/work/statement-on-ai-risk).
 
 ## Pourquoi une pause, et pas seulement une réglementation ?
