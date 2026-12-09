@@ -13,7 +13,6 @@
 		Book,
 		BookOpen,
 		Mail,
-		MoveUpRight,
 		Search,
 		X,
 		ChevronDown,
@@ -696,9 +695,6 @@
 														/>
 													{/if}
 													<h3 class="res-name">{localized(entry.title, lang)}</h3>
-													{#if !entry.internal}
-														<MoveUpRight class="res-arrow" size={16} aria-hidden="true" />
-													{/if}
 												</span>
 												<p class="res-desc">{localized(entry.description, lang)}</p>
 												<p class="res-meta">
@@ -710,6 +706,9 @@
 														</span>
 													{/if}
 													{#if entry.date}<span>{displayDate(entry.date, lang)}</span>{/if}
+													<span class="res-type-icon" aria-hidden="true">
+														<svelte:component this={TYPE_ICONS[entry.type]} size={16} />
+													</span>
 												</p>
 											</a>
 										</li>
@@ -1265,17 +1264,6 @@
 		color: var(--surface-sombre);
 	}
 
-	:global(.res-arrow) {
-		color: var(--text-secondary);
-		flex-shrink: 0;
-		margin-top: 0.2rem;
-		transition: color 0.15s ease;
-	}
-
-	.res-card:hover :global(.res-arrow) {
-		color: var(--accent);
-	}
-
 	/* Trois lignes au plus : la carte aide à choisir, le texte complet reste
 	   dans le HTML (référencement, lecteurs d'écran). */
 	.res-desc {
@@ -1294,7 +1282,7 @@
 
 	.res-meta {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		align-items: center;
 		gap: 0.15rem 0.45rem;
 		margin: auto 0 0;
@@ -1323,6 +1311,25 @@
 
 	.res-meta > span.res-lang::before {
 		content: none;
+	}
+
+	/* Icône du type, calée en bas à droite : la même que sur la pastille de
+	   filtre, pour que l'œil fasse le lien. Elle tient dans la hauteur de la
+	   ligne, la carte ne grandit pas. */
+	.res-meta > span.res-type-icon {
+		display: inline-flex;
+		margin-left: auto;
+		line-height: 0;
+		color: var(--accent);
+		transition: color 0.15s ease;
+	}
+
+	.res-meta > span.res-type-icon::before {
+		content: none;
+	}
+
+	.res-card:hover .res-type-icon {
+		color: var(--brand);
 	}
 
 	/* ─── Thème sombre ─────────────────────────────────────── */
