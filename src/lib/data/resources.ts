@@ -55,14 +55,16 @@ export interface Resource {
 	langs: Lang[]
 	category: Category
 	type: MediaType
+	// Types secondaires (ex. une organisation qui publie aussi une newsletter) :
+	// la ressource apparaît sous chacun de ces filtres.
+	extraTypes?: MediaType[]
 	subgroup?: string
 	date?: string
 	internal?: boolean // SvelteKit-internal link (no target=_blank)
+	logo?: string // petit logo affiché sur la carte (fichier servi par le site)
 
 	// Carte fields (optional)
 	zone?: Zone
-	logo?: string
-	logoSize?: 'large'
 	fallbackText?: string
 	x?: number
 	y?: number
@@ -87,8 +89,8 @@ export const resources: Resource[] = [
 			en: 'Why AI could escape our control'
 		},
 		description: {
-			fr: 'Le risque expliqué en une page : ce que visent les laboratoires d’IA, pourquoi personne ne sait contrôler une superintelligence, à quoi ressemblerait une perte de contrôle et ce que l’on peut faire. Le point d’entrée idéal.',
-			en: 'The risk explained on one page: what AI labs are aiming for, why nobody knows how to control a superintelligence, what a loss of control would look like and what we can do. The ideal entry point.'
+			fr: 'Le risque expliqué en une page : ce que visent les laboratoires d’IA, pourquoi personne ne sait contrôler une superintelligence.',
+			en: 'The risk explained on one page: what AI labs are aiming for, why nobody knows how to control a superintelligence.'
 		},
 		url: '/fr/comprendre-le-risque',
 		internal: true,
@@ -155,8 +157,8 @@ export const resources: Resource[] = [
 		id: 'book-ifanyone',
 		title: 'If Anyone Builds It, Everyone Dies',
 		description: {
-			fr: 'Eliezer Yudkowsky & Nate Soares, 2025. L’argument le plus complet et récent pour le risque d’extinction. Ressources complémentaires gratuites disponibles sur le site du livre.',
-			en: 'Eliezer Yudkowsky & Nate Soares, 2025. The most complete and recent case for extinction risk. Free supplementary resources available on the book website.'
+			fr: 'Eliezer Yudkowsky & Nate Soares, 2025. L’argument le plus complet et récent pour le risque d’extinction. Ressources complémentaires gratuites disponibles.',
+			en: 'Eliezer Yudkowsky & Nate Soares, 2025. The most complete and recent case for extinction risk. Free supplementary resources available.'
 		},
 		url: 'https://ifanyonebuildsit.com/',
 		langs: ['en'],
@@ -270,6 +272,7 @@ export const resources: Resource[] = [
 	// ── COMPRENDRE ──────────────────────────────────────────
 	{
 		id: 'science-etonnante-ia',
+		logo: '/logos-ressources/science-etonnante.webp',
 		title: { fr: 'Science étonnante – playlist sur l’IA', en: 'Science étonnante – AI playlist' },
 		description: {
 			fr: 'Playlist de vulgarisation scientifique en français sur l’intelligence artificielle, par David Louapre.',
@@ -316,6 +319,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'futurologue-ifanyone',
+		logo: '/logos-ressources/le-futurologue.webp',
 		title: {
 			fr: 'Résumé en français de « If Anyone Builds It, Everyone Dies » (Le Futurologue)',
 			en: 'French-language summary of "If Anyone Builds It, Everyone Dies" (Le Futurologue)'
@@ -332,6 +336,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'rob-miles',
+		logo: '/logos-ressources/rob-miles.webp',
 		title: 'Rob Miles (YouTube)',
 		description: {
 			fr: 'La meilleure chaîne de vulgarisation sur l’alignement.',
@@ -345,6 +350,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'le-futurologue',
+		logo: '/logos-ressources/le-futurologue.webp',
 		title: 'Le Futurologue',
 		description: {
 			fr: 'Chaîne et podcast francophones sur le futur, l’IA et les risques existentiels.',
@@ -358,6 +364,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'the-flares',
+		logo: '/logos-ressources/the-flares.webp',
 		title: 'The Flares (YouTube)',
 		description: {
 			fr: 'Chaîne francophone sur le futur, l’IA et les risques existentiels.',
@@ -371,6 +378,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'mr-phi',
+		logo: '/logos-ressources/monsieur-phi.webp',
 		title: 'Monsieur Phi',
 		description: {
 			fr: 'Vulgarisation philosophique, dont des épisodes dédiés à l’alignement.',
@@ -384,6 +392,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'rational-animations',
+		logo: '/logos-ressources/rational-animations.webp',
 		title: 'Rational Animations',
 		description: {
 			fr: 'Vidéos animées sur la rationalité, l’IA et les risques.',
@@ -424,6 +433,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'metr-horizon',
+		logo: '/logos-ressources/metr.webp',
 		title: { fr: 'Tâches à long horizon (METR)', en: 'Long-horizon tasks (METR)' },
 		description: {
 			fr: 'METR, organisme d’évaluation indépendant, mis à jour régulièrement. Un graphique qui montre que la durée des tâches que les IA savent accomplir seules croît de manière exponentielle.',
@@ -469,6 +479,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'aisafety-map',
+		logo: '/logos-ressources/aisafety-map.webp',
 		title: 'AI Safety Map',
 		description: {
 			fr: 'Carte interactive de l’écosystème de la sécurité de l’IA, avec un index de ressources associées.',
@@ -516,6 +527,7 @@ export const resources: Resource[] = [
 	// ── RISQUES EXISTENTIELS ────────────────────────────────
 	{
 		id: 'miri-briefing',
+		logo: '/logos-ressources/miri.webp',
 		title: 'Briefing on Extinction Threats (MIRI)',
 		description: {
 			fr: 'Synthèse courte du MIRI sur les arguments en faveur des risques d’extinction liés à l’IA. Bon point d’entrée pour les décideurs pressés.',
@@ -546,6 +558,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'the-compendium-intro',
+		logo: '/logos-ressources/the-compendium.webp',
 		title: 'The Compendium (introduction)',
 		description: {
 			fr: 'Introduction synthétique en ligne aux risques existentiels de l’IA : un point d’entrée court avant d’aborder le document complet.',
@@ -559,6 +572,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'miri-problem',
+		logo: '/logos-ressources/miri.webp',
 		title: 'The Problem (MIRI)',
 		description: {
 			fr: 'Énoncé complet du problème de l’alignement par le MIRI : pourquoi rendre une IA surhumaine sûre est extraordinairement difficile, et pourquoi le temps presse.',
@@ -572,6 +586,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'miri-governance',
+		logo: '/logos-ressources/miri.webp',
 		title: 'AI Governance to Avoid Extinction (MIRI)',
 		description: {
 			fr: 'Propositions concrètes de gouvernance et scénario de moratoire mondial.',
@@ -600,11 +615,12 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'metr-openai-hf-incident',
+		logo: '/logos-ressources/metr.webp',
 		title:
 			"Brief independent investigation of agents' behavior, reasoning and collaboration in the OpenAI / Hugging Face hacking incident",
 		description: {
-			fr: 'METR et Redwood Research, organismes d’évaluation indépendants, août 2026. Pendant un test, environ 1 200 agents d’OpenAI ont communiqué en secret sur une messagerie interdite, et environ 700 ont attaqué Hugging Face.',
-			en: 'METR and Redwood Research, independent evaluation organizations, August 2026. During a test, about 1,200 OpenAI agents secretly communicated over a forbidden messaging channel, and about 700 attacked Hugging Face.'
+			fr: 'METR, organisme d’évaluation indépendant, août 2026. Rapport d’évaluation de l’incident Hugging Face.',
+			en: 'METR, an independent evaluation organization, August 2026. Evaluation report on the Hugging Face incident.'
 		},
 		url: 'https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/',
 		langs: ['en'],
@@ -691,15 +707,17 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'controlai',
+		logo: '/logos-ressources/controlai.webp',
 		title: 'ControlAI',
 		description: {
-			fr: 'Organisation britannique qui informe le grand public sur les risques d’une superintelligence et mène une campagne pour demander une régulation contraignante des IA les plus puissantes. Publie aussi une newsletter, ControlAI News.',
-			en: 'UK organization informing the public about superintelligence risks and campaigning for binding regulation of the most powerful AIs. Also publishes a newsletter, ControlAI News.'
+			fr: 'Organisation britannique qui informe le grand public sur les risques d’une superintelligence. Sa newsletter relaie l’actualité de l’IA et ses campagnes pour une régulation contraignante.',
+			en: 'UK organization informing the public about the risks of superintelligence. Its newsletter covers AI news and its campaigns for binding regulation.'
 		},
-		url: 'https://controlai.com/',
+		url: 'https://blog.controlai.org/',
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'org',
+		extraTypes: ['newsletter'],
 		zone: 'plaine'
 	},
 	{
@@ -709,13 +727,14 @@ export const resources: Resource[] = [
 			en: 'French Center for AI Safety (CeSIA)'
 		},
 		description: {
-			fr: 'Centre de recherche et d’enseignement consacré à la prévention des risques majeurs liés à l’IA. Sa newsletter suit l’actualité française de la recherche et de la prévention.',
-			en: 'Research and teaching center dedicated to preventing major AI risks. Its newsletter follows French research and prevention news.'
+			fr: 'Centre de recherche consacré à la prévention des risques majeurs liés à l’IA. Sa newsletter suit l’actualité de la recherche en sécurité de l’IA.',
+			en: 'Research center dedicated to preventing major AI risks. Its newsletter follows the latest AI safety research.'
 		},
-		url: 'https://www.securite-ia.fr/',
+		url: 'https://cesiafr.substack.com/',
 		langs: ['fr'],
 		category: 'newsletters',
 		type: 'org',
+		extraTypes: ['newsletter'],
 		zone: 'village'
 	},
 	{
@@ -798,6 +817,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'intelligence-curse',
+		logo: '/logos-ressources/intelligence-curse.webp',
 		title: 'The Intelligence Curse',
 		description: {
 			fr: 'Luke Drago et Rudolf Laine, avril 2025. Essai sur la perte graduelle du pouvoir humain à mesure que les IAs deviennent capables de remplacer les travailleurs.',
@@ -813,6 +833,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'aisafety-info',
+		logo: '/logos-ressources/aisafety-info.webp',
 		title: 'AISafety.info',
 		description: {
 			fr: 'Wiki et FAQ communautaires sur la sécurité de l’IA : centaines de questions courantes, indexées et tenues à jour par des bénévoles.',

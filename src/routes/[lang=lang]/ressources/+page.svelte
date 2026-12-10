@@ -90,7 +90,9 @@
 
 	// Une pastille par type présent dans les données : un filtre qui ne
 	// ramène jamais rien n'a rien à faire là.
-	const AVAILABLE_TYPES = MEDIA_TYPE_ORDER.filter((mt) => resources.some((r) => r.type === mt))
+	const AVAILABLE_TYPES = MEDIA_TYPE_ORDER.filter((mt) =>
+		resources.some((r) => typesOf(r).includes(mt))
+	)
 
 	// Une icône par type : la rangée de filtres se lit d'un coup d'œil.
 	const TYPE_ICONS: Record<MediaType, ComponentType> = {
@@ -107,6 +109,12 @@
 
 	function toggleType(mt: MediaType) {
 		typeFilter = typeFilter.includes(mt) ? typeFilter.filter((x) => x !== mt) : [...typeFilter, mt]
+	}
+
+	// Type principal, puis types secondaires (une organisation qui publie
+	// aussi une newsletter apparaît sous les deux filtres).
+	function typesOf(r: Resource): MediaType[] {
+		return r.extraTypes ? [r.type, ...r.extraTypes] : [r.type]
 	}
 
 	const isCategory = (v: string): v is Category => (CATEGORY_ORDER as string[]).includes(v)
@@ -288,7 +296,7 @@
 			localized(r.description, 'fr'),
 			localized(r.description, 'en'),
 			r.category,
-			r.type
+			...typesOf(r)
 		]
 		if (r.subgroup) parts.push(r.subgroup)
 		if (r.date) parts.push(r.date)
@@ -317,10 +325,12 @@
 	})
 
 	$: filtered =
-		typeFilter.length > 0 ? baseFiltered.filter((r) => typeFilter.includes(r.type)) : baseFiltered
+		typeFilter.length > 0
+			? baseFiltered.filter((r) => typesOf(r).some((ty) => typeFilter.includes(ty)))
+			: baseFiltered
 
 	$: typeCounts = baseFiltered.reduce<Partial<Record<MediaType, number>>>((acc, r) => {
-		acc[r.type] = (acc[r.type] ?? 0) + 1
+		for (const ty of typesOf(r)) acc[ty] = (acc[ty] ?? 0) + 1
 		return acc
 	}, {})
 
@@ -666,7 +676,7 @@
 												</span>
 												<p class="res-desc">{localized(entry.description, lang)}</p>
 												<p class="res-meta">
-													<span>{MEDIA_TYPE_LABELS[entry.type]}</span>
+													{#each typesOf(entry) as ty}<span>{MEDIA_TYPE_LABELS[ty]}</span>{/each}
 													{#if tag}
 														<span class="res-lang" title={langTagLabel(entry)}>
 															<span aria-hidden="true">{tag}</span>
@@ -675,7 +685,9 @@
 													{/if}
 													{#if entry.date}<span>{displayDate(entry.date, lang)}</span>{/if}
 													<span class="res-type-icon" aria-hidden="true">
-														<svelte:component this={TYPE_ICONS[entry.type]} size={16} />
+														{#each typesOf(entry) as ty}
+															<svelte:component this={TYPE_ICONS[ty]} size={16} />
+														{/each}
 													</span>
 												</p>
 											</a>
@@ -786,6 +798,13 @@
 	.search input:focus {
 		outline: none;
 		border-color: var(--brand);
+	}
+
+	/* Chrome et Safari ajoutent leur propre croix aux champs de recherche :
+	   elle doublait celle de la page. */
+	.search input::-webkit-search-cancel-button {
+		-webkit-appearance: none;
+		appearance: none;
 	}
 
 	.clear-btn {
@@ -1278,6 +1297,7 @@
 	   ligne, la carte ne grandit pas. */
 	.res-meta > span.res-type-icon {
 		display: inline-flex;
+		gap: 0.3rem;
 		margin-left: auto;
 		line-height: 0;
 		color: var(--accent);
