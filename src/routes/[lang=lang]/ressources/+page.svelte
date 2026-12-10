@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { jsonLdTag } from '$lib/jsonLd'
-	import { onMount } from 'svelte'
-	import { goto } from '$app/navigation'
-	import { page } from '$app/stores'
-	import { browser } from '$app/environment'
+	import { onMount, tick } from 'svelte'
+	import { afterNavigate, replaceState } from '$app/navigation'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { Page } from '$components/ui'
 	import { url as siteUrl } from '$config'
@@ -14,9 +12,16 @@
 		Book,
 		BookOpen,
 		Mail,
-		MoveUpRight,
 		Search,
-		X
+		X,
+		ChevronDown,
+		Newspaper,
+		CirclePlay,
+		Mic,
+		Building2,
+		PenLine,
+		LineChart,
+		Globe
 	} from 'lucide-svelte'
 	import type { ComponentType } from 'svelte'
 	import { getT } from '$lib/i18n'
@@ -44,13 +49,13 @@
 	interface CategoryMeta {
 		label: string
 		icon: ComponentType
-		intro?: string
+		intro: string
 	}
 	$: CATEGORIES = {
 		'pause-ia': { label: t.cat_pause_ia, icon: BookOpen, intro: t.pause_ia_intro },
 		livres: { label: t.cat_livres, icon: Book, intro: t.livres_intro },
 		comprendre: { label: t.cat_comprendre, icon: Lightbulb, intro: t.comprendre_intro },
-		risques: { label: t.cat_risques, icon: AlertTriangle },
+		risques: { label: t.cat_risques, icon: AlertTriangle, intro: t.risques_intro },
 		declarations: { label: t.cat_declarations, icon: FileText, intro: t.declarations_intro },
 		newsletters: { label: t.cat_newsletters, icon: Mail, intro: t.newsletters_intro }
 	} as Record<Category, CategoryMeta>
@@ -61,13 +66,11 @@
 		demarrer: t.sg_demarrer,
 		'vue-ensemble': t.sg_vue_ensemble,
 		'aller-plus-loin': t.sg_aller_plus_loin,
-		general: t.sg_general,
-		'recherche-alignement': t.sg_recherche_alignement
+		general: t.sg_general
 	} as Record<string, string>
 
 	$: MEDIA_TYPE_LABELS = {
 		book: t.mt_book,
-		paper: t.mt_paper,
 		article: t.mt_article,
 		video: t.mt_video,
 		podcast: t.mt_podcast,
@@ -82,45 +85,159 @@
 	const SUBGROUP_ORDER: Record<string, string[]> = {
 		livres: ['essentiels', 'recommandes'],
 		comprendre: ['demarrer', 'vue-ensemble', 'aller-plus-loin'],
-		risques: ['general', 'recherche-alignement']
+		risques: ['general']
 	}
 
-	// ─── State (also synced with ?query params, see below) ──────
+	// Une pastille par type présent dans les données : un filtre qui ne
+	// ramène jamais rien n'a rien à faire là.
+	const AVAILABLE_TYPES = MEDIA_TYPE_ORDER.filter((mt) =>
+		resources.some((r) => typesOf(r).includes(mt))
+	)
+
+	// Une icône par type : la rangée de filtres se lit d'un coup d'œil.
+	const TYPE_ICONS: Record<MediaType, ComponentType> = {
+		book: Book,
+		article: Newspaper,
+		video: CirclePlay,
+		podcast: Mic,
+		newsletter: Mail,
+		org: Building2,
+		declaration: PenLine,
+		tool: LineChart,
+		site: Globe
+	}
+
+	function toggleType(mt: MediaType) {
+		typeFilter = typeFilter.includes(mt) ? typeFilter.filter((x) => x !== mt) : [...typeFilter, mt]
+	}
+
+	// Type principal, puis types secondaires (une organisation qui publie
+	// aussi une newsletter apparaît sous les deux filtres).
+	function typesOf(r: Resource): MediaType[] {
+		return r.extraTypes ? [r.type, ...r.extraTypes] : [r.type]
+	}
+
+	const isCategory = (v: string): v is Category => (CATEGORY_ORDER as string[]).includes(v)
+	const isMediaType = (v: string): v is MediaType => (MEDIA_TYPE_ORDER as string[]).includes(v)
+
+	// ─── Filtres (synchronisés avec ?q=, ?lang=, ?type=) ────────
+	type LangChoice = 'all' | Lang
 	let query = ''
-	let langFilter: Lang[] = []
-	let categoryFilter: Category[] = []
+	let langChoice: LangChoice = 'all'
 	let typeFilter: MediaType[] = []
 
+	// Deux boutons à bascule : recliquer sur la langue active revient à
+	// toutes les langues. Pas de troisième bouton « Toutes ».
+	const LANG_CHOICES: Lang[] = ['fr', 'en']
 	function toggleLang(l: Lang) {
-		langFilter = langFilter.includes(l) ? langFilter.filter((x) => x !== l) : [...langFilter, l]
-	}
-	function toggleCategory(c: Category) {
-		categoryFilter = categoryFilter.includes(c)
-			? categoryFilter.filter((x) => x !== c)
-			: [...categoryFilter, c]
-	}
-	function toggleType(t: MediaType) {
-		typeFilter = typeFilter.includes(t) ? typeFilter.filter((x) => x !== t) : [...typeFilter, t]
+		langChoice = langChoice === l ? 'all' : l
 	}
 
-	// ─── URL <-> state sync ─────────────────────────────────────
-	// Read initial filter state from the URL on first browser load. This
-	// lets users bookmark / share specific views (e.g. ?lang=fr&type=book).
+	// ─── Sections repliables ────────────────────────────────────
+	// Deux mémoires distinctes, pour que « Réinitialiser » rende la page telle
+	// que l'utilisateur l'avait laissée :
+	// - userOpen : sections ouvertes à la main, hors filtre ;
+	// - filterClosed : sections refermées à la main pendant un filtre (toutes
+	//   celles qui ont des résultats s'ouvrent d'office). Oubliée dès que le
+	//   filtre s'efface.
+	let userOpen: Partial<Record<Category, boolean>> = {}
+	let filterClosed: Partial<Record<Category, boolean>> = {}
+
+	$: hasActiveFilter = query.trim() !== '' || langChoice !== 'all' || typeFilter.length > 0
+	$: if (!hasActiveFilter) filterClosed = {}
+
+	// Les états sont passés en paramètres pour que Svelte suive la dépendance.
+	function isOpen(
+		cat: Category,
+		active: boolean,
+		opened: Partial<Record<Category, boolean>>,
+		closed: Partial<Record<Category, boolean>>
+	): boolean {
+		return active ? !closed[cat] : !!opened[cat]
+	}
+
+	function onToggle(cat: Category, e: Event) {
+		const el = e.currentTarget as HTMLDetailsElement
+		// Un changement venu de Svelte (filtre, lien profond) déclenche aussi
+		// « toggle » : s'il correspond déjà à l'état voulu, ce n'est pas un clic.
+		if (el.open === isOpen(cat, hasActiveFilter, userOpen, filterClosed)) return
+		if (hasActiveFilter) filterClosed = { ...filterClosed, [cat]: !el.open }
+		else userOpen = { ...userOpen, [cat]: el.open }
+		setHash(el.open ? cat : window.location.hash === `#${cat}` ? '' : null)
+	}
+
+	// Comme Accordion.svelte pour la FAQ : la section ouverte est inscrite dans
+	// l'adresse, pour qu'un lien partagé l'ouvre directement.
+	function setHash(hash: string | null) {
+		if (hash === null || !initialized) return
+		const target = window.location.pathname + window.location.search + (hash ? `#${hash}` : '')
+		replaceUrl(target)
+	}
+
+	// replaceState() de SvelteKit refuse de s'exécuter tant que le routeur n'a
+	// pas fini de démarrer, ce qui arrive quand l'adresse est réécrite dès le
+	// chargement (lien partagé avec ?lang=fr,en ou ?cat=). On retombe alors sur
+	// l'API du navigateur, en gardant l'état de SvelteKit.
+	function replaceUrl(target: string) {
+		try {
+			replaceState(target, {})
+		} catch {
+			history.replaceState(history.state, '', target)
+		}
+	}
+
+	async function openAndScrollTo(cats: Category[]) {
+		if (cats.length === 0) return
+		userOpen = { ...userOpen, ...Object.fromEntries(cats.map((c) => [c, true])) }
+		await tick()
+		document.getElementById(cats[0])?.scrollIntoView({ block: 'start' })
+	}
+
+	function onHashChange() {
+		const h = decodeURIComponent(window.location.hash.slice(1))
+		if (isCategory(h)) void openAndScrollTo([h])
+	}
+
+	// ─── URL <-> état ───────────────────────────────────────────
 	let initialized = false
 
-	// Push state changes back into the URL (replace, no history bloat).
-	// Skipped until initialized so the onMount read doesn't fight with this.
-	$: if (browser && initialized) {
+	afterNavigate(() => {
+		if (initialized) return
+		const p = new URLSearchParams(window.location.search)
+		query = p.get('q') ?? ''
+		// ?lang= n'accepte plus qu'une valeur. Un ancien lien « fr,en » revient
+		// à toutes les langues, ce qui est bien ce qu'il demandait.
+		const l = p.get('lang')
+		langChoice = l === 'fr' || l === 'en' ? l : 'all'
+		typeFilter = (p.get('type') ?? '').split(',').filter(isMediaType)
+		// ?cat= filtrait autrefois ; il ouvre maintenant la ou les sections,
+		// pour ne pas casser les liens déjà partagés.
+		const toOpen = (p.get('cat') ?? '').split(',').filter(isCategory)
+		const h = decodeURIComponent(window.location.hash.slice(1))
+		if (isCategory(h) && !toOpen.includes(h)) toOpen.unshift(h)
+		initialized = true
+		if (toOpen.length > 0 && !window.location.hash) setHash(toOpen[0])
+		void openAndScrollTo(toOpen)
+	})
+
+	onMount(() => {
+		window.addEventListener('hashchange', onHashChange)
+		return () => {
+			window.removeEventListener('hashchange', onHashChange)
+		}
+	})
+
+	// Écrit l'état dans l'adresse (sans historique ni rechargement). Le hash
+	// de la section ouverte est conservé.
+	$: if (initialized) {
 		const params = new URLSearchParams()
 		if (query.trim()) params.set('q', query.trim())
-		if (langFilter.length) params.set('lang', langFilter.join(','))
-		if (categoryFilter.length) params.set('cat', categoryFilter.join(','))
+		if (langChoice !== 'all') params.set('lang', langChoice)
 		if (typeFilter.length) params.set('type', typeFilter.join(','))
 		const qs = params.toString()
-		const target = qs ? `${$page.url.pathname}?${qs}` : $page.url.pathname
-		if (target !== $page.url.pathname + $page.url.search) {
-			void goto(target, { replaceState: true, keepFocus: true, noScroll: true })
-		}
+		const target = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash
+		const current = window.location.pathname + window.location.search + window.location.hash
+		if (target !== current) replaceUrl(target)
 	}
 
 	// Normalize for search: lowercase + strip accents + collapse whitespace.
@@ -130,7 +247,7 @@
 			.toLowerCase()
 			.normalize('NFD')
 			.replace(/[\u0300-\u036f]/g, '')
-			.replace(/['']/g, ' ')
+			.replace(/['’]/g, ' ')
 	}
 
 	// Synonyms / aliases so that searches in either language find the
@@ -179,36 +296,43 @@
 			localized(r.description, 'fr'),
 			localized(r.description, 'en'),
 			r.category,
-			r.type
+			...typesOf(r)
 		]
 		if (r.subgroup) parts.push(r.subgroup)
 		if (r.date) parts.push(r.date)
 		haystacks.set(r.id, expandSynonyms(normalize(parts.join(' '))))
 	}
 
-	// Reactive filtering. IMPORTANT: keep the expression inline so Svelte's
-	// compiler picks up `langFilter`, `categoryFilter` and `query` as deps.
-	// (Wrapping it in a helper function broke reactivity in the previous
-	// version.)
-	$: filtered = (() => {
-		// Expand the query the same way we expanded the haystacks. Searching
-		// "livre" still matches haystacks that only contain "book" (and the
-		// reverse), without us having to enumerate every variant in both
-		// directions in the data.
-		const tokens = expandSynonyms(normalize(query.trim()))
-			.split(/\s+/)
-			.filter((t) => t.length > 0)
-		return resources.filter((r) => {
-			if (langFilter.length > 0 && !r.langs.some((l) => langFilter.includes(l))) return false
-			if (categoryFilter.length > 0 && !categoryFilter.includes(r.category)) return false
-			if (typeFilter.length > 0 && !typeFilter.includes(r.type)) return false
-			if (tokens.length === 0) return true
-			const hay = haystacks.get(r.id) ?? ''
-			// Each query token (or its synonym) must appear somewhere in the
-			// haystack ; AND semantic across tokens, OR within synonyms.
-			return tokens.every((t) => hay.includes(t))
-		})
-	})()
+	// Filtrage en deux temps. D'abord la recherche et la langue, qui donnent
+	// aussi le nombre de ressources de chaque type : la pastille d'un type
+	// annonce combien de résultats elle donnera, et s'éteint à zéro. Puis le
+	// type. Les expressions restent dans des déclarations réactives pour que
+	// Svelte suive `query`, `langChoice` et `typeFilter`.
+	//
+	// The query is expanded the same way as the haystacks: searching "livre"
+	// still matches haystacks that only contain "book", and the reverse.
+	$: queryTokens = expandSynonyms(normalize(query.trim()))
+		.split(/\s+/)
+		.filter((tok) => tok.length > 0)
+
+	$: baseFiltered = resources.filter((r) => {
+		if (langChoice !== 'all' && !r.langs.includes(langChoice)) return false
+		if (queryTokens.length === 0) return true
+		const hay = haystacks.get(r.id) ?? ''
+		// Each query token (or its synonym) must appear somewhere in the
+		// haystack ; AND semantic across tokens, OR within synonyms.
+		return queryTokens.every((tok) => hay.includes(tok))
+	})
+
+	$: filtered =
+		typeFilter.length > 0
+			? baseFiltered.filter((r) => typesOf(r).some((ty) => typeFilter.includes(ty)))
+			: baseFiltered
+
+	$: typeCounts = baseFiltered.reduce<Partial<Record<MediaType, number>>>((acc, r) => {
+		for (const ty of typesOf(r)) acc[ty] = (acc[ty] ?? 0) + 1
+		return acc
+	}, {})
 
 	$: byCategory = (() => {
 		const m: Record<string, Resource[]> = {}
@@ -235,75 +359,76 @@
 		return keys.map((k) => ({ key: k, label: SUBGROUP_LABELS[k] ?? '', items: m[k] }))
 	}
 
-	function flagSrc(l: Lang) {
-		return l === 'fr' ? '/flags/fr.svg' : '/flags/gb.svg'
+	// Étiquette de langue d'une carte : rien quand la ressource n'existe que
+	// dans la langue du site (le cas courant), sinon les langues disponibles.
+	function langTag(r: Resource, siteLang: Lang): string | null {
+		if (r.langs.length === 1 && r.langs[0] === siteLang) return null
+		return (['fr', 'en'] as Lang[])
+			.filter((l) => r.langs.includes(l))
+			.map((l) => l.toUpperCase())
+			.join(' / ')
 	}
-	function flagAlt(l: Lang) {
-		return l === 'fr' ? 'FR' : 'EN'
+	function langTagLabel(r: Resource): string {
+		return (['fr', 'en'] as Lang[])
+			.filter((l) => r.langs.includes(l))
+			.map((l) => (l === 'fr' ? t.lang_in_fr : t.lang_in_en))
+			.join(', ')
 	}
 
-	// Format the auto-injected YYYY-MM-DD update date in a human, localised way.
-	const MONTHS_FR = [
-		'janvier',
-		'février',
-		'mars',
-		'avril',
-		'mai',
-		'juin',
-		'juillet',
-		'août',
-		'septembre',
-		'octobre',
-		'novembre',
-		'décembre'
-	]
-	const MONTHS_EN = [
-		'January',
-		'February',
-		'March',
-		'April',
-		'May',
-		'June',
-		'July',
-		'August',
-		'September',
-		'October',
-		'November',
-		'December'
-	]
+	// Les dates des ressources sont saisies en français (« avril 2025 »,
+	// « nov. 2024 ») : on traduit le mois sur la version anglaise.
+	const MONTHS_FR_TO_EN: Record<string, string> = {
+		janvier: 'January',
+		février: 'February',
+		mars: 'March',
+		avril: 'April',
+		mai: 'May',
+		juin: 'June',
+		juillet: 'July',
+		août: 'August',
+		septembre: 'September',
+		'sept.': 'Sept.',
+		octobre: 'October',
+		novembre: 'November',
+		'nov.': 'Nov.',
+		décembre: 'December',
+		'déc.': 'Dec.'
+	}
+	function displayDate(d: string, l: Lang): string {
+		if (l === 'fr') return d
+		return d
+			.split(' ')
+			.map((w) => MONTHS_FR_TO_EN[w] ?? w)
+			.join(' ')
+	}
+
+	// Date de mise à jour (AAAA-MM-JJ, injectée au build), au format de la
+	// langue : « 9 décembre 2026 », « December 9, 2026 ».
 	function formatUpdated(iso: string, l: Lang): string {
-		const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-		if (!m) return iso
-		const [, year, month, day] = m
-		const d = parseInt(day, 10)
-		const mi = parseInt(month, 10) - 1
-		if (l === 'en') {
-			return `${MONTHS_EN[mi]} ${d}, ${year}`
-		}
-		return `${d} ${MONTHS_FR[mi]} ${year}`
+		const d = new Date(`${iso}T00:00:00Z`)
+		if (Number.isNaN(d.getTime())) return iso
+		return new Intl.DateTimeFormat(l === 'en' ? 'en-US' : 'fr-FR', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'UTC'
+		}).format(d)
 	}
 
 	function clearFilters() {
 		query = ''
-		langFilter = []
-		categoryFilter = []
+		langChoice = 'all'
 		typeFilter = []
 	}
 
 	const totalCount = resources.length
 	$: visibleCount = filtered.length
-	$: hasActiveFilter =
-		query.trim() !== '' ||
-		langFilter.length > 0 ||
-		categoryFilter.length > 0 ||
-		typeFilter.length > 0
 
 	// Map our internal media types to Schema.org @type values for the
 	// JSON-LD payload. Kept conservative: when no good fit exists we
 	// fall back to CreativeWork.
 	const SCHEMA_TYPE: Record<MediaType, string> = {
 		book: 'Book',
-		paper: 'ScholarlyArticle',
 		article: 'Article',
 		video: 'VideoObject',
 		podcast: 'PodcastSeries',
@@ -391,159 +516,191 @@
 	{@html jsonLdScript}
 </svelte:head>
 
-<!-- La table des matières latérale a été retirée : la barre de filtres, juste
-     sous le titre, propose déjà les mêmes catégories et les faisait doublon.
-     Elle n’était d’ailleurs affichée qu’au-delà de 1024 px, et la page
-     indiquait elle-même que les pastilles la remplaçaient en dessous. -->
-<Page title={t.hero_title} eyebrow={nav.comprendre} lede={t.hero_desc} width="wide" as="article">
-	<!-- Controls -->
+<!-- Les pastilles de catégorie ont été retirées : les en-têtes de section,
+     fermés au chargement, servent eux-mêmes de sommaire. -->
+<!-- En-tête volontairement court : en arrivant, on doit voir les sections
+     sans faire défiler un paragraphe et des options. -->
+<Page title={t.hero_title} eyebrow={nav.comprendre} width="wide" as="article" filet={false}>
+	<svelte:fragment slot="lede">
+		<span class="lede-compact">
+			{t.hero_desc}
+			{t.updated}&nbsp;{formatUpdated(RESOURCES_LAST_UPDATED, lang)}
+		</span>
+	</svelte:fragment>
+
+	<!-- Filtres : recherche, langue et compteur sur une ligne, puis les types
+	     en pastilles directes (un clic, sans menu à ouvrir ni à fermer). -->
 	<section class="controls">
-		<div class="search">
-			<Search size={16} class="search-icon" />
-			<input
-				type="search"
-				placeholder={t.search_placeholder}
-				bind:value={query}
-				aria-label={t.search_placeholder}
-			/>
-			{#if query}
-				<button class="clear-btn" on:click={() => (query = '')} aria-label={t.search_clear}>
-					<X size={14} />
-				</button>
-			{/if}
-		</div>
-
-		<div class="filter-row">
-			<div class="filter-group" aria-label={t.filter_lang}>
-				<button
-					class="pill"
-					class:active={langFilter.includes('fr')}
-					on:click={() => {
-						toggleLang('fr')
-					}}
-					aria-pressed={langFilter.includes('fr')}
-				>
-					<img src="/flags/fr.svg" alt="" width="16" /> FR
-				</button>
-				<button
-					class="pill"
-					class:active={langFilter.includes('en')}
-					on:click={() => {
-						toggleLang('en')
-					}}
-					aria-pressed={langFilter.includes('en')}
-				>
-					<img src="/flags/gb.svg" alt="" width="16" /> EN
-				</button>
-			</div>
-
-			<div class="filter-group" aria-label={t.filter_category}>
-				{#each CATEGORY_ORDER as cat}
-					<button
-						class="pill"
-						class:active={categoryFilter.includes(cat)}
-						on:click={() => {
-							toggleCategory(cat)
-						}}
-						aria-pressed={categoryFilter.includes(cat)}
-					>
-						<svelte:component this={CATEGORIES[cat].icon} size={14} />
-						<span>{CATEGORIES[cat].label}</span>
+		<div class="filter-bar">
+			<div class="search">
+				<Search size={16} class="search-icon" />
+				<input
+					type="search"
+					placeholder={t.search_placeholder}
+					bind:value={query}
+					aria-label={t.search_placeholder}
+				/>
+				{#if query}
+					<button class="clear-btn" on:click={() => (query = '')} aria-label={t.search_clear}>
+						<X size={14} />
 					</button>
-				{/each}
-			</div>
-
-			<div class="filter-group" aria-label={t.filter_type}>
-				{#each MEDIA_TYPE_ORDER as mt}
-					<button
-						class="pill pill-type"
-						class:active={typeFilter.includes(mt)}
-						on:click={() => {
-							toggleType(mt)
-						}}
-						aria-pressed={typeFilter.includes(mt)}
-					>
-						{MEDIA_TYPE_LABELS[mt]}
-					</button>
-				{/each}
-			</div>
-		</div>
-
-		<div class="meta-row">
-			<p class="count">
-				<strong>{visibleCount}</strong>
-				{visibleCount === 1 ? t.count_singular : t.count_plural}
-				{#if hasActiveFilter}
-					<span class="count-total">{t.count_total} {totalCount}</span>
-					<button class="reset-btn" on:click={clearFilters}>{t.reset}</button>
 				{/if}
-			</p>
-			<p class="updated">{t.updated} {formatUpdated(RESOURCES_LAST_UPDATED, lang)}</p>
+			</div>
+
+			<div class="segmented" role="group" aria-label={t.filter_lang}>
+				{#each LANG_CHOICES as l}
+					<button
+						type="button"
+						class="segment"
+						class:active={langChoice === l}
+						aria-pressed={langChoice === l}
+						on:click={() => {
+							toggleLang(l)
+						}}
+					>
+						{l.toUpperCase()}
+					</button>
+				{/each}
+			</div>
+
+			<!-- Compteur compact : « 21/52 » pendant un filtre, « 52 ressources »
+			     au repos. La phrase complète est lue aux lecteurs d'écran. -->
+			<div class="count-zone">
+				<p class="count" aria-live="polite">
+					{#if hasActiveFilter}
+						<span aria-hidden="true"><strong>{visibleCount}</strong>/{totalCount}</span>
+						<span class="sr-only">
+							{visibleCount}
+							{visibleCount === 1 ? t.count_singular : t.count_plural}
+							{t.count_total}
+							{totalCount}
+						</span>
+					{:else}
+						<strong>{totalCount}</strong> {t.count_plural}
+					{/if}
+				</p>
+				{#if hasActiveFilter}
+					<button class="reset-btn" on:click={clearFilters}>
+						<X size={13} aria-hidden="true" />
+						{t.reset}
+					</button>
+				{/if}
+			</div>
+		</div>
+
+		<div class="type-row" role="group" aria-label={t.filter_type}>
+			{#each AVAILABLE_TYPES as mt}
+				{@const n = typeCounts[mt] ?? 0}
+				{@const on = typeFilter.includes(mt)}
+				<button
+					type="button"
+					class="type-chip"
+					class:active={on}
+					aria-pressed={on}
+					disabled={n === 0 && !on}
+					on:click={() => {
+						toggleType(mt)
+					}}
+				>
+					<svelte:component this={TYPE_ICONS[mt]} size={14} aria-hidden="true" />
+					<span>{MEDIA_TYPE_LABELS[mt]}</span>
+					<span class="type-chip-count">{n}</span>
+				</button>
+			{/each}
 		</div>
 	</section>
 
-	<!-- Sections -->
 	{#if visibleCount === 0}
 		<p class="empty">{t.empty}</p>
 	{/if}
 
-	{#each CATEGORY_ORDER as cat}
-		{@const items = byCategory[cat] ?? []}
-		{#if items.length > 0}
-			<section id={cat} class="res-section">
-				<header class="res-section-header">
-					<div class="section-icon" aria-hidden="true">
-						<svelte:component this={CATEGORIES[cat].icon} size="1.2em" />
-					</div>
-					<div>
-						<h2>{CATEGORIES[cat].label}</h2>
-						{#if CATEGORIES[cat].intro}
-							<p class="section-intro">{CATEGORIES[cat].intro}</p>
+	<!-- Sections en <details> natifs : accessibles au clavier sans code,
+	     contenu présent dans le HTML (référencement, Ctrl+F). -->
+	<div class="sections">
+		{#each CATEGORY_ORDER as cat}
+			{@const items = byCategory[cat] ?? []}
+			{#if !hasActiveFilter || items.length > 0}
+				<details
+					id={cat}
+					class="res-section"
+					open={isOpen(cat, hasActiveFilter, userOpen, filterClosed)}
+					on:toggle={(e) => {
+						onToggle(cat, e)
+					}}
+				>
+					<summary class="res-summary">
+						<span class="section-icon" aria-hidden="true">
+							<svelte:component this={CATEGORIES[cat].icon} size={22} />
+						</span>
+						<span class="summary-text">
+							<h2>{CATEGORIES[cat].label}</h2>
+							<span class="section-intro">{CATEGORIES[cat].intro}</span>
+						</span>
+						{#if hasActiveFilter}
+							<span class="match-badge">
+								{items.length}
+								{items.length === 1 ? t.section_match_singular : t.section_match_plural}
+							</span>
 						{/if}
-					</div>
-				</header>
+						<span class="chevron" aria-hidden="true"><ChevronDown size={18} /></span>
+					</summary>
 
-				{#each groupBySubgroup(items, cat) as group}
-					<div class="res-group">
-						{#if group.label}
-							<h3 class="res-subtitle">{group.label}</h3>
-						{/if}
-						<ul class="res-list">
-							{#each group.items as entry}
-								<li class="res-entry">
-									<a
-										class="res-card"
-										href={entry.url}
-										target={entry.internal ? undefined : '_blank'}
-										rel={entry.internal ? undefined : 'noopener noreferrer'}
-									>
-										<div class="res-card-main">
-											<div class="res-card-header">
-												<h3 class="res-title">{localized(entry.title, lang)}</h3>
-												<MoveUpRight class="res-arrow" size={16} aria-hidden="true" />
-											</div>
-											<p class="res-desc">{localized(entry.description, lang)}</p>
-										</div>
-										<div class="res-card-meta">
-											<span class="res-flags">
-												{#each entry.langs as l}
-													<span class="res-flag">
-														<img src={flagSrc(l)} alt="" aria-hidden="true" />
-														<span class="res-flag-label">{flagAlt(l)}</span>
+					<div class="res-section-body">
+						{#each groupBySubgroup(items, cat) as group}
+							<div class="res-group">
+								{#if group.label}
+									<h3 class="res-subtitle">{group.label}</h3>
+								{/if}
+								<ul class="res-list">
+									{#each group.items as entry}
+										{@const tag = langTag(entry, lang)}
+										<li class="res-entry">
+											<a
+												class="res-card"
+												href={entry.url}
+												target={entry.internal ? undefined : '_blank'}
+												rel={entry.internal ? undefined : 'noopener noreferrer'}
+											>
+												<span class="res-card-header">
+													{#if entry.logo}
+														<img
+															class="res-logo"
+															src={entry.logo}
+															alt=""
+															width="36"
+															height="36"
+															loading="lazy"
+														/>
+													{/if}
+													<h3 class="res-name">{localized(entry.title, lang)}</h3>
+												</span>
+												<p class="res-desc">{localized(entry.description, lang)}</p>
+												<p class="res-meta">
+													{#each typesOf(entry) as ty}<span>{MEDIA_TYPE_LABELS[ty]}</span>{/each}
+													{#if tag}
+														<span class="res-lang" title={langTagLabel(entry)}>
+															<span aria-hidden="true">{tag}</span>
+															<span class="sr-only">{langTagLabel(entry)}</span>
+														</span>
+													{/if}
+													{#if entry.date}<span>{displayDate(entry.date, lang)}</span>{/if}
+													<span class="res-type-icon" aria-hidden="true">
+														{#each typesOf(entry) as ty}
+															<svelte:component this={TYPE_ICONS[ty]} size={16} />
+														{/each}
 													</span>
-												{/each}
-											</span>
-											{#if entry.date}<span class="res-date">{entry.date}</span>{/if}
-										</div>
-									</a>
-								</li>
-							{/each}
-						</ul>
+												</p>
+											</a>
+										</li>
+									{/each}
+								</ul>
+							</div>
+						{/each}
 					</div>
-				{/each}
-			</section>
-		{/if}
-	{/each}
+				</details>
+			{/if}
+		{/each}
+	</div>
 
 	<!-- Bottom CTA -->
 	<section class="cta-card">
@@ -557,167 +714,260 @@
 </Page>
 
 <style>
-	/* ─── Page layout : sticky TOC on the left, content on the right ── */
+	/* Palette de la page : le bleu sombre de la marque porte la structure
+	   (en-têtes de section, titres, étiquettes), l'orange les états (survol,
+	   sélection, section ouverte). Une seule marque de survol par élément. */
 
-	/* ─── Controls ─────────────────────────────────────────── */
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* ─── En-tête compact ──────────────────────────────────── */
+	.lede-compact {
+		display: block;
+		font-size: 0.95rem;
+		font-style: italic;
+		line-height: 1.5;
+		color: var(--text-2);
+	}
+
+	:global(.ui-page-hero:has(.lede-compact)) {
+		margin-bottom: 1.5rem;
+	}
+
+	:global(.ui-page-hero:has(.lede-compact) .lede) {
+		margin-top: 0.6rem;
+	}
+
+	/* ─── Barre de filtres ─────────────────────────────────── */
 	.controls {
-		margin-bottom: 2rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.filter-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
 	}
 
 	.search {
 		position: relative;
-		margin-bottom: 0.85rem;
+		flex: 0 1 20rem;
+		min-width: 12rem;
 	}
 
 	.search :global(.search-icon) {
 		position: absolute;
-		left: 0.85rem;
+		left: 0.8rem;
 		top: 50%;
 		transform: translateY(-50%);
 		color: var(--text-secondary);
 		pointer-events: none;
 	}
 
+	.search input,
+	.segmented {
+		height: 2.5rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--bg);
+	}
+
 	.search input {
 		width: 100%;
-		padding: 0.7rem 2.25rem 0.7rem 2.4rem;
+		padding: 0 2.1rem 0 2.25rem;
 		font-family: var(--font-body);
-		font-size: 1rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		background: var(--bg);
+		font-size: 0.95rem;
 		color: var(--text);
-		transition:
-			border-color 0.18s,
-			box-shadow 0.18s;
+		transition: border-color 0.15s;
+	}
+
+	.search input:hover {
+		border-color: rgba(var(--surface-sombre-rgb), 0.35);
 	}
 
 	.search input:focus {
 		outline: none;
 		border-color: var(--brand);
-		box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.15);
+	}
+
+	/* Chrome et Safari ajoutent leur propre croix aux champs de recherche :
+	   elle doublait celle de la page. */
+	.search input::-webkit-search-cancel-button {
+		-webkit-appearance: none;
+		appearance: none;
 	}
 
 	.clear-btn {
 		position: absolute;
-		right: 0.6rem;
+		right: 0.5rem;
 		top: 50%;
 		transform: translateY(-50%);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 1.6rem;
-		height: 1.6rem;
+		width: 1.5rem;
+		height: 1.5rem;
 		border-radius: 50%;
 		border: none;
-		background: rgba(var(--ink-rgb), 0.06);
+		background: transparent;
 		color: var(--text-secondary);
 		cursor: pointer;
 	}
 
 	.clear-btn:hover {
-		background: rgba(var(--ink-rgb), 0.12);
-		color: var(--text);
-	}
-
-	:global([data-theme='dark']) .clear-btn {
-		background: rgba(var(--on-dark-rgb), 0.08);
-	}
-
-	.filter-row {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		margin-bottom: 0.75rem;
-	}
-
-	.filter-group {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-
-	.pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		padding: 0.4rem 0.75rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--border);
-		background: var(--bg);
-		color: var(--text-secondary);
-		font-family: var(--font-heading);
-		font-weight: 600;
-		font-size: 0.8rem;
-		cursor: pointer;
-		transition: all 0.15s;
-	}
-
-	.pill:hover {
-		border-color: var(--brand);
 		color: var(--accent);
 	}
 
-	.pill.active {
+	/* Langue : deux boutons à bascule */
+	.segmented {
+		display: inline-flex;
+		align-items: stretch;
+		padding: 0.2rem;
+		gap: 0.2rem;
+	}
+
+	.segment {
+		min-width: 2.6rem;
+		padding: 0 0.6rem;
+		border: none;
+		border-radius: 6px;
+		background: transparent;
+		color: var(--text-secondary);
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: 0.82rem;
+		letter-spacing: 0.03em;
+		cursor: pointer;
+		transition:
+			background 0.15s,
+			color 0.15s;
+	}
+
+	.segment:hover {
+		color: var(--text);
+		background: rgba(var(--surface-sombre-rgb), 0.08);
+	}
+
+	.segment.active {
+		background: var(--brand);
+		color: var(--on-brand);
+	}
+
+	/* Types : pastilles à bascule, choix multiple. Chacune annonce combien
+	   de ressources elle montrera avec la recherche et la langue en cours ;
+	   à zéro, elle s'éteint au lieu de disparaître, pour que la rangée ne
+	   bouge pas sous le doigt. */
+	.type-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin-top: 0.6rem;
+	}
+
+	.type-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		flex-shrink: 0;
+		height: 2rem;
+		padding: 0 0.6rem 0 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-pill);
+		background: var(--bg);
+		color: var(--text);
+		font-family: var(--font-heading);
+		font-weight: 600;
+		font-size: 0.8rem;
+		white-space: nowrap;
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			background 0.15s,
+			color 0.15s;
+	}
+
+	.type-chip :global(svg) {
+		color: var(--accent);
+	}
+
+	.type-chip:hover:not(:disabled) {
+		border-color: var(--brand);
+	}
+
+	.type-chip.active {
 		background: var(--brand);
 		border-color: var(--brand);
 		color: var(--on-brand);
 	}
 
-	.pill img {
-		display: block;
-		border-radius: 2px;
+	.type-chip.active :global(svg) {
+		color: var(--on-brand);
 	}
 
-	:global([data-theme='dark']) .pill:hover {
-		color: var(--accent);
+	.type-chip:disabled {
+		opacity: 0.4;
+		cursor: default;
 	}
 
-	.meta-row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1rem;
-		flex-wrap: wrap;
-		font-size: 0.85rem;
+	.type-chip-count {
+		font-size: 0.72rem;
+		font-weight: 700;
 		color: var(--text-secondary);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.type-chip.active .type-chip-count {
+		color: var(--on-brand-muted);
+	}
+
+	/* Compteur et Réinitialiser, au bout de la même ligne */
+	.count-zone {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-left: auto;
 	}
 
 	.count {
 		margin: 0;
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.count strong {
 		color: var(--text);
 	}
 
-	.count-total {
-		margin-left: 0.3rem;
-		opacity: 0.7;
-	}
-
 	.reset-btn {
-		margin-left: 0.5rem;
-		padding: 0.2rem 0.55rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.25rem 0.6rem;
 		font-size: 0.78rem;
 		font-family: var(--font-heading);
 		font-weight: 600;
 		background: transparent;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-pill);
-		color: var(--text-secondary);
+		color: var(--accent);
 		cursor: pointer;
-		transition: all 0.15s;
+		transition: border-color 0.15s;
 	}
 
 	.reset-btn:hover {
 		border-color: var(--brand);
-		color: var(--accent);
-	}
-
-	.updated {
-		margin: 0;
-		font-style: italic;
 	}
 
 	.empty {
@@ -726,171 +976,283 @@
 		color: var(--text-secondary);
 	}
 
-	/* ─── Sections ──────────────────────────────────────────── */
+	/* ─── Sections repliables ──────────────────────────────── */
+	/* minmax(0, 1fr) : sans cela, l'intro sur une ligne (nowrap) élargit la
+	   colonne au lieu d'être coupée par des points de suspension. */
+	.sections {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.6rem;
+	}
+
 	.res-section {
-		margin-bottom: 2.5rem;
+		min-width: 0;
+		border-radius: var(--radius-md);
+		overflow: hidden;
 		scroll-margin-top: 5rem;
 	}
 
-	.res-section-header {
+	/* En-tête en bleu sombre, dans les deux thèmes : c'est la couleur de
+	   structure de la marque. Texte blanc à 15:1, orange à 7:1. */
+	.res-summary {
 		display: flex;
-		align-items: flex-start;
-		gap: 0.85rem;
-		margin-bottom: 1.25rem;
+		align-items: center;
+		gap: 0.9rem;
+		padding: 0.9rem 1.1rem;
+		list-style: none;
+		cursor: pointer;
+		background: var(--surface-sombre);
+		color: var(--on-dark);
+		border-radius: var(--radius-md);
+		transition: box-shadow 0.15s ease;
+	}
+
+	.res-summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* Survol : un seul signe, un liseré orange. Ni fond qui change, ni
+	   soulignement. */
+	.res-summary:hover {
+		box-shadow: inset 0 0 0 2px var(--brand);
+	}
+
+	.res-section[open] > .res-summary {
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+		box-shadow: inset 0 -3px 0 var(--brand);
+	}
+
+	.res-section[open] > .res-summary:hover {
+		box-shadow:
+			inset 0 0 0 2px var(--brand),
+			inset 0 -3px 0 var(--brand);
+	}
+
+	.res-summary:focus-visible {
+		outline: 2px solid var(--brand);
+		outline-offset: 2px;
 	}
 
 	.section-icon {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 2.4rem;
-		height: 2.4rem;
-		border-radius: var(--radius-md);
-		background: var(--panneau-bg);
+		width: 2.9rem;
+		height: 2.9rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid rgba(var(--brand-rgb), 0.55);
+		background: rgba(var(--brand-rgb), 0.14);
 		color: var(--brand);
 		flex-shrink: 0;
-		margin-top: 0.15rem;
 	}
 
-	:global([data-theme='dark']) .section-icon {
-		background: rgba(var(--brand-rgb), 0.15);
-		color: var(--brand);
+	.summary-text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+		flex: 1;
+		min-width: 0;
 	}
 
-	.res-section-header h2 {
+	.res-summary h2 {
 		font-family: var(--font-heading);
 		font-weight: 700;
-		font-size: var(--pas-titre-bloc);
-		line-height: 1.2;
+		font-size: var(--pas-titre-carte);
+		line-height: 1.25;
 		margin: 0;
-		color: var(--text);
+		color: var(--on-dark);
 		letter-spacing: -0.01em;
 	}
 
+	/* Le texte d'intro tient sur une ligne : l'en-tête reste une entrée de
+	   sommaire, pas un paragraphe. Il est complet une fois la section ouverte. */
 	.section-intro {
 		font-family: var(--font-body);
-		font-size: 0.95rem;
-		line-height: 1.5;
-		color: var(--text-secondary);
-		margin: 0.35rem 0 0;
+		font-size: 0.9rem;
+		line-height: 1.45;
+		color: rgba(var(--on-dark-rgb), 0.75);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
-	.res-group {
-		margin-top: 1.5rem;
+	.res-section[open] .section-intro {
+		white-space: normal;
 	}
 
-	.res-group:first-of-type {
-		margin-top: 0;
+	.match-badge {
+		flex-shrink: 0;
+		padding: 0.15rem 0.55rem;
+		border-radius: var(--radius-pill);
+		background: rgba(var(--brand-rgb), 0.18);
+		color: var(--brand);
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: 0.78rem;
+		white-space: nowrap;
+	}
+
+	.chevron {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		border: 1px solid rgba(var(--on-dark-rgb), 0.3);
+		color: var(--on-dark);
+		transition:
+			transform 0.2s ease,
+			background 0.2s ease,
+			border-color 0.2s ease;
+	}
+
+	.res-section[open] .chevron {
+		transform: rotate(180deg);
+		background: var(--brand);
+		border-color: var(--brand);
+		color: var(--on-brand);
+	}
+
+	/* Corps de section : un fond légèrement teinté, pour que les cartes
+	   blanches s'en détachent et que la section se lise comme un bloc. */
+	.res-section-body {
+		padding: 1.1rem 1.1rem 1.25rem;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border);
+		border-top: none;
+		border-end-start-radius: var(--radius-md);
+		border-end-end-radius: var(--radius-md);
+	}
+
+	.res-section[open] > .res-section-body {
+		animation: section-in 0.22s ease-out;
+	}
+
+	@keyframes section-in {
+		from {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.res-group + .res-group {
+		margin-top: 1.4rem;
 	}
 
 	.res-subtitle {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
 		font-family: var(--font-heading);
-		font-weight: 600;
-		font-size: 0.78rem;
+		font-weight: 700;
+		font-size: 0.76rem;
 		text-transform: uppercase;
 		letter-spacing: 0.09em;
-		color: var(--text-secondary);
-		margin: 0 0 0.7rem;
+		color: var(--surface-sombre);
+		margin: 0 0 0.65rem;
 	}
 
-	/* ─── Entries ──────────────────────────────────────────── */
+	.res-subtitle::before {
+		content: '';
+		width: 1rem;
+		height: 3px;
+		border-radius: var(--radius-pill);
+		background: var(--brand);
+		flex-shrink: 0;
+	}
+
+	/* ─── Cartes ───────────────────────────────────────────── */
 	.res-list {
 		list-style: none;
 		padding: 0;
 		margin: 0;
 		display: grid;
-		gap: 0.65rem;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.6rem;
+	}
+
+	@media (min-width: 900px) {
+		.res-list {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
 	.res-entry {
 		margin: 0;
+		display: flex;
 	}
 
 	.res-card {
 		display: flex;
-		gap: 1rem;
-		align-items: flex-start;
-		justify-content: space-between;
-		padding: 1rem 1.1rem;
+		flex-direction: column;
+		gap: 0.3rem;
+		width: 100%;
+		padding: 0.9rem 1rem;
 		background: var(--bg);
 		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		text-decoration: none;
 		color: var(--text);
 		transition:
-			border-color 0.2s ease,
-			transform 0.2s ease,
-			box-shadow 0.2s ease;
+			border-color 0.15s ease,
+			box-shadow 0.15s ease,
+			transform 0.15s ease;
 	}
 
-	/* Au survol : un filet orange épais sur le bord d'attaque, et le titre se
-	   souligne. Une bordure qui change de teinte ne se voit pas assez pour
-	   dire « ceci se clique » ; le filet, lui, se lit du coin de l'œil. */
+	/* Survol : la carte se soulève vers le haut à droite, prend un filet
+	   orange épais sur son bord gauche et pose une ombre nette, sans flou, en
+	   bleu sombre : un code d'affiche, franc comme le logo. Le padding
+	   compense l'épaisseur du filet, pour que le texte ne bouge pas. */
 	.res-card:hover {
 		border-color: var(--brand);
-		border-inline-start: 3px solid var(--brand);
-		padding-inline-start: calc(1.1rem - 2px);
-		transform: translateY(-1px);
-		box-shadow: 0 4px 14px rgba(var(--ink-rgb), 0.05);
-	}
-
-	:global([data-theme='dark']) .res-card {
-		background: rgba(var(--on-dark-rgb), 0.02);
-	}
-
-	:global([data-theme='dark']) .res-card:hover {
-		box-shadow: 0 4px 14px rgba(var(--ink-rgb), 0.35);
-	}
-
-	.res-card-main {
-		flex: 1;
-		min-width: 0;
+		border-inline-start: 5px solid var(--brand);
+		padding-inline-start: calc(1rem - 4px);
+		transform: translate(2px, -3px);
+		box-shadow: -4px 4px 0 var(--surface-sombre);
 	}
 
 	.res-card-header {
 		display: flex;
 		align-items: flex-start;
-		justify-content: space-between;
 		gap: 0.6rem;
-		margin-bottom: 0.25rem;
 	}
 
-	.res-title {
-		font-family: var(--font-heading);
-		font-weight: 600;
-		font-size: 1rem;
-		line-height: 1.35;
-		margin: 0;
-		color: var(--text);
-	}
-
-	:global([data-theme='dark']) .res-title {
-		color: var(--text);
-	}
-
-	:global(.res-arrow) {
-		color: var(--text-secondary);
+	/* Logo à 36 px, plus haut que la ligne de titre (23,4 px). Les marges
+	   négatives le font déborder dans le padding du haut et dans l'espace sous
+	   le titre : dans le flux, il ne compte que pour la hauteur d'une ligne
+	   (36 − 8,4 − 4,2 = 23,4), donc la description ne descend pas. Il reste
+	   ~4 px entre le bas du logo et les lettres de la description.
+	   align-self: center le place au milieu du titre quand celui-ci tient
+	   sur plusieurs lignes (titre sur 3 lignes : logo face à la 2e). */
+	.res-logo {
+		align-self: center;
 		flex-shrink: 0;
-		margin-top: 0.15rem;
-		transition:
-			transform 0.2s ease,
-			color 0.2s ease;
+		width: 36px;
+		height: 36px;
+		margin: -8.4px 0 -4.2px;
+		border-radius: 6px;
+		object-fit: contain;
 	}
 
-	.res-card:hover .res-title {
-		text-decoration: underline;
-		text-decoration-color: var(--brand);
-		text-decoration-thickness: 0.09em;
-		text-underline-offset: 0.16em;
+	.res-name {
+		flex: 1;
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: var(--pas-titre-carte-compact);
+		line-height: 1.3;
+		margin: 0;
+		color: var(--surface-sombre);
 	}
 
-	.res-card:hover :global(.res-arrow) {
-		color: var(--accent);
-		transform: translate(2px, -2px);
-	}
-
-	/* 1 rem et non 0,95 : c'est de la prose, et les guides de typographie web
-	   s'accordent sur 16 px comme plancher du corps de texte. */
+	/* Trois lignes au plus : la carte aide à choisir, le texte complet reste
+	   dans le HTML (référencement, lecteurs d'écran). */
 	.res-desc {
 		font-family: var(--font-body);
 		font-weight: 400;
@@ -898,48 +1260,133 @@
 		line-height: 1.5;
 		color: var(--text);
 		margin: 0;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		overflow: hidden;
 	}
 
-	.res-card-meta {
+	.res-meta {
 		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 0.4rem;
-		flex-shrink: 0;
-	}
-
-	.res-flags {
-		display: inline-flex;
-		gap: 0.25rem;
-	}
-
-	.res-flag {
-		display: inline-flex;
+		flex-wrap: nowrap;
 		align-items: center;
-		gap: 0.25rem;
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		color: var(--text-secondary);
-	}
-
-	.res-flag img {
-		width: 1rem;
-		height: auto;
-		display: block;
-		border-radius: 2px;
-		box-shadow: 0 0 0 1px var(--border);
-	}
-
-	.res-flag-label {
-		display: inline-block;
-	}
-
-	.res-date {
-		font-style: italic;
-		color: var(--text-secondary);
+		gap: 0.15rem 0.45rem;
+		margin: auto 0 0;
+		padding-top: 0.35rem;
 		font-size: 0.8rem;
-		white-space: nowrap;
+		color: var(--text-secondary);
+	}
+
+	.res-meta > span + span::before {
+		content: '·';
+		margin-right: 0.45rem;
+		color: var(--text-secondary);
+	}
+
+	/* Étiquette de langue : pastille bleu sombre, lisible d'un coup d'œil. */
+	.res-lang {
+		padding: 0.05rem 0.45rem;
+		border-radius: 4px;
+		background: var(--surface-sombre);
+		color: var(--on-dark);
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: 0.72rem;
+		letter-spacing: 0.05em;
+	}
+
+	.res-meta > span.res-lang::before {
+		content: none;
+	}
+
+	/* Icône du type, calée en bas à droite : la même que sur la pastille de
+	   filtre, pour que l'œil fasse le lien. Elle tient dans la hauteur de la
+	   ligne, la carte ne grandit pas. */
+	.res-meta > span.res-type-icon {
+		display: inline-flex;
+		gap: 0.3rem;
+		margin-left: auto;
+		line-height: 0;
+		color: var(--accent);
+		transition: color 0.15s ease;
+	}
+
+	.res-meta > span.res-type-icon::before {
+		content: none;
+	}
+
+	.res-card:hover .res-type-icon {
+		color: var(--brand);
+	}
+
+	/* ─── Thème sombre ─────────────────────────────────────── */
+	/* Les surfaces passent au bleu de la marque : elles se détachent du fond
+	   gris de la page au lieu de s'y fondre. L'orange marque toujours le
+	   survol et la sélection. */
+	:global([data-theme='dark']) .search input,
+	:global([data-theme='dark']) .segmented,
+	:global([data-theme='dark']) .type-chip {
+		background: var(--surface-sombre-2);
+		border-color: rgba(var(--on-dark-rgb), 0.12);
+	}
+
+	:global([data-theme='dark']) .search input:hover {
+		border-color: rgba(var(--on-dark-rgb), 0.3);
+	}
+
+	:global([data-theme='dark']) .search input:focus,
+	:global([data-theme='dark']) .type-chip:hover:not(:disabled) {
+		border-color: var(--brand);
+	}
+
+	:global([data-theme='dark']) .type-chip.active {
+		background: var(--brand);
+		border-color: var(--brand);
+		color: var(--on-brand);
+	}
+
+	:global([data-theme='dark']) .segment:hover {
+		background: rgba(var(--brand-rgb), 0.18);
+		color: var(--text);
+	}
+
+	:global([data-theme='dark']) .segment.active {
+		background: var(--brand);
+		color: var(--on-brand);
+	}
+
+	:global([data-theme='dark']) .res-summary {
+		background: var(--surface-sombre-2);
+	}
+
+	:global([data-theme='dark']) .res-section-body {
+		background: rgba(var(--surface-sombre-rgb), 0.55);
+		border-color: rgba(var(--on-dark-rgb), 0.08);
+	}
+
+	:global([data-theme='dark']) .res-subtitle {
+		color: var(--text);
+	}
+
+	:global([data-theme='dark']) .res-card {
+		background: var(--surface-sombre-2);
+		border-color: rgba(var(--on-dark-rgb), 0.1);
+	}
+
+	/* Le bleu sombre ne se verrait pas sur le fond sombre : l'ombre y est noire. */
+	:global([data-theme='dark']) .res-card:hover {
+		border-color: var(--brand);
+		box-shadow: -4px 4px 0 rgba(var(--ink-rgb), 0.6);
+	}
+
+	:global([data-theme='dark']) .res-name {
+		color: var(--on-dark);
+	}
+
+	:global([data-theme='dark']) .res-lang {
+		background: rgba(var(--brand-rgb), 0.2);
+		color: var(--accent);
 	}
 
 	/* ─── CTA ──────────────────────────────────────────────── */
@@ -965,7 +1412,7 @@
 		font-family: var(--font-body);
 		font-size: 0.95rem;
 		color: var(--text-secondary);
-		margin: 0 0 1.25rem;
+		margin: 0 auto 1.25rem;
 		line-height: 1.55;
 	}
 
@@ -981,27 +1428,62 @@
 		font-family: var(--font-heading);
 		font-weight: 700;
 		font-size: 0.95rem;
-		transition:
-			opacity 0.18s,
-			transform 0.18s;
+		transition: background 0.15s;
 	}
 
 	.cta-btn:hover {
-		opacity: 0.9;
-		transform: translateY(-1px);
+		background: var(--brand-hover);
 	}
 
 	/* ─── Responsive ───────────────────────────────────────── */
-	@media (max-width: 640px) {
-		.res-card {
-			flex-direction: column;
-			gap: 0.65rem;
-			padding: 0.9rem 1rem;
+	/* Sous 900 px, une seule ligne qui défile au doigt plutôt que deux ou
+	   trois lignes de pastilles qui repoussent les sections. Le fondu à
+	   droite signale qu'il y a une suite. */
+	@media (max-width: 900px) {
+		.type-row {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+			mask-image: linear-gradient(to right, var(--black) 88%, transparent);
 		}
-		.res-card-meta {
-			flex-direction: row;
-			align-items: center;
-			align-self: flex-start;
+		.type-row::-webkit-scrollbar {
+			display: none;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.search {
+			flex: 1 1 100%;
+		}
+		.section-icon {
+			display: none;
+		}
+		.res-summary {
+			gap: 0.7rem;
+			padding: 0.8rem 0.9rem;
+		}
+		.section-intro {
+			white-space: normal;
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+		}
+		.res-section-body {
+			padding: 0.9rem 0.75rem 1rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.res-section[open] > .res-section-body {
+			animation: none;
+		}
+		.chevron,
+		.res-card {
+			transition: none;
+		}
+		.res-card:hover {
+			transform: none;
 		}
 	}
 </style>

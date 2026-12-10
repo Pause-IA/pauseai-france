@@ -67,6 +67,8 @@
 	   panneaux et séparateurs posés sur la surface sombre. */
 	--surface-sombre-2: rgb(34, 56, 72);
 	--brand-light: #fff5e8;
+	/* Survol des boutons pleins orange (proposition, à valider avec la charte). */
+	--brand-hover: #f7931d;
 	/* Accent de texte : l'orange profond de la marque.
 
 	   Historique de ce jeton, parce qu'il a beaucoup bougé. Il valait #a85400
