@@ -405,6 +405,34 @@ export const resources: Resource[] = [
 		subgroup: 'demarrer'
 	},
 	{
+		id: 'species-documenting-agi',
+		logo: '/logos-ressources/species.webp',
+		title: 'Species | Documenting AGI',
+		description: {
+			fr: 'Scénarios, risques et vulgarisation autour de l’AGI.',
+			en: 'Scenarios, risks and popular science around AGI.'
+		},
+		url: 'https://www.youtube.com/@AISpecies',
+		langs: ['en'],
+		category: 'comprendre',
+		type: 'video',
+		subgroup: 'demarrer'
+	},
+	{
+		id: 'ai-in-context',
+		logo: '/logos-ressources/ai-in-context.webp',
+		title: 'AI In Context',
+		description: {
+			fr: 'L’IA vulgarisée et remise en contexte, avec un focus sur les scénarios, les risques et les impacts concrets.',
+			en: 'AI explained and put in context, focusing on scenarios, risks and concrete impacts.'
+		},
+		url: 'https://www.youtube.com/@AI_In_Context',
+		langs: ['en'],
+		category: 'comprendre',
+		type: 'video',
+		subgroup: 'demarrer'
+	},
+	{
 		id: 'cais-dashboard',
 		logo: '/comprendre-le-risque/center-for-ai-safety.png',
 		title: { fr: 'Tableau de bord du CAIS', en: 'CAIS Dashboard' },
