@@ -1228,8 +1228,11 @@
 	   négatives le font déborder dans le padding du haut et dans l'espace sous
 	   le titre : dans le flux, il ne compte que pour la hauteur d'une ligne
 	   (36 − 8,4 − 4,2 = 23,4), donc la description ne descend pas. Il reste
-	   ~4 px entre le bas du logo et les lettres de la description. */
+	   ~4 px entre le bas du logo et les lettres de la description.
+	   align-self: center le place au milieu du titre quand celui-ci tient
+	   sur plusieurs lignes (titre sur 3 lignes : logo face à la 2e). */
 	.res-logo {
+		align-self: center;
 		flex-shrink: 0;
 		width: 36px;
 		height: 36px;
