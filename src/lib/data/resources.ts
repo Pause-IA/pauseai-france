@@ -633,6 +633,7 @@ export const resources: Resource[] = [
 	// ── DÉCLARATIONS ────────────────────────────────────────
 	{
 		id: 'red-lines',
+		logo: '/logos-ressources/cesia.webp',
 		title: { fr: 'Lignes Rouges pour l’IA (CeSIA)', en: 'Red Lines for AI (CeSIA)' },
 		description: {
 			fr: 'CeSIA, sept. 2025. Propositions de limites à ne pas franchir dans le développement et le déploiement des IA avancées, à destination des décideurs internationaux.',
@@ -722,6 +723,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'cesia',
+		logo: '/logos-ressources/cesia.webp',
 		title: {
 			fr: 'Centre pour la Sécurité de l’IA (CeSIA)',
 			en: 'French Center for AI Safety (CeSIA)'
