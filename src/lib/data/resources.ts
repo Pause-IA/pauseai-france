@@ -337,7 +337,7 @@ export const resources: Resource[] = [
 	{
 		id: 'rob-miles',
 		logo: '/logos-ressources/rob-miles.webp',
-		title: 'Rob Miles (YouTube)',
+		title: 'Rob Miles',
 		description: {
 			fr: 'La meilleure chaîne de vulgarisation sur l’alignement.',
 			en: 'The best popular-science channel on alignment.'
@@ -365,7 +365,7 @@ export const resources: Resource[] = [
 	{
 		id: 'the-flares',
 		logo: '/logos-ressources/the-flares.webp',
-		title: 'The Flares (YouTube)',
+		title: 'The Flares',
 		description: {
 			fr: 'Chaîne francophone sur le futur, l’IA et les risques existentiels.',
 			en: 'French-language channel on the future, AI and existential risks.'
