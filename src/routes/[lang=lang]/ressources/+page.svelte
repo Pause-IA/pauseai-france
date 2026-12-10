@@ -667,8 +667,8 @@
 															class="res-logo"
 															src={entry.logo}
 															alt=""
-															width="22"
-															height="22"
+															width="36"
+															height="36"
 															loading="lazy"
 														/>
 													{/if}
@@ -1224,12 +1224,17 @@
 		gap: 0.6rem;
 	}
 
+	/* Logo à 36 px, plus haut que la ligne de titre (23,4 px). Les marges
+	   négatives le font déborder dans le padding du haut et dans l'espace sous
+	   le titre : dans le flux, il ne compte que pour la hauteur d'une ligne
+	   (36 − 8,4 − 4,2 = 23,4), donc la description ne descend pas. Il reste
+	   ~4 px entre le bas du logo et les lettres de la description. */
 	.res-logo {
 		flex-shrink: 0;
-		width: 22px;
-		height: 22px;
-		margin-top: 0.05rem;
-		border-radius: 4px;
+		width: 36px;
+		height: 36px;
+		margin: -8.4px 0 -4.2px;
+		border-radius: 6px;
 		object-fit: contain;
 	}
 
