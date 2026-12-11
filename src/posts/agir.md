@@ -9,6 +9,7 @@ description: Les actions les plus utiles pour aider à garder l’IA sous contr�
   import { page } from '$app/stores'
   import { onMount } from 'svelte'
   import { counts } from '$lib/declaration'
+  import LumaCalendar from '$lib/components/campaign/LumaCalendar.svelte'
   $: lang = $page.params.lang ?? 'fr'
 
   // Le nombre de signataires est lu à l'affichage, jamais écrit en dur : un
@@ -94,6 +95,15 @@ Une décision politique bascule quand assez de gens la portent. Les actions qui 
     <em class="ac-why"><strong>Pourquoi :</strong> Trois heures autour d'une table font comprendre ce qu'un article ne fait pas comprendre, et les participants repartent capables de l'expliquer à leur tour.</em>
   </a>
 </div>
+
+## Les prochains événements
+
+<LumaCalendar
+  calendarId="cal-PLtig5in051g5mM"
+  title="Calendrier des événements Pause IA"
+  calendarUrl="https://luma.com/pause-ia"
+  calendarLinkLabel="Voir tous les événements sur Luma"
+/>
 
 <style>
   /* Trois cartes par ligne : la grille en auto-fill en donnait trois sur
