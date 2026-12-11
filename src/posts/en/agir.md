@@ -9,6 +9,7 @@ description: The most useful actions to help keep AI under control, from 5 minut
   import { page } from '$app/stores'
   import { onMount } from 'svelte'
   import { counts } from '$lib/declaration'
+  import LumaCalendar from '$lib/components/campaign/LumaCalendar.svelte'
   $: lang = $page.params.lang ?? 'en'
 
   // Read at display time, never hard-coded: a frozen number goes stale
@@ -93,6 +94,15 @@ A political decision turns when enough people carry it. The actions below are th
     <em class="ac-why"><strong>Why it matters:</strong> Three hours around a table make clear what an article does not, and participants leave able to explain it themselves.</em>
   </a>
 </div>
+
+## Upcoming events
+
+<LumaCalendar
+  calendarId="cal-PLtig5in051g5mM"
+  title="Pause AI events calendar"
+  calendarUrl="https://luma.com/pause-ia"
+  calendarLinkLabel="See all events on Luma"
+/>
 
 <style>
   /* Trois cartes par ligne : la grille en auto-fill en donnait trois sur
