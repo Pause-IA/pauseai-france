@@ -27,7 +27,7 @@ export interface GroupeDeReferences {
 	references: Reference[]
 }
 
-export const references: GroupeDeReferences[] = [
+const GROUPES: GroupeDeReferences[] = [
 	{
 		id: 'declarations',
 		titre: 'Déclarations et textes officiels',
@@ -191,3 +191,17 @@ export const references: GroupeDeReferences[] = [
 		]
 	}
 ]
+
+/**
+ * Les ressources en français d'abord, dans chaque thème.
+ *
+ * Demande d'Antoine : un élu ou un collaborateur ouvre deux ou trois liens,
+ * rarement douze. Si les seules sources qu'il peut lire sans effort sont en
+ * bas de la grille, elles ne seront pas ouvertes. L'ordre d'écriture ci-dessus
+ * reste celui du fond (de la source la plus officielle à la plus spécialisée)
+ * et le tri est stable : à langue égale, rien ne bouge.
+ */
+export const references: GroupeDeReferences[] = GROUPES.map((g) => ({
+	...g,
+	references: [...g.references].sort((a, b) => Number(!!b.francais) - Number(!!a.francais))
+}))

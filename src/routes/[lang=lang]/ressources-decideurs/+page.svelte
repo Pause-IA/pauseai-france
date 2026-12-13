@@ -67,8 +67,8 @@ Je souhaiterais échanger avec vous au sujet du risque de perte de contrôle de 
 
 	<p>Les ressources sont classées par thème. Chaque entrée renvoie à sa source.</p>
 	<p class="note-langue">
-		Sauf mention contraire, ces ressources sont en anglais : c’est la langue de la quasi-totalité
-		des travaux de référence sur le sujet.
+		Les ressources en français apparaissent en premier. Les autres sont en anglais, langue de la
+		quasi-totalité des travaux de référence sur le sujet.
 	</p>
 
 	{#each references as groupe (groupe.id)}
