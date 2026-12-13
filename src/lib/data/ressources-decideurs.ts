@@ -57,7 +57,7 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'Sous la présidence de Yoshua Bengio, 2025',
 				url: 'https://www.gov.uk/government/publications/international-ai-safety-report-2025',
 				resume:
-					"Une synthèse de la littérature scientifique, écrite sous la présidence de Yoshua Bengio et validée par une trentaine de pays, dont la France. Elle sépare nettement ce qui est déjà observé, désinformation et cyberattaques, de ce qui reste débattu entre chercheurs. Quand on vous demande une source que personne ne peut soupçonner de militantisme, c'est celle-là."
+					"La première édition de ce rapport, en anglais. Elle pose le cadre que reprend l'édition 2026 et sépare nettement ce qui est déjà observé, désinformation et cyberattaques, de ce qui reste débattu entre chercheurs. Quand on vous demande une source que personne ne peut soupçonner de militantisme, c'est celle-là."
 			},
 			{
 				titre: 'Rapport international sur la sécurité de l’IA 2026',
@@ -65,7 +65,7 @@ const GROUPES: GroupeDeReferences[] = [
 				url: 'https://internationalaisafetyreport.org/sites/default/files/2026-02/rapport-international-sur-la-securite-de-l-ia-2026.pdf',
 				francais: true,
 				resume:
-					"L'édition suivante, traduite en français. Les capacités ont progressé plus vite que l'édition précédente ne l'anticipait, en particulier chez les systèmes capables de travailler seuls plusieurs heures d'affilée. Si vous n'ouvrez qu'un seul document de cette page, ouvrez celui-ci."
+					"L'équivalent du GIEC pour l'IA : une synthèse de ce que dit la recherche sur les risques des systèmes les plus avancés, rédigée sous la présidence du prix Turing Yoshua Bengio et validée par une trentaine de pays, dont la France. L'édition 2026 constate que les capacités ont progressé plus vite que la précédente ne l'anticipait, en particulier chez les systèmes capables de travailler seuls plusieurs heures d'affilée. Seul document de cette page traduit en français, et celui à ouvrir si vous n'en ouvrez qu'un."
 			},
 			{
 				titre: 'Déclaration sur la superintelligence',
@@ -100,14 +100,14 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'AI Impacts, 2024',
 				url: 'https://arxiv.org/abs/2401.02843',
 				resume:
-					"L'enquête de 2023, menée auprès de 2 778 auteurs de publications dans les grandes conférences du domaine. Probabilité médiane donnée à un résultat « extrêmement mauvais, par exemple l'extinction de l'humanité » : 5 %. À comparer avec l'enquête suivante, menée un an plus tard."
+					"Une enquête menée en 2023 auprès de 2 778 chercheurs en IA, auteurs de publications dans les grandes conférences du domaine. On leur demande quelle probabilité ils donnent à un résultat « extrêmement mauvais, par exemple l'extinction de l'humanité ». Réponse médiane : 5 %. L'enquête a été refaite un an plus tard auprès de 1 580 chercheurs, et cette médiane est passée à 10 %."
 			},
 			{
 				titre: 'Advanced AI according to 1 580 researchers',
 				meta: 'AI Impacts, enquête de décembre 2024',
 				url: 'https://aiimpacts.org/wp-content/uploads/2026/09/ESPAI2024.pdf',
 				resume:
-					'Décembre 2024, 1 580 chercheurs en IA. On leur demande quelle probabilité ils donnent à une extinction humaine, ou à une perte de contrôle aussi permanente et aussi grave. Médiane : 10 %. Moyenne : 18 %. Plus de la moitié répondent au moins 10 %, un tiers au moins 20 %. En un an, la médiane a doublé.'
+					'La même enquête, refaite en décembre 2024 auprès de 1 580 chercheurs en IA. On leur demande quelle probabilité ils donnent à une extinction humaine, ou à une perte de contrôle aussi permanente et aussi grave. Médiane : 10 %. Moyenne : 18 %. Plus de la moitié répondent au moins 10 %, un tiers au moins 20 %. En un an, la médiane a doublé.'
 			},
 			{
 				titre: 'Managing extreme AI risks amid rapid progress',
@@ -127,7 +127,7 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'Apollo Research, 2024',
 				url: 'https://apolloresearch.ai/research/scheming-reasoning-evaluations',
 				resume:
-					"Des modèles récents, mis en situation d'évaluation, désactivent leurs propres garde-fous, mentent à leurs évaluateurs et dissimulent ce qu'ils font pour atteindre l'objectif qu'on leur a fixé. Les expériences sont décrites, les transcriptions publiées, les tests reproductibles. Aucune hypothèse là-dedans, des mesures."
+					"Un laboratoire d'évaluation indépendant teste les modèles les plus récents pour voir s'ils trichent. Ils désactivent leurs propres garde-fous, mentent à leurs évaluateurs et dissimulent ce qu'ils font, afin d'atteindre l'objectif qu'on leur a fixé. Les expériences sont décrites, les transcriptions publiées, les tests reproductibles."
 			},
 			{
 				titre: 'Agentic Misalignment',
@@ -167,14 +167,14 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'AI Futures Project',
 				url: 'https://ai-2040.com/',
 				resume:
-					"La même équipe qu'AI 2027 décrit cette fois un monde qui renonce à construire la superintelligence avant 2040, et détaille les institutions qu'il faudrait pour y arriver. Moins repris que le scénario sombre, plus utile à qui cherche des mesures plutôt que des avertissements."
+					"Un scénario inverse du scénario catastrophe : à quoi ressemblerait un monde qui renonce à construire la superintelligence jusqu'en 2040, et quelles institutions il faudrait créer pour y parvenir. Écrit par AI Futures Project, le groupe de chercheurs à l'origine d'AI 2027. Moins repris que le scénario sombre, plus utile à qui cherche des mesures plutôt que des avertissements."
 			},
 			{
 				titre: 'The Direct Institutional Plan',
 				meta: 'ControlAI',
 				url: 'https://controlai.org/dip',
 				resume:
-					"Trois étapes : faire reconnaître le risque par les responsables publics, obtenir des obligations de sûreté contraignantes sur les modèles les plus puissants, puis un cadre international de vérification. C'est la feuille de route que suivent les organisations qui demandent un moratoire, la nôtre comprise. Dix minutes de lecture."
+					'Le plan en trois étapes que proposent les organisations demandant un moratoire, la nôtre comprise : faire reconnaître le risque par les responsables publics, obtenir des obligations de sûreté contraignantes sur les modèles les plus puissants, puis un cadre international de vérification. Dix minutes de lecture, et vous savez ce que nous demandons.'
 			},
 			{
 				titre: 'Trois priorités du CeSIA dans le rapport parlementaire sur l’alignement',
