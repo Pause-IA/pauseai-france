@@ -107,7 +107,7 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'AI Impacts, enquête de décembre 2024',
 				url: 'https://aiimpacts.org/wp-content/uploads/2026/09/ESPAI2024.pdf',
 				resume:
-					'La même enquête, refaite en décembre 2024 auprès de 1 580 chercheurs en IA. On leur demande quelle probabilité ils donnent à une extinction humaine, ou à une perte de contrôle aussi permanente et aussi grave. Médiane : 10 %. Moyenne : 18 %. Plus de la moitié répondent au moins 10 %, un tiers au moins 20 %. En un an, la médiane a doublé.'
+					"L'enquête de référence sur ce que pensent les chercheurs en IA, refaite en décembre 2024 auprès de 1 580 d'entre eux. On leur demande quelle probabilité ils donnent à une extinction humaine, ou à une perte de contrôle aussi permanente et aussi grave. Médiane : 10 %. Moyenne : 18 %. Plus de la moitié répondent au moins 10 %, un tiers au moins 20 %. En un an, la médiane a doublé."
 			},
 			{
 				titre: 'Managing extreme AI risks amid rapid progress',
