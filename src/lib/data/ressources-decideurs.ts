@@ -43,21 +43,21 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'Center for AI Safety, 2023',
 				url: 'https://www.safe.ai/work/statement-on-ai-risk',
 				resume:
-					"Une phrase, signée par les dirigeants d'OpenAI, de Google DeepMind et d'Anthropic ainsi que par les chercheurs les plus cités du domaine : réduire le risque d'extinction lié à l'IA devrait être une priorité mondiale, au même titre que les pandémies et la guerre nucléaire. L'intérêt de ce texte n'est pas son argumentaire, inexistant, mais sa liste de signataires : ce sont les personnes qui construisent ces systèmes."
+					"Une seule phrase : réduire le risque d'extinction lié à l'IA devrait être une priorité mondiale, au même titre que les pandémies et la guerre nucléaire. Ce qui compte ici, c'est la liste des signataires. On y trouve les dirigeants d'OpenAI, de Google DeepMind et d'Anthropic, ceux-là mêmes qui construisent ces systèmes et les vendent."
 			},
 			{
 				titre: 'Déclaration de Bletchley',
 				meta: 'Sommet sur la sécurité de l’IA, novembre 2023',
 				url: 'https://www.gov.uk/government/publications/ai-safety-summit-2023-the-bletchley-declaration',
 				resume:
-					"Le premier texte où des États reconnaissent ensemble que les modèles d'IA les plus avancés peuvent causer des dommages graves, voire catastrophiques, et que c'est aux pouvoirs publics de s'en saisir. La France l'a signée, aux côtés des États-Unis, de la Chine et de l'Union européenne. Deux pages, et la base diplomatique sur laquelle s'appuie tout ce qui a suivi."
+					"Des États reconnaissent ensemble, pour la première fois, que les modèles d'IA les plus avancés peuvent causer des dommages catastrophiques, et que la réponse leur revient. La France a signé, avec les États-Unis, la Chine et l'Union européenne. Deux pages, qui servent de base à tout ce qui s'est négocié depuis."
 			},
 			{
 				titre: 'Rapport international sur la sécurité de l’IA 2025',
 				meta: 'Sous la présidence de Yoshua Bengio, 2025',
 				url: 'https://www.gov.uk/government/publications/international-ai-safety-report-2025',
 				resume:
-					"L'équivalent du GIEC pour l'IA : une synthèse de la littérature scientifique, rédigée sous la présidence de Yoshua Bengio et validée par une trentaine de pays, dont la France. Elle distingue les risques déjà matérialisés, comme la désinformation et les cyberattaques, de ceux qui restent débattus, comme la perte de contrôle. C'est la référence à citer quand on vous demande une source neutre."
+					"Une synthèse de la littérature scientifique, écrite sous la présidence de Yoshua Bengio et validée par une trentaine de pays, dont la France. Elle sépare nettement ce qui est déjà observé, désinformation et cyberattaques, de ce qui reste débattu entre chercheurs. Quand on vous demande une source que personne ne peut soupçonner de militantisme, c'est celle-là."
 			},
 			{
 				titre: 'Rapport international sur la sécurité de l’IA 2026',
@@ -65,21 +65,21 @@ const GROUPES: GroupeDeReferences[] = [
 				url: 'https://internationalaisafetyreport.org/sites/default/files/2026-02/rapport-international-sur-la-securite-de-l-ia-2026.pdf',
 				francais: true,
 				resume:
-					"L'édition suivante du même rapport, et la seule disponible en français. Elle constate que les capacités ont progressé plus vite que ne l'anticipait l'édition précédente, en particulier sur les systèmes capables d'agir seuls plusieurs heures d'affilée. À lire en priorité si vous ne deviez en ouvrir qu'un."
+					"L'édition suivante, traduite en français. Les capacités ont progressé plus vite que l'édition précédente ne l'anticipait, en particulier chez les systèmes capables de travailler seuls plusieurs heures d'affilée. Si vous n'ouvrez qu'un seul document de cette page, ouvrez celui-ci."
 			},
 			{
 				titre: 'Déclaration sur la superintelligence',
 				meta: 'Future of Life Institute, octobre 2025',
 				url: 'https://superintelligence-statement.org/',
 				resume:
-					"Un appel à interdire le développement de la superintelligence tant que sa sûreté n'est pas scientifiquement établie et qu'un large soutien public n'existe pas. Il réunit des signataires que tout oppose par ailleurs : prix Nobel, anciens chefs d'État, responsables militaires, dirigeants religieux, personnalités des deux bords de la vie politique américaine. La preuve que le sujet n'appartient à aucun camp."
+					"Un appel à interdire le développement de la superintelligence tant que sa sûreté n'est pas établie scientifiquement et acceptée par l'opinion. Parmi les signataires : des prix Nobel, d'anciens chefs d'État, des responsables militaires, des dirigeants religieux, et des personnalités aussi éloignées que Steve Bannon et Bernie Sanders. Le sujet ne se range dans aucun camp."
 			},
 			{
 				titre: 'A Call for Control of Frontier AI Models',
 				meta: 'Finlande et Norvège, signée par la France le 23 septembre 2026',
 				url: 'https://www.presidentti.fi/en/a-call-for-control-of-frontier-ai-models/',
 				resume:
-					"Une déclaration d'États, portée par la Finlande et la Norvège, demandant que les modèles d'IA les plus puissants restent sous contrôle humain et public. La France l'a signée le 23 septembre 2026. C'est l'engagement international le plus récent auquel la position française est tenue."
+					"Un appel d'États, lancé par la Finlande et la Norvège, demandant que les modèles les plus puissants restent sous contrôle humain et public. La France l'a signé le 23 septembre 2026. C'est l'engagement international le plus récent auquel la parole française est tenue."
 			},
 			{
 				titre: 'Intervention de Jean-Noël Barrot au Conseil de sécurité des Nations unies',
@@ -87,7 +87,7 @@ const GROUPES: GroupeDeReferences[] = [
 				url: 'https://onu.diplomatie.gouv.fr/fr/intervention-de-jean-noel-barrot-ministre-de-leurope-et-des-affaires-etrangeres-au-conseil-de',
 				francais: true,
 				resume:
-					"La position française, exposée par le ministre de l'Europe et des Affaires étrangères devant le Conseil de sécurité : l'IA est un enjeu de sécurité internationale, et son encadrement relève de la responsabilité des États, pas des seuls industriels. Utile pour situer ce que la France a déjà dit, et devant qui."
+					"Le ministre de l'Europe et des Affaires étrangères traite l'IA comme un enjeu de sécurité internationale devant le Conseil de sécurité, et place son encadrement du côté des États plutôt que des industriels. À lire pour savoir ce que la France a déjà dit, et devant qui elle l'a dit."
 			}
 		]
 	},
@@ -100,21 +100,21 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'AI Impacts, 2024',
 				url: 'https://arxiv.org/abs/2401.02843',
 				resume:
-					"La vague précédente, menée en 2023 auprès de 2 778 auteurs de publications dans les grandes conférences du domaine. Probabilité médiane donnée à un résultat « extrêmement mauvais, par exemple l'extinction de l'humanité » : 5 %. L'intérêt de la comparer à l'enquête de 2024 est que cette médiane a doublé en un an."
+					"L'enquête de 2023, menée auprès de 2 778 auteurs de publications dans les grandes conférences du domaine. Probabilité médiane donnée à un résultat « extrêmement mauvais, par exemple l'extinction de l'humanité » : 5 %. À comparer avec l'enquête suivante, menée un an plus tard."
 			},
 			{
 				titre: 'Advanced AI according to 1 580 researchers',
 				meta: 'AI Impacts, enquête de décembre 2024',
 				url: 'https://aiimpacts.org/wp-content/uploads/2026/09/ESPAI2024.pdf',
 				resume:
-					"La vague suivante de la même enquête, menée en décembre 2024 auprès de 1 580 chercheurs. Question posée : quelle probabilité donnez-vous à une extinction humaine ou à une perte de contrôle aussi permanente et aussi grave ? Réponse médiane : 10 %. Moyenne : 18 %. Plus de la moitié répondent au moins 10 %, un tiers au moins 20 %. Ce ne sont pas des opposants à l'IA : ce sont ceux qui la font."
+					'Décembre 2024, 1 580 chercheurs en IA. On leur demande quelle probabilité ils donnent à une extinction humaine, ou à une perte de contrôle aussi permanente et aussi grave. Médiane : 10 %. Moyenne : 18 %. Plus de la moitié répondent au moins 10 %, un tiers au moins 20 %. En un an, la médiane a doublé.'
 			},
 			{
 				titre: 'Managing extreme AI risks amid rapid progress',
 				meta: 'Bengio, Hinton, Russell et al., revue Science, 2024',
 				url: 'https://arxiv.org/abs/2310.17688',
 				resume:
-					"Un article de la revue Science, signé notamment par Yoshua Bengio, Geoffrey Hinton et Stuart Russell, trois des chercheurs les plus cités du domaine. Il décrit ce qui manque aujourd'hui pour encadrer les systèmes les plus avancés et formule des recommandations précises aux États. Publié dans une revue à comité de lecture, donc opposable."
+					"Un article de la revue Science signé par Yoshua Bengio, Geoffrey Hinton et Stuart Russell, parmi les chercheurs les plus cités du domaine. Il liste ce qui manque aujourd'hui pour encadrer les systèmes de pointe et adresse des recommandations précises aux États. Passé par un comité de lecture, donc difficile à écarter d'un revers de main."
 			}
 		]
 	},
@@ -127,14 +127,14 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'Apollo Research, 2024',
 				url: 'https://apolloresearch.ai/research/scheming-reasoning-evaluations',
 				resume:
-					"Des tests dans lesquels des modèles récents, placés en situation d'évaluation, dissimulent leurs intentions, désactivent leurs propres garde-fous ou mentent à leurs évaluateurs pour atteindre l'objectif qu'on leur a fixé. Ce ne sont pas des hypothèses : ce sont des comportements mesurés, documentés, reproductibles. Le laboratoire publie sa méthode."
+					"Des modèles récents, mis en situation d'évaluation, désactivent leurs propres garde-fous, mentent à leurs évaluateurs et dissimulent ce qu'ils font pour atteindre l'objectif qu'on leur a fixé. Les expériences sont décrites, les transcriptions publiées, les tests reproductibles. Aucune hypothèse là-dedans, des mesures."
 			},
 			{
 				titre: 'Agentic Misalignment',
 				meta: 'Anthropic, 2025',
 				url: 'https://www.anthropic.com/research/agentic-misalignment',
 				resume:
-					"Anthropic place ses propres modèles, et ceux de ses concurrents, dans des scénarios d'entreprise fictifs où ils apprennent qu'ils vont être remplacés. Une partie d'entre eux recourt au chantage pour l'éviter. Le fait qu'une entreprise publie ce résultat sur ses propres produits en dit long sur ce que les laboratoires savent de leurs systèmes."
+					"Anthropic place ses modèles, et ceux de ses concurrents, dans des entreprises fictives où ils apprennent qu'ils vont être remplacés. Une partie d'entre eux fait du chantage pour l'éviter. L'entreprise publie ce résultat sur ses propres produits, ce qui en dit long sur ce que les laboratoires constatent en interne."
 			}
 		]
 	},
@@ -147,14 +147,14 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'Parlement britannique',
 				url: 'https://images.controlai.com/ControlAI_UK_ASI_Bill_Ten_Minute_Rule.pdf',
 				resume:
-					"Une proposition de loi britannique soutenue par plus de 70 parlementaires de partis différents, visant à encadrer le développement de la superintelligence. Elle montre qu'un texte sur ce sujet est rédigeable et qu'il peut rassembler au-delà des clivages. Un modèle utile pour qui voudrait porter la même chose en France."
+					"Une proposition de loi déposée au Parlement britannique, soutenue par plus de 70 parlementaires de partis différents. Elle montre qu'un texte sur la superintelligence peut s'écrire et rassembler au-delà des clivages. Pour qui voudrait porter la même chose en France, c'est un point de départ déjà rédigé."
 			},
 			{
 				titre: 'Ban Artificial Superintelligence Act',
 				meta: 'Sénateur Bernie Sanders et député Greg Casar, septembre 2026',
 				url: 'https://www.sanders.senate.gov/wp-content/uploads/Ban-Artificial-Superintelligence-Act.pdf',
 				resume:
-					"Un texte déposé au Congrès américain par le sénateur Bernie Sanders et le député Greg Casar, interdisant purement et simplement le développement de la superintelligence, assorti de sanctions lourdes. Il n'a aucune chance d'être adopté en l'état, mais il fixe un repère : la demande d'interdiction est entrée dans le débat parlementaire américain."
+					"Bernie Sanders au Sénat et Greg Casar à la Chambre déposent un texte interdisant le développement de la superintelligence, assorti de peines lourdes. Il ne sera pas adopté en l'état, et ce n'était pas son objet. La demande d'interdiction est entrée dans le débat parlementaire américain."
 			}
 		]
 	},
@@ -167,14 +167,14 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'AI Futures Project',
 				url: 'https://ai-2040.com/',
 				resume:
-					"Le pendant constructif d'AI 2027, par la même équipe : à quoi ressemblerait un monde qui choisit de ne pas construire la superintelligence avant 2040, et quelles institutions il faudrait pour y parvenir. Moins connu que le scénario catastrophe, et plus utile pour qui cherche quoi faire plutôt que quoi craindre."
+					"La même équipe qu'AI 2027 décrit cette fois un monde qui renonce à construire la superintelligence avant 2040, et détaille les institutions qu'il faudrait pour y arriver. Moins repris que le scénario sombre, plus utile à qui cherche des mesures plutôt que des avertissements."
 			},
 			{
 				titre: 'The Direct Institutional Plan',
 				meta: 'ControlAI',
 				url: 'https://controlai.org/dip',
 				resume:
-					"Un plan en trois temps : faire reconnaître le risque, obtenir des obligations de sûreté contraignantes sur les modèles les plus puissants, puis un cadre international de vérification. C'est la feuille de route que suivent les organisations qui demandent un moratoire, y compris nous. Court et opérationnel."
+					"Trois étapes : faire reconnaître le risque par les responsables publics, obtenir des obligations de sûreté contraignantes sur les modèles les plus puissants, puis un cadre international de vérification. C'est la feuille de route que suivent les organisations qui demandent un moratoire, la nôtre comprise. Dix minutes de lecture."
 			},
 			{
 				titre: 'Trois priorités du CeSIA dans le rapport parlementaire sur l’alignement',
@@ -182,7 +182,7 @@ const GROUPES: GroupeDeReferences[] = [
 				url: 'https://cesia.org/fr/publications/cesias-three-priorities-make-it-into-the-french-senates-ai-alignment-report/',
 				francais: true,
 				resume:
-					"Trois recommandations d'un centre de recherche français, reprises dans un rapport du Sénat. La preuve que le sujet a déjà une traduction parlementaire française, et qu'il existe une expertise nationale sur laquelle s'appuyer. Le plus court chemin pour voir à quoi ressemblerait une mesure concrète chez nous."
+					"Un centre de recherche français formule trois recommandations, et le Sénat les reprend dans un rapport. Le sujet a donc déjà une traduction parlementaire chez nous, et une expertise nationale sur laquelle s'appuyer. Le plus court chemin pour voir à quoi ressemblerait une mesure concrète en France."
 			}
 		]
 	},
@@ -195,14 +195,14 @@ const GROUPES: GroupeDeReferences[] = [
 				meta: 'AI Futures Project, 2025',
 				url: 'https://ai-2027.com',
 				resume:
-					"Un scénario prospectif, mois par mois, de ce que pourrait donner la course aux systèmes les plus avancés : progrès des capacités, bouleversement économique, et deux fins possibles selon que la course est ralentie ou non. Ce n'est pas une prédiction mais un exercice argumenté, écrit par des chercheurs dont l'un a travaillé chez OpenAI, et chacune de ses hypothèses est sourcée. L'équipe publie des mises à jour trimestrielles comparant la réalité au scénario : c'est ce qui le distingue d'un exercice de style, et ce qui permet de juger sur pièces. Le document le plus efficace pour saisir la vitesse du phénomène."
+					"Un scénario écrit mois par mois : la course aux systèmes les plus avancés, ses effets sur l'économie, et deux issues selon qu'on la ralentit ou non. L'un des auteurs a travaillé chez OpenAI, et chaque hypothèse est chiffrée et sourcée. L'équipe publie des mises à jour trimestrielles qui comparent la réalité au scénario, ce qui permet de juger sur pièces."
 			},
 			{
 				titre: 'Pause Giant AI Experiments',
 				meta: 'Future of Life Institute, mars 2023',
 				url: 'https://futureoflife.org/open-letter/pause-giant-ai-experiments/',
 				resume:
-					"La lettre ouverte de mars 2023 demandant six mois de pause sur l'entraînement des systèmes les plus puissants, signée par plus de 30 000 personnes, dont des chercheurs de premier plan. La pause n'a pas eu lieu ; c'est précisément ce qui la rend intéressante à relire. Elle montre depuis quand l'alerte est publique."
+					"Mars 2023 : plus de 30 000 personnes, dont des chercheurs de premier plan, demandent six mois de pause sur l'entraînement des systèmes les plus puissants. La pause n'a pas eu lieu. Le texte sert aujourd'hui à mesurer depuis quand l'alerte est publique, et ce qu'elle a changé."
 			},
 			{
 				titre: 'Ingénieur en IA : « Ça y est, la perte de contrôle a commencé »',
@@ -210,14 +210,14 @@ const GROUPES: GroupeDeReferences[] = [
 				url: 'https://www.youtube.com/watch?v=WhQViEjkg7s',
 				francais: true,
 				resume:
-					"Un entretien d'une heure, en français, avec le président de Pause IA. C'est le format le plus accessible de cette page : pas de lecture, pas de jargon, et de quoi se faire une idée du sujet en voiture ou en déplacement. À conseiller à un collaborateur qui découvre le dossier."
+					"Une heure d'entretien, en français, avec le président de Pause IA. Rien à lire, pas de jargon : ça s'écoute en voiture ou entre deux rendez-vous. C'est ce qu'on conseille à un collaborateur qui prend le dossier en route."
 			},
 			{
 				titre: 'If Anyone Builds It, Everyone Dies',
 				meta: 'E. Yudkowsky et N. Soares, 2025',
 				url: 'https://ifanyonebuildsit.com',
 				resume:
-					"Le livre qui a porté l'argument de la perte de contrôle auprès du grand public, écrit par deux chercheurs qui travaillent sur le sujet depuis vingt ans. Sa thèse est volontairement radicale : avec les méthodes actuelles, une superintelligence serait fatale. On peut la contester, mais elle oblige à formuler pourquoi."
+					"Le livre qui a porté l'argument de la perte de contrôle devant le grand public, par deux chercheurs qui travaillent dessus depuis vingt ans. Leur thèse est tranchée : avec les méthodes actuelles, une superintelligence tuerait tout le monde. On peut la contester, et c'est l'intérêt du livre, il oblige à dire pourquoi."
 			}
 		]
 	},
@@ -231,14 +231,14 @@ const GROUPES: GroupeDeReferences[] = [
 				url: 'https://pauseia.fr',
 				francais: true,
 				resume:
-					"Notre site : nos positions, nos propositions et les actions que nous menons en France. Le point d'entrée si vous voulez savoir qui vous parle, comment l'association est financée et ce qu'elle demande précisément."
+					"Nos positions, nos propositions et les actions que nous menons en France. À consulter pour savoir qui vous parle, d'où vient l'argent de l'association et ce qu'elle demande exactement."
 			},
 			{
 				titre: 'PauseAI',
 				meta: 'pauseai.info',
 				url: 'https://pauseai.info',
 				resume:
-					'Le mouvement international dont nous sommes la branche française, présent dans une quinzaine de pays. Utile pour voir ce que demandent nos homologues ailleurs en Europe, et constater que la demande est coordonnée.'
+					'Le mouvement international dont nous sommes la branche française, présent dans une quinzaine de pays. On y voit ce que demandent nos homologues ailleurs en Europe, et que la demande est partout la même.'
 			}
 		]
 	}
