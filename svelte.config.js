@@ -62,6 +62,9 @@ const config = {
 							'/fr/guide-sensibilisation',
 							'/en/guide-sensibilisation',
 							'/fr/guide-court',
+							// Prise de rendez-vous d'accueil : on y arrive par le lien de
+							// l'e-mail de bienvenue, ou depuis le formulaire après envoi.
+							'/fr/rejoindre/rendez-vous',
 							// Vitrine des modèles de page : interne, hors menu comme le plan
 							// du site, donc invisible au robot d'exploration.
 							'/fr/modeles',
