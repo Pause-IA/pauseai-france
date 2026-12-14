@@ -4,8 +4,9 @@
 	import UnderlinedTitle from '$components/UnderlinedTitle.svelte'
 	import Button from '$components/Button.svelte'
 	import Accordion from '$components/Accordion.svelte'
+	import Discord from '$components/icons/discord.svelte'
 	import OnboardingForm from '$components/onboarding/OnboardingForm.svelte'
-	import { MapPin, MessageSquare, UserCheck, Users, Zap } from 'lucide-svelte'
+	import { MapPin, UserCheck, Users, Zap } from 'lucide-svelte'
 	import { getT } from '$lib/i18n'
 	import type { PageData } from './$types'
 
@@ -194,12 +195,13 @@
 		<OnboardingForm titre="Vos coordonnées" {lang} />
 
 		<!-- Le formulaire demande un nom, une adresse et une ville. Qui veut
-		     d’abord regarder sans rien donner n’a plus de porte : ce lien est la
-		     marche la plus basse de la page, il reste. -->
+		     seulement voir à quoi ressemble l’association n’a plus de porte :
+		     ce lien est la marche la plus basse de la page, il reste. -->
 		<p class="discord-direct">
-			<MessageSquare size="1em" aria-hidden="true" />
-			Vous préférez commencer par observer ?
-			<a href="https://discord.gg/vyXGd7AeGc">Rejoignez le Discord</a>, sans rien remplir.
+			<a href="https://discord.gg/vyXGd7AeGc">
+				<Discord />
+				Rejoindre le Discord directement
+			</a>
 		</p>
 
 		<section class="autres">
@@ -386,18 +388,24 @@
 	   doit rester disponible sans concurrencer le formulaire, qui est l'action
 	   principale de la page. */
 	.discord-direct {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
 		margin: 1.25rem 0 0;
-		font-size: 0.95rem;
-		color: var(--text-2);
 	}
 
 	.discord-direct a {
-		color: var(--accent);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.95rem;
 		font-weight: 600;
+		color: var(--accent);
+	}
+
+	/* Le logo est servi en SVG sans dimension : sans cette règle il prend la
+	   largeur du conteneur. */
+	.discord-direct a :global(svg) {
+		width: 1.15em;
+		height: 1.15em;
+		fill: currentColor;
 	}
 
 	.difference {
