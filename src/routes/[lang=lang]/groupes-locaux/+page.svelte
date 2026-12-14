@@ -297,21 +297,39 @@
 		{:else}
 			<div class="map-placeholder" aria-hidden="true"></div>
 		{/if}
-		<!-- La même information que la carte, en texte : on n'a pas à explorer
-		     pour trouver l'adresse de sa ville, ça marche sans JavaScript, et
-		     les lecteurs d'écran y accèdent. Replié par défaut : ce qu'on veut
-		     comprendre d'abord, c'est comment marchent les groupes locaux, pas
-		     le détail des seize adresses. Le nombre de villes est dans le titre
-		     pour qu'on sache ce qu'il y a dedans avant d'ouvrir. -->
+	</section>
+
+	<!-- Le formulaire d’arrivée (voir OnboardingForm) remplace le
+	     formulaire Notion « Inscriptions aux groupes locaux ». Son bloc porte
+	     l’ancre #inscription : les bulles « S’inscrire » de la carte y mènent,
+	     ville présélectionnée (?ville=…#inscription). -->
+	<section class="cta-section">
+		<p class="explication">
+			Indiquez votre ville, même s’il n’y a pas de groupe près de chez vous. Nous vous mettrons en
+			contact avec les bénévoles les plus proches, ou nous vous aiderons à lancer un groupe.
+		</p>
+		<OnboardingForm titre="Rejoindre un groupe local" {lang} />
+
+		<!-- Sous le formulaire, et non au-dessus : qui veut devenir bénévole
+		     passe par le formulaire, qui est au-dessus et plus visible. Cette
+		     liste sert aux autres demandes, une conférence, une question, la
+		     presse, pour lesquelles remplir quatre étapes n'a pas de sens.
+		     Elle marche aussi sans JavaScript, là où la carte n'affiche rien,
+		     et les lecteurs d'écran y accèdent. Repliée par défaut. -->
 		<details class="depliable adresses">
 			<summary>
 				<h3>
 					{isEn
-						? `Contact a local group by email (${sortedGroups.length} cities)`
-						: `Écrire à un groupe local par courriel (${sortedGroups.length} villes)`}
+						? `Write directly to a local group (${sortedGroups.length} cities)`
+						: `Écrire directement à un groupe local (${sortedGroups.length} villes)`}
 				</h3>
 			</summary>
 
+			<p class="adresses-note">
+				{isEn
+					? 'For a question, a talk proposal or a press enquiry. To become a volunteer, the form above is quicker.'
+					: 'Pour une question, une proposition de conférence ou une demande de presse. Pour devenir bénévole, le formulaire ci-dessus est plus rapide.'}
+			</p>
 			<ul
 				class="city-list"
 				aria-label={isEn ? 'Contact a local group' : 'Contacter un groupe local'}
@@ -334,18 +352,6 @@
 				{/each}
 			</ul>
 		</details>
-	</section>
-
-	<!-- Le formulaire d’arrivée (voir OnboardingForm) remplace le
-	     formulaire Notion « Inscriptions aux groupes locaux ». Son bloc porte
-	     l’ancre #inscription : les bulles « S’inscrire » de la carte y mènent,
-	     ville présélectionnée (?ville=…#inscription). -->
-	<section class="cta-section">
-		<p class="explication">
-			Indiquez votre ville, même s’il n’y a pas de groupe près de chez vous. Nous vous mettrons en
-			contact avec les bénévoles les plus proches, ou nous vous aiderons à lancer un groupe.
-		</p>
-		<OnboardingForm titre="Rejoindre un groupe local" {lang} />
 		<SoutenirAdhesion />
 	</section>
 
@@ -1331,6 +1337,75 @@
 	/* ── CTA cards ────────────────────────────────────────────────────── */
 
 	/* Le formulaire, centré et borné à la largeur de lecture. */
+	.city-list {
+		list-style: none;
+		padding: 0;
+		margin: 0.9rem 0 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+		gap: 0.45rem;
+	}
+	/* Une ligne par ville : l'adresse dit déjà le nom de la ville, le répéter
+	   en titre doublait la hauteur du bloc pour rien. La pastille ronde reprend
+	   la légende de la carte (pleine = groupe actif, creuse = en création). */
+	.city-chip {
+		position: relative;
+		display: flex;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border);
+		background: var(--bg-card);
+		transition:
+			border-color 0.15s ease,
+			box-shadow 0.15s ease;
+	}
+	.city-chip:focus-within {
+		border-color: var(--brand);
+		box-shadow: var(--shadow-card);
+	}
+	.city-chip a {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex: 1;
+		min-inline-size: 0;
+		padding: 0.4rem 0.7rem;
+		color: var(--text);
+		text-decoration: none;
+	}
+	.city-chip.forming .city-dot {
+		background: transparent;
+		border: 2px solid var(--brand);
+		opacity: 0.65;
+	}
+	.city-chip:hover .city-mail {
+		color: var(--accent);
+		text-decoration-thickness: 0.14em;
+	}
+	.city-dot {
+		flex: none;
+		inline-size: 0.5rem;
+		block-size: 0.5rem;
+		border-radius: var(--radius-pill);
+		background: var(--brand);
+	}
+	.city-mail {
+		overflow: hidden;
+		font-size: 0.85rem;
+		color: var(--text);
+		text-overflow: ellipsis;
+		text-decoration: underline;
+		text-decoration-color: var(--brand);
+		text-decoration-thickness: 0.09em;
+		text-underline-offset: 0.16em;
+		white-space: nowrap;
+	}
+
+	.adresses-note {
+		margin: 0 0 1rem;
+		font-size: 0.9rem;
+		color: var(--text-2);
+	}
+
 	.cta-section {
 		max-inline-size: var(--width-text);
 		margin: 0 auto 4rem;
