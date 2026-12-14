@@ -35,15 +35,16 @@
 		{/if}
 	</svelte:fragment>
 
-	<!-- Collecte Dift, bloc temporaire. À RETIRER LE 14 DÉCEMBRE 2026 :
-	     supprimer ce paragraphe et la règle .collecte plus bas. Les dons ne sont
-	     doublés que jusqu'au 13 au soir ; laissé en place après, ce bloc promet
-	     quelque chose qui n'existe plus.
+	<!-- Collecte Dift, bloc temporaire. À RETIRER LE 1er JANVIER 2027 :
+	     supprimer ce paragraphe et la règle .collecte plus bas. La collecte,
+	     d'abord prévue jusqu'au 13 décembre, est prolongée jusqu'au 31 : il
+	     reste de quoi doubler les dons. Laissé en place après le 31, ce bloc
+	     promet quelque chose qui n'existe plus.
 	     Une ligne, pas un panneau : la page en a déjà deux (l'avantage fiscal et
 	     les deux moyens de don). Un troisième encadré à filet orange juste
 	     au-dessus du premier les faisait se concurrencer. -->
 	<p class="collecte">
-		<Badge size="sm">{lang === 'en' ? 'Until 13 December' : "Jusqu'au 13 décembre"}</Badge>
+		<Badge size="sm">{lang === 'en' ? 'Until 31 December' : "Jusqu'au 31 décembre"}</Badge>
 		{#if lang === 'en'}
 			<span
 				><strong>Your donation is doubled</strong> by a group of patrons, up to €7,000.
