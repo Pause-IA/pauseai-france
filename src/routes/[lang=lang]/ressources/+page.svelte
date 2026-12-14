@@ -720,8 +720,8 @@
 	   tokens d'app.css, les mêmes formes que les briques partagées (Card,
 	   FilterChips, Badge, Bandeau), et aucune règle propre au mode sombre —
 	   les tokens s'en chargent. L'orange porte les états (survol, sélection,
-	   section ouverte) ; le bleu sombre, couleur des bandeaux, ne sert qu'à
-	   l'en-tête de la section ouverte. */
+	   section ouverte) ; le bleu sombre, couleur des bandeaux, ne sert qu'aux
+	   en-têtes de section. */
 
 	.sr-only {
 		position: absolute;
@@ -964,11 +964,13 @@
 		gap: 0.75rem;
 	}
 
-	/* Section fermée : une Card de la charte (fond --bg-card, bordure,
-	   --radius-lg, --shadow-card ; au survol, filet orange et --shadow-raised). */
+	/* Section : forme de Card (--radius-lg, --shadow-card ; au survol, filet
+	   orange et --shadow-raised). Son en-tête est un bandeau de la charte
+	   (--surface-sombre, texte --on-dark), ouvert ou fermé : fixe dans les
+	   deux thèmes, comme la brique Bandeau. */
 	.res-section {
 		min-width: 0;
-		border: 1px solid var(--border);
+		border: 1px solid var(--surface-sombre);
 		border-radius: var(--radius-lg);
 		background: var(--bg-card);
 		box-shadow: var(--shadow-card);
@@ -991,7 +993,8 @@
 		padding: 0.9rem 1.1rem;
 		list-style: none;
 		cursor: pointer;
-		transition: background 0.15s ease;
+		background: var(--surface-sombre);
+		color: var(--on-dark);
 	}
 
 	.res-summary::-webkit-details-marker {
@@ -1003,16 +1006,8 @@
 		outline-offset: -2px;
 	}
 
-	/* Section ouverte : son en-tête devient un bandeau de la charte
-	   (--surface-sombre, texte --on-dark, filet orange). Fixe dans les deux
-	   thèmes, comme Bandeau. */
-	.res-section[open] {
-		border-color: var(--surface-sombre);
-	}
-
+	/* Section ouverte : le filet orange du bandeau, sous l'en-tête. */
 	.res-section[open] > .res-summary {
-		background: var(--surface-sombre);
-		color: var(--on-dark);
 		box-shadow: inset 0 -3px 0 var(--brand);
 	}
 
@@ -1043,12 +1038,8 @@
 		font-size: var(--pas-titre-carte);
 		line-height: 1.25;
 		margin: 0;
-		color: var(--text);
-		letter-spacing: -0.01em;
-	}
-
-	.res-section[open] > .res-summary h2 {
 		color: var(--on-dark);
+		letter-spacing: -0.01em;
 	}
 
 	/* Le texte d'intro tient sur une ligne : l'en-tête reste une entrée de
@@ -1057,7 +1048,7 @@
 		font-family: var(--font-body);
 		font-size: 0.9rem;
 		line-height: 1.45;
-		color: var(--text-2);
+		color: rgba(var(--on-dark-rgb), 0.78);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -1065,7 +1056,6 @@
 
 	.res-section[open] .section-intro {
 		white-space: normal;
-		color: rgba(var(--on-dark-rgb), 0.78);
 	}
 
 	.chevron {
@@ -1076,8 +1066,8 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 50%;
-		border: 1px solid var(--border);
-		color: var(--text-2);
+		border: 1px solid rgba(var(--on-dark-rgb), 0.3);
+		color: var(--on-dark);
 		transition:
 			transform 0.2s ease,
 			background 0.2s ease,
