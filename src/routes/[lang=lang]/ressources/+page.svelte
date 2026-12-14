@@ -3,7 +3,7 @@
 	import { onMount, tick } from 'svelte'
 	import { afterNavigate, replaceState } from '$app/navigation'
 	import PostMeta from '$components/PostMeta.svelte'
-	import { Page } from '$components/ui'
+	import { Badge, Page } from '$components/ui'
 	import { url as siteUrl } from '$config'
 	import {
 		Lightbulb,
@@ -637,10 +637,10 @@
 							<span class="section-intro">{CATEGORIES[cat].intro}</span>
 						</span>
 						{#if hasActiveFilter}
-							<span class="match-badge">
+							<Badge size="sm">
 								{items.length}
 								{items.length === 1 ? t.section_match_singular : t.section_match_plural}
-							</span>
+							</Badge>
 						{/if}
 						<span class="chevron" aria-hidden="true"><ChevronDown size={18} /></span>
 					</summary>
@@ -679,7 +679,9 @@
 													{#each typesOf(entry) as ty}<span>{MEDIA_TYPE_LABELS[ty]}</span>{/each}
 													{#if tag}
 														<span class="res-lang" title={langTagLabel(entry)}>
-															<span aria-hidden="true">{tag}</span>
+															<span aria-hidden="true"
+																><Badge variant="neutral" size="sm">{tag}</Badge></span
+															>
 															<span class="sr-only">{langTagLabel(entry)}</span>
 														</span>
 													{/if}
@@ -714,9 +716,12 @@
 </Page>
 
 <style>
-	/* Palette de la page : le bleu sombre de la marque porte la structure
-	   (en-têtes de section, titres, étiquettes), l'orange les états (survol,
-	   sélection, section ouverte). Une seule marque de survol par élément. */
+	/* Styles alignés sur la charte (docs/charte-graphique.md) : uniquement des
+	   tokens d'app.css, les mêmes formes que les briques partagées (Card,
+	   FilterChips, Badge, Bandeau), et aucune règle propre au mode sombre —
+	   les tokens s'en chargent. L'orange porte les états (survol, sélection,
+	   section ouverte) ; le bleu sombre, couleur des bandeaux, ne sert qu'à
+	   l'en-tête de la section ouverte. */
 
 	.sr-only {
 		position: absolute;
@@ -750,6 +755,7 @@
 	/* ─── Barre de filtres ─────────────────────────────────── */
 	.controls {
 		margin-bottom: 1.25rem;
+		container-type: inline-size;
 	}
 
 	.filter-bar {
@@ -774,25 +780,18 @@
 		pointer-events: none;
 	}
 
-	.search input,
-	.segmented {
-		height: 2.5rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--bg);
-	}
-
+	/* Champ : rayon --radius-sm, comme tous les champs du site. */
 	.search input {
 		width: 100%;
+		height: 2.5rem;
 		padding: 0 2.1rem 0 2.25rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--bg-card);
 		font-family: var(--font-body);
 		font-size: 0.95rem;
 		color: var(--text);
 		transition: border-color 0.15s;
-	}
-
-	.search input:hover {
-		border-color: rgba(var(--surface-sombre-rgb), 0.35);
 	}
 
 	.search input:focus {
@@ -828,86 +827,71 @@
 		color: var(--accent);
 	}
 
-	/* Langue : deux boutons à bascule */
+	/* Langue et types : la pastille de FilterChips (fond --bg-card, texte
+	   --text-2, survol au filet orange, sélection en aplat --brand). */
 	.segmented {
 		display: inline-flex;
-		align-items: stretch;
-		padding: 0.2rem;
-		gap: 0.2rem;
-	}
-
-	.segment {
-		min-width: 2.6rem;
-		padding: 0 0.6rem;
-		border: none;
-		border-radius: 6px;
-		background: transparent;
-		color: var(--text-secondary);
-		font-family: var(--font-heading);
-		font-weight: 700;
-		font-size: 0.82rem;
-		letter-spacing: 0.03em;
-		cursor: pointer;
-		transition:
-			background 0.15s,
-			color 0.15s;
-	}
-
-	.segment:hover {
-		color: var(--text);
-		background: rgba(var(--surface-sombre-rgb), 0.08);
-	}
-
-	.segment.active {
-		background: var(--brand);
-		color: var(--on-brand);
-	}
-
-	/* Types : pastilles à bascule, choix multiple. Chacune annonce combien
-	   de ressources elle montrera avec la recherche et la langue en cours ;
-	   à zéro, elle s'éteint au lieu de disparaître, pour que la rangée ne
-	   bouge pas sous le doigt. */
-	.type-row {
-		display: flex;
-		flex-wrap: wrap;
 		gap: 0.25rem;
-		margin-top: 0.6rem;
 	}
 
+	.segment,
 	.type-chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3rem;
+		gap: 0.4rem;
 		flex-shrink: 0;
-		height: 2rem;
-		padding: 0 0.6rem 0 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-pill);
-		background: var(--bg);
-		color: var(--text);
-		font-family: var(--font-heading);
+		background: var(--bg-card);
+		color: var(--text-2);
+		font-family: inherit;
 		font-weight: 600;
-		font-size: 0.8rem;
 		white-space: nowrap;
 		cursor: pointer;
 		transition:
-			border-color 0.15s,
-			background 0.15s,
-			color 0.15s;
+			background 0.15s ease,
+			color 0.15s ease,
+			border-color 0.15s ease;
 	}
 
-	.type-chip :global(svg) {
-		color: var(--accent);
+	.segment {
+		height: 2.5rem;
+		padding: 0 0.9rem;
+		font-size: 0.85rem;
 	}
 
+	.segment:hover,
 	.type-chip:hover:not(:disabled) {
 		border-color: var(--brand);
+		color: var(--text);
 	}
 
+	.segment.active,
 	.type-chip.active {
 		background: var(--brand);
 		border-color: var(--brand);
 		color: var(--on-brand);
+	}
+
+	/* Types : choix multiple, d'où des boutons à bascule plutôt que les
+	   onglets de FilterChips. Chaque pastille annonce combien de ressources
+	   elle montrera avec la recherche et la langue en cours ; à zéro, elle
+	   s'éteint sans disparaître, pour que la rangée ne bouge pas. */
+	.type-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 0.75rem;
+	}
+
+	.type-chip {
+		height: 2.25rem;
+		padding: 0 0.85rem 0 0.7rem;
+		font-size: 0.85rem;
+	}
+
+	.type-chip :global(svg) {
+		color: var(--accent);
 	}
 
 	.type-chip.active :global(svg) {
@@ -920,17 +904,12 @@
 	}
 
 	.type-chip-count {
-		font-size: 0.72rem;
-		font-weight: 700;
-		color: var(--text-secondary);
+		font-size: 0.75rem;
+		opacity: 0.8;
 		font-variant-numeric: tabular-nums;
 	}
 
-	.type-chip.active .type-chip-count {
-		color: var(--on-brand-muted);
-	}
-
-	/* Compteur et Réinitialiser, au bout de la même ligne */
+	/* Compteur et Réinitialiser, au bout de la ligne */
 	.count-zone {
 		display: flex;
 		align-items: center;
@@ -982,18 +961,29 @@
 	.sections {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 0.6rem;
+		gap: 0.75rem;
 	}
 
+	/* Section fermée : une Card de la charte (fond --bg-card, bordure,
+	   --radius-lg, --shadow-card ; au survol, filet orange et --shadow-raised). */
 	.res-section {
 		min-width: 0;
-		border-radius: var(--radius-md);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		background: var(--bg-card);
+		box-shadow: var(--shadow-card);
 		overflow: hidden;
 		scroll-margin-top: 5rem;
+		transition:
+			border-color 0.15s ease,
+			box-shadow 0.15s ease;
 	}
 
-	/* En-tête en bleu sombre, dans les deux thèmes : c'est la couleur de
-	   structure de la marque. Texte blanc à 15:1, orange à 7:1. */
+	.res-section:hover {
+		border-color: var(--brand);
+		box-shadow: var(--shadow-raised);
+	}
+
 	.res-summary {
 		display: flex;
 		align-items: center;
@@ -1001,48 +991,40 @@
 		padding: 0.9rem 1.1rem;
 		list-style: none;
 		cursor: pointer;
-		background: var(--surface-sombre);
-		color: var(--on-dark);
-		border-radius: var(--radius-md);
-		transition: box-shadow 0.15s ease;
+		transition: background 0.15s ease;
 	}
 
 	.res-summary::-webkit-details-marker {
 		display: none;
 	}
 
-	/* Survol : un seul signe, un liseré orange. Ni fond qui change, ni
-	   soulignement. */
-	.res-summary:hover {
-		box-shadow: inset 0 0 0 2px var(--brand);
+	.res-summary:focus-visible {
+		outline: 2px solid var(--brand);
+		outline-offset: -2px;
+	}
+
+	/* Section ouverte : son en-tête devient un bandeau de la charte
+	   (--surface-sombre, texte --on-dark, filet orange). Fixe dans les deux
+	   thèmes, comme Bandeau. */
+	.res-section[open] {
+		border-color: var(--surface-sombre);
 	}
 
 	.res-section[open] > .res-summary {
-		border-end-start-radius: 0;
-		border-end-end-radius: 0;
+		background: var(--surface-sombre);
+		color: var(--on-dark);
 		box-shadow: inset 0 -3px 0 var(--brand);
-	}
-
-	.res-section[open] > .res-summary:hover {
-		box-shadow:
-			inset 0 0 0 2px var(--brand),
-			inset 0 -3px 0 var(--brand);
-	}
-
-	.res-summary:focus-visible {
-		outline: 2px solid var(--brand);
-		outline-offset: 2px;
 	}
 
 	.section-icon {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 2.9rem;
-		height: 2.9rem;
+		width: 2.6rem;
+		height: 2.6rem;
 		border-radius: var(--radius-sm);
-		border: 1px solid rgba(var(--brand-rgb), 0.55);
-		background: rgba(var(--brand-rgb), 0.14);
+		border: 1px solid rgba(var(--brand-rgb), 0.45);
+		background: rgba(var(--brand-rgb), 0.12);
 		color: var(--brand);
 		flex-shrink: 0;
 	}
@@ -1061,8 +1043,12 @@
 		font-size: var(--pas-titre-carte);
 		line-height: 1.25;
 		margin: 0;
-		color: var(--on-dark);
+		color: var(--text);
 		letter-spacing: -0.01em;
+	}
+
+	.res-section[open] > .res-summary h2 {
+		color: var(--on-dark);
 	}
 
 	/* Le texte d'intro tient sur une ligne : l'en-tête reste une entrée de
@@ -1071,7 +1057,7 @@
 		font-family: var(--font-body);
 		font-size: 0.9rem;
 		line-height: 1.45;
-		color: rgba(var(--on-dark-rgb), 0.75);
+		color: var(--text-2);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -1079,18 +1065,7 @@
 
 	.res-section[open] .section-intro {
 		white-space: normal;
-	}
-
-	.match-badge {
-		flex-shrink: 0;
-		padding: 0.15rem 0.55rem;
-		border-radius: var(--radius-pill);
-		background: rgba(var(--brand-rgb), 0.18);
-		color: var(--brand);
-		font-family: var(--font-heading);
-		font-weight: 700;
-		font-size: 0.78rem;
-		white-space: nowrap;
+		color: rgba(var(--on-dark-rgb), 0.78);
 	}
 
 	.chevron {
@@ -1101,12 +1076,16 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 50%;
-		border: 1px solid rgba(var(--on-dark-rgb), 0.3);
-		color: var(--on-dark);
+		border: 1px solid var(--border);
+		color: var(--text-2);
 		transition:
 			transform 0.2s ease,
 			background 0.2s ease,
 			border-color 0.2s ease;
+	}
+
+	.res-summary:hover .chevron {
+		border-color: var(--brand);
 	}
 
 	.res-section[open] .chevron {
@@ -1116,15 +1095,11 @@
 		color: var(--on-brand);
 	}
 
-	/* Corps de section : un fond légèrement teinté, pour que les cartes
-	   blanches s'en détachent et que la section se lise comme un bloc. */
+	/* Corps : --bg-subtle, la teinte des listes ; les cartes --bg-card s'en
+	   détachent. */
 	.res-section-body {
 		padding: 1.1rem 1.1rem 1.25rem;
 		background: var(--bg-subtle);
-		border: 1px solid var(--border);
-		border-top: none;
-		border-end-start-radius: var(--radius-md);
-		border-end-end-radius: var(--radius-md);
 	}
 
 	.res-section[open] > .res-section-body {
@@ -1155,7 +1130,7 @@
 		font-size: 0.76rem;
 		text-transform: uppercase;
 		letter-spacing: 0.09em;
-		color: var(--surface-sombre);
+		color: var(--text-2);
 		margin: 0 0 0.65rem;
 	}
 
@@ -1189,15 +1164,16 @@
 		display: flex;
 	}
 
+	/* Carte dense : fond --bg-card, rayon --radius-md (cartes). */
 	.res-card {
 		display: flex;
 		flex-direction: column;
 		gap: 0.3rem;
 		width: 100%;
 		padding: 0.9rem 1rem;
-		background: var(--bg);
+		background: var(--bg-card);
 		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-md);
 		text-decoration: none;
 		color: var(--text);
 		transition:
@@ -1206,16 +1182,15 @@
 			transform 0.15s ease;
 	}
 
-	/* Survol : la carte se soulève vers le haut à droite, prend un filet
-	   orange épais sur son bord gauche et pose une ombre nette, sans flou, en
-	   bleu sombre : un code d'affiche, franc comme le logo. Le padding
-	   compense l'épaisseur du filet, pour que le texte ne bouge pas. */
+	/* Survol : celui de Card (soulèvement, --shadow-raised, bordure orange),
+	   plus la barre gauche de 4 px des citations de la charte. Le padding
+	   compense l'épaisseur, pour que le texte ne bouge pas. */
 	.res-card:hover {
 		border-color: var(--brand);
-		border-inline-start: 5px solid var(--brand);
-		padding-inline-start: calc(1rem - 4px);
-		transform: translate(2px, -3px);
-		box-shadow: -4px 4px 0 var(--surface-sombre);
+		border-inline-start: 4px solid var(--brand);
+		padding-inline-start: calc(1rem - 3px);
+		transform: translateY(-2px);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.res-card-header {
@@ -1248,7 +1223,7 @@
 		font-size: var(--pas-titre-carte-compact);
 		line-height: 1.3;
 		margin: 0;
-		color: var(--surface-sombre);
+		color: var(--text);
 	}
 
 	/* Trois lignes au plus : la carte aide à choisir, le texte complet reste
@@ -1284,20 +1259,13 @@
 		color: var(--text-secondary);
 	}
 
-	/* Étiquette de langue : pastille bleu sombre, lisible d'un coup d'œil. */
-	.res-lang {
-		padding: 0.05rem 0.45rem;
-		border-radius: 4px;
-		background: var(--surface-sombre);
-		color: var(--on-dark);
-		font-family: var(--font-heading);
-		font-weight: 700;
-		font-size: 0.72rem;
-		letter-spacing: 0.05em;
-	}
-
+	/* Étiquette de langue : Badge neutre de la charte, sans séparateur. */
 	.res-meta > span.res-lang::before {
 		content: none;
+	}
+
+	.res-lang {
+		display: inline-flex;
 	}
 
 	/* Icône du type, calée en bas à droite : la même que sur la pastille de
@@ -1320,84 +1288,15 @@
 		color: var(--brand);
 	}
 
-	/* ─── Thème sombre ─────────────────────────────────────── */
-	/* Les surfaces passent au bleu de la marque : elles se détachent du fond
-	   gris de la page au lieu de s'y fondre. L'orange marque toujours le
-	   survol et la sélection. */
-	:global([data-theme='dark']) .search input,
-	:global([data-theme='dark']) .segmented,
-	:global([data-theme='dark']) .type-chip {
-		background: var(--surface-sombre-2);
-		border-color: rgba(var(--on-dark-rgb), 0.12);
-	}
-
-	:global([data-theme='dark']) .search input:hover {
-		border-color: rgba(var(--on-dark-rgb), 0.3);
-	}
-
-	:global([data-theme='dark']) .search input:focus,
-	:global([data-theme='dark']) .type-chip:hover:not(:disabled) {
-		border-color: var(--brand);
-	}
-
-	:global([data-theme='dark']) .type-chip.active {
-		background: var(--brand);
-		border-color: var(--brand);
-		color: var(--on-brand);
-	}
-
-	:global([data-theme='dark']) .segment:hover {
-		background: rgba(var(--brand-rgb), 0.18);
-		color: var(--text);
-	}
-
-	:global([data-theme='dark']) .segment.active {
-		background: var(--brand);
-		color: var(--on-brand);
-	}
-
-	:global([data-theme='dark']) .res-summary {
-		background: var(--surface-sombre-2);
-	}
-
-	:global([data-theme='dark']) .res-section-body {
-		background: rgba(var(--surface-sombre-rgb), 0.55);
-		border-color: rgba(var(--on-dark-rgb), 0.08);
-	}
-
-	:global([data-theme='dark']) .res-subtitle {
-		color: var(--text);
-	}
-
-	:global([data-theme='dark']) .res-card {
-		background: var(--surface-sombre-2);
-		border-color: rgba(var(--on-dark-rgb), 0.1);
-	}
-
-	/* Le bleu sombre ne se verrait pas sur le fond sombre : l'ombre y est noire. */
-	:global([data-theme='dark']) .res-card:hover {
-		border-color: var(--brand);
-		box-shadow: -4px 4px 0 rgba(var(--ink-rgb), 0.6);
-	}
-
-	:global([data-theme='dark']) .res-name {
-		color: var(--on-dark);
-	}
-
-	:global([data-theme='dark']) .res-lang {
-		background: rgba(var(--brand-rgb), 0.2);
-		color: var(--accent);
-	}
-
 	/* ─── CTA ──────────────────────────────────────────────── */
 	.cta-card {
 		margin-top: 3rem;
 		padding: 1.75rem;
-		background: var(--bg);
+		background: var(--bg-card);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
 		text-align: center;
-		box-shadow: 0 4px 6px rgba(var(--ink-rgb), 0.04);
+		box-shadow: var(--shadow-card);
 	}
 
 	.cta-card h3 {
@@ -1421,7 +1320,7 @@
 		align-items: center;
 		gap: 0.45rem;
 		padding: 0.6rem 1.15rem;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-btn);
 		background: var(--brand);
 		color: var(--on-brand);
 		text-decoration: none;
@@ -1432,14 +1331,20 @@
 	}
 
 	.cta-btn:hover {
-		background: var(--brand-hover);
+		background: var(--btn-hover-bg);
+	}
+
+	.cta-btn:active {
+		background: var(--btn-active-bg);
 	}
 
 	/* ─── Responsive ───────────────────────────────────────── */
-	/* Sous 900 px, une seule ligne qui défile au doigt plutôt que deux ou
-	   trois lignes de pastilles qui repoussent les sections. Le fondu à
+	/* Quand les pastilles ne tiennent pas sur une ligne (elles demandent
+	   ~950 px), elles défilent au doigt sur une seule ligne plutôt que de
+	   passer à la ligne et repousser les sections. Requête de conteneur : c'est
+	   la largeur de la barre qui compte, pas celle de l'écran. Le fondu à
 	   droite signale qu'il y a une suite. */
-	@media (max-width: 900px) {
+	@container (max-width: 960px) {
 		.type-row {
 			flex-wrap: nowrap;
 			overflow-x: auto;
