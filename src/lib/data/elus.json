@@ -20805,7 +20805,7 @@
 			}
 		]
 	},
-	"generatedAt": "2026-11-16",
+	"generatedAt": "2026-12-14",
 	"senateurs": [
 		{
 			"civ": "M",
@@ -25441,9 +25441,11 @@
 			"civ": "M",
 			"contactUrl": "https://www.senat.fr/senateur/delia_jean_marc21470s.html",
 			"departement": "06",
-			"email": null,
-			"emailConfidence": "none",
-			"emailSources": [],
+			"email": "jm.delia@senat.fr",
+			"emailConfidence": "high",
+			"emailSources": [
+				"senat"
+			],
 			"groupe": "Les Républicains",
 			"id": "21470s",
 			"nom": "Jean-Marc Delia",
@@ -31940,9 +31942,11 @@
 				"civ": "M",
 				"contactUrl": "https://www.senat.fr/senateur/delia_jean_marc21470s.html",
 				"departement": "06",
-				"email": null,
-				"emailConfidence": "none",
-				"emailSources": [],
+				"email": "jm.delia@senat.fr",
+				"emailConfidence": "high",
+				"emailSources": [
+					"senat"
+				],
 				"groupe": "Les Républicains",
 				"id": "21470s",
 				"nom": "Jean-Marc Delia",
