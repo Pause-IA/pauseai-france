@@ -5,7 +5,6 @@
 	import Button from '$components/Button.svelte'
 	import Accordion from '$components/Accordion.svelte'
 	import OnboardingForm from '$components/onboarding/OnboardingForm.svelte'
-	import SoutenirAdhesion from '$components/onboarding/SoutenirAdhesion.svelte'
 	import { MapPin, MessageSquare, UserCheck, Users, Zap } from 'lucide-svelte'
 	import { getT } from '$lib/i18n'
 	import type { PageData } from './$types'
@@ -202,8 +201,6 @@
 			Vous préférez commencer par observer ?
 			<a href="https://discord.gg/vyXGd7AeGc">Rejoignez le Discord</a>, sans rien remplir.
 		</p>
-
-		<SoutenirAdhesion />
 
 		<section class="autres">
 			<h2>Autres manières d’agir</h2>
