@@ -4,6 +4,8 @@
 	import UnderlinedTitle from '$components/UnderlinedTitle.svelte'
 	import Button from '$components/Button.svelte'
 	import Accordion from '$components/Accordion.svelte'
+	import OnboardingForm from '$components/onboarding/OnboardingForm.svelte'
+	import SoutenirAdhesion from '$components/onboarding/SoutenirAdhesion.svelte'
 	import { MapPin, UserCheck, Users, Zap } from 'lucide-svelte'
 	import { getT } from '$lib/i18n'
 	import type { PageData } from './$types'
@@ -57,7 +59,9 @@
 					href="https://www.helloasso.com/associations/pause-ia/adhesions/formulaire-d-adhesion-a-pause-ia"
 					>Join the association</Button
 				>
-				<small class="engagement-note">Pay what you want, minimum €24/year.</small>
+				<small class="engagement-note"
+					>66% of the membership fee is tax-deductible for French taxpayers.</small
+				>
 			</div>
 
 			<div class="engagement-card">
@@ -128,79 +132,20 @@
 			</Accordion>
 		</section>
 	{:else}
-		<section class="engagement-options">
-			<div class="engagement-card">
-				<h2 class="title-with-icon">
-					<span class="icon-and-text">
-						<UserCheck size="1em" />
-						<span class="title-text">Devenir Membre</span>
-					</span>
-					<Badge>Soutien officiel</Badge>
-				</h2>
-				<p>
-					Soutenez officiellement notre mission et nos statuts. En tant que membre, vous renforcez
-					notre poids collectif et participez à la vie de l’association.
-				</p>
-				<Button
-					href="https://www.helloasso.com/associations/pause-ia/adhesions/formulaire-d-adhesion-a-pause-ia"
-					>Adhérer à l’association</Button
-				>
-				<small class="engagement-note">Prix libre, minimum 24 €/an.</small>
-			</div>
+		<!-- Le formulaire bénévole est sur la page même
+		     (ancre #inscription, cible des liens de /groupes-locaux avec
+		     ?ville=…). L’adhésion et les autres actions ne sont que des liens. -->
+		<p class="explication">
+			Chaque bénévole donne le temps qu’il peut, de quelques minutes à quelques heures par semaine.
+		</p>
 
-			<div class="engagement-card">
-				<h2 class="title-with-icon">
-					<span class="icon-and-text">
-						<Users size="1em" />
-						<span class="title-text">Rejoindre la Communauté</span>
-					</span>
-					<Badge variant="neutral">Le cœur de l’action</Badge>
-				</h2>
-				<p>
-					Rejoignez notre communauté sur Discord pour échanger, vous informer et, si vous le
-					souhaitez, passer à l’action.
-				</p>
-				<Button href="https://discord.gg/vyXGd7AeGc">Rejoindre la communauté</Button>
-				<small class="engagement-note">Pour échanger ou devenir bénévole.</small>
-			</div>
-		</section>
+		<OnboardingForm titre="Vos coordonnées" {lang} />
 
-		<!-- Ce texte départageait membre et bénévole au fond d’un accordéon, tout
-		     en bas de page. Il répond à la question que posent les deux cartes
-		     ci-dessus : il est remonté juste après elles, et déplié. -->
-		<section class="difference">
-			<h2>Quelle est la différence entre un membre et un bénévole ?</h2>
-			<p>
-				Un <strong>membre</strong> soutient formellement l’association via une cotisation. Un
-				<strong>bénévole</strong> donne de son temps. Vous pouvez être l’un, l’autre, ou les deux !
-			</p>
-		</section>
+		<SoutenirAdhesion />
 
-		<!-- Deux engagements plus légers que l’adhésion et le bénévolat : cartes
-		     discrètes, après la question membre/bénévole, pour que la hiérarchie
-		     se voie sans l’écrire. -->
-		<section class="options-secondaires">
-			<h2>Deux autres façons de s’engager</h2>
-			<div class="secondaires-grille">
-				<div class="carte-secondaire">
-					<h3><Zap size="1em" /> Pause Action</h3>
-					<p>
-						Peu de temps mais l’envie d’agir ? Rejoignez notre groupe WhatsApp : quelques clics, une
-						action concrète, souvent en moins de dix minutes.
-					</p>
-					<Button alt href="https://chat.whatsapp.com/LThhghXc0Hk3sTwQMyy1wU">
-						Rejoindre Pause Action
-					</Button>
-				</div>
-				<div class="carte-secondaire">
-					<h3><MapPin size="1em" /> Groupes locaux</h3>
-					<p>
-						Agir près de chez vous : retrouvez d’autres bénévoles de votre ville pour des actions de
-						rue, des conférences et des stands.
-					</p>
-					<Button alt href="/{lang}/groupes-locaux">Voir les groupes locaux</Button>
-				</div>
-			</div>
+		<section class="autres">
+			<h2>Autres manières d’agir</h2>
+			<Button alt href="/{lang}/agir">{t.nav.toutes_facons_agir}&nbsp;&rarr;</Button>
 		</section>
 	{/if}
 </Page>
@@ -360,6 +305,22 @@
 
 	.faq-section {
 		margin-top: 3rem;
+	}
+
+	.explication {
+		margin: 0 0 1.5rem;
+		max-inline-size: var(--width-text);
+		line-height: 1.7;
+	}
+
+	.autres {
+		padding-top: 2rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.autres h2 {
+		margin: 0 0 1rem;
+		font-size: var(--pas-titre-carte-compact);
 	}
 
 	.difference {

@@ -2,10 +2,11 @@
 	import { onMount, onDestroy } from 'svelte'
 	import { localGroups } from '$lib/data/local-groups'
 
-	// Le même formulaire Notion que le bloc « Rejoindre ou lancer un groupe »
-	// plus bas sur la page : une ville en création n'a pas d'autre point
-	// d'entrée.
-	const FORMULAIRE = 'https://pauseia.notion.site/2e128fc94b7780fd94b6d35c35b2f0ac'
+	// Le formulaire d’arrivée (OnboardingForm) est sur la page même
+	// (/groupes-locaux, ancre #inscription) : une ville en création n'a pas
+	// d'autre point d'entrée. La ville est passée dans l'adresse pour être
+	// présélectionnée ; lien relatif, donc navigation sur place, sans rechargement.
+	const formulaire = (ville: string) => `?ville=${encodeURIComponent(ville)}#inscription`
 
 	// Les groupes en sommeil ne sont pas montrés : un point sur la carte est une
 	// promesse de pouvoir rejoindre quelqu'un, et il n'y a personne à rejoindre.
@@ -128,7 +129,7 @@
 						`</div>`
 					: `<p class="lm-pop-note">Pas encore de référent sur place : écrivez-nous et nous vous mettons en relation.</p>` +
 						`<div class="lm-pop-actions">` +
-						`<a class="lm-btn" href="${FORMULAIRE}" target="_blank" rel="noopener">S’inscrire</a>` +
+						`<a class="lm-btn" href="${txt(formulaire(group.name))}">S’inscrire</a>` +
 						`</div>`)
 			const boutonCopier = bulle.querySelector('button')
 			if (boutonCopier && group.email) {
