@@ -4,7 +4,6 @@
 	import PostMeta from '$components/PostMeta.svelte'
 	import { Page } from '$components/ui'
 	import OnboardingForm from '$components/onboarding/OnboardingForm.svelte'
-	import SoutenirAdhesion from '$components/onboarding/SoutenirAdhesion.svelte'
 	import LocalGroupsMap from '$components/LocalGroupsMap.svelte'
 	import {
 		MapPin,
@@ -352,7 +351,6 @@
 				{/each}
 			</ul>
 		</details>
-		<SoutenirAdhesion />
 	</section>
 
 	<section class="impact-section">

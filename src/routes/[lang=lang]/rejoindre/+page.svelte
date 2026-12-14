@@ -132,13 +132,31 @@
 			</Accordion>
 		</section>
 	{:else}
-		<!-- Le formulaire bénévole est sur la page même (ancre #inscription,
-		     cible des liens de /groupes-locaux avec ?ville=…). Il remplace la
-		     carte « Rejoindre la communauté » et celle des groupes locaux, qui
-		     demandaient la même chose en moins bien. Il ne remplace ni
-		     l’adhésion, ni Pause Action, ni le lien Discord : ce sont d’autres
-		     chemins, pour d’autres gens. -->
-		<section class="engagement-options">
+		<!-- L’ordre dit la hiérarchie : le formulaire bénévole d’abord, puisque
+		     c’est ce que la page est venue chercher, puis les deux autres façons
+		     de soutenir, puis ce qui les départage. Les cartes ouvraient la page,
+		     si bien qu’on tombait sur une demande de cotisation avant d’avoir vu
+		     comment devenir bénévole. Le formulaire porte l’ancre #inscription :
+		     les bulles de la carte de /groupes-locaux y mènent, ville
+		     présélectionnée. -->
+		<p class="explication">
+			Chaque bénévole donne le temps qu’il peut, de quelques minutes à quelques heures par semaine.
+		</p>
+
+		<OnboardingForm titre="Vos coordonnées" {lang} />
+
+		<!-- Le formulaire demande un nom, une adresse et une ville. Qui veut
+		     seulement voir à quoi ressemble l’association n’a plus de porte :
+		     ce lien est la marche la plus basse de la page, il reste. -->
+		<p class="discord-direct">
+			<a href="https://discord.gg/vyXGd7AeGc">
+				<Discord />
+				Rejoindre le Discord directement
+			</a>
+		</p>
+
+		<section class="engagement-options" aria-labelledby="autres-soutiens">
+			<h2 class="titre-groupe" id="autres-soutiens">Autres façons de soutenir</h2>
 			<div class="engagement-card">
 				<h2 class="title-with-icon">
 					<span class="icon-and-text">
@@ -173,13 +191,12 @@
 				<Button href="https://chat.whatsapp.com/LThhghXc0Hk3sTwQMyy1wU">
 					Rejoindre Pause Action
 				</Button>
-				<small class="engagement-note">Sans inscription ni engagement.</small>
 			</div>
 		</section>
 
 		<!-- Ce texte départageait membre et bénévole au fond d’un accordéon, tout
-		     en bas de page. Il répond à la question que posent les deux cartes
-		     ci-dessus : il est remonté juste après elles, et déplié. -->
+		     en bas de page. Il répond à la question que posent les deux
+		     cartes ci-dessus : il les suit, et il est déplié. -->
 		<section class="difference">
 			<h2>Quelle est la différence entre un membre et un bénévole ?</h2>
 			<p>
@@ -187,22 +204,6 @@
 				<strong>bénévole</strong> donne de son temps. Vous pouvez être l’un, l’autre, ou les deux !
 			</p>
 		</section>
-
-		<p class="explication">
-			Chaque bénévole donne le temps qu’il peut, de quelques minutes à quelques heures par semaine.
-		</p>
-
-		<OnboardingForm titre="Vos coordonnées" {lang} />
-
-		<!-- Le formulaire demande un nom, une adresse et une ville. Qui veut
-		     seulement voir à quoi ressemble l’association n’a plus de porte :
-		     ce lien est la marche la plus basse de la page, il reste. -->
-		<p class="discord-direct">
-			<a href="https://discord.gg/vyXGd7AeGc">
-				<Discord />
-				Rejoindre le Discord directement
-			</a>
-		</p>
 
 		<section class="autres">
 			<h2>Autres manières d’agir</h2>
@@ -215,6 +216,11 @@
 	/* L'en-tête (étiquette, titre, chapô) était recopié à la main ici. Il
 	   vient maintenant de PageHero : une seule définition du modèle, au lieu
 	   d'une copie par page qui finit par diverger. */
+
+	.titre-groupe {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
 
 	.engagement-options {
 		display: grid;
