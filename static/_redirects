@@ -7,6 +7,7 @@
 /campagnes/*  /fr/campagnes/:splat  301!
 /dons  /fr/dons  301!
 /rejoindre  /fr/rejoindre  301!
+/contact  /fr/contact  301!
 /qui-sommes-nous  /fr/qui-sommes-nous  301!
 # Les fichiers du kit presse sont des fichiers, pas des pages : la règle
 # /presse/* ci-dessous est forcée (le « ! »), donc sans cette exception elle
