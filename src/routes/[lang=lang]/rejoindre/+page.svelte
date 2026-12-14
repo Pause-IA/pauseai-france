@@ -6,7 +6,7 @@
 	import Accordion from '$components/Accordion.svelte'
 	import OnboardingForm from '$components/onboarding/OnboardingForm.svelte'
 	import SoutenirAdhesion from '$components/onboarding/SoutenirAdhesion.svelte'
-	import { MapPin, UserCheck, Users, Zap } from 'lucide-svelte'
+	import { MapPin, MessageSquare, UserCheck, Users, Zap } from 'lucide-svelte'
 	import { getT } from '$lib/i18n'
 	import type { PageData } from './$types'
 
@@ -132,14 +132,76 @@
 			</Accordion>
 		</section>
 	{:else}
-		<!-- Le formulaire bénévole est sur la page même
-		     (ancre #inscription, cible des liens de /groupes-locaux avec
-		     ?ville=…). L’adhésion et les autres actions ne sont que des liens. -->
+		<!-- Le formulaire bénévole est sur la page même (ancre #inscription,
+		     cible des liens de /groupes-locaux avec ?ville=…). Il remplace la
+		     carte « Rejoindre la communauté » et celle des groupes locaux, qui
+		     demandaient la même chose en moins bien. Il ne remplace ni
+		     l’adhésion, ni Pause Action, ni le lien Discord : ce sont d’autres
+		     chemins, pour d’autres gens. -->
+		<section class="engagement-options">
+			<div class="engagement-card">
+				<h2 class="title-with-icon">
+					<span class="icon-and-text">
+						<UserCheck size="1em" />
+						<span class="title-text">Devenir Membre</span>
+					</span>
+					<Badge>Soutien officiel</Badge>
+				</h2>
+				<p>
+					Soutenez officiellement notre mission et nos statuts. En tant que membre, vous renforcez
+					notre poids collectif et participez à la vie de l’association.
+				</p>
+				<Button
+					href="https://www.helloasso.com/associations/pause-ia/adhesions/formulaire-d-adhesion-a-pause-ia"
+					>Adhérer à l’association</Button
+				>
+				<small class="engagement-note">Prix libre, minimum 24 €/an.</small>
+			</div>
+
+			<div class="engagement-card">
+				<h2 class="title-with-icon">
+					<span class="icon-and-text">
+						<Zap size="1em" />
+						<span class="title-text">Pause Action</span>
+					</span>
+					<Badge variant="neutral">En dix minutes</Badge>
+				</h2>
+				<p>
+					Peu de temps mais l’envie d’agir ? Rejoignez notre groupe WhatsApp : quelques clics, une
+					action concrète, souvent en moins de dix minutes.
+				</p>
+				<Button href="https://chat.whatsapp.com/LThhghXc0Hk3sTwQMyy1wU">
+					Rejoindre Pause Action
+				</Button>
+				<small class="engagement-note">Sans inscription ni engagement.</small>
+			</div>
+		</section>
+
+		<!-- Ce texte départageait membre et bénévole au fond d’un accordéon, tout
+		     en bas de page. Il répond à la question que posent les deux cartes
+		     ci-dessus : il est remonté juste après elles, et déplié. -->
+		<section class="difference">
+			<h2>Quelle est la différence entre un membre et un bénévole ?</h2>
+			<p>
+				Un <strong>membre</strong> soutient formellement l’association via une cotisation. Un
+				<strong>bénévole</strong> donne de son temps. Vous pouvez être l’un, l’autre, ou les deux !
+			</p>
+		</section>
+
 		<p class="explication">
 			Chaque bénévole donne le temps qu’il peut, de quelques minutes à quelques heures par semaine.
 		</p>
 
 		<OnboardingForm titre="Vos coordonnées" {lang} />
+
+		<!-- Le formulaire demande un nom, une adresse et une ville. Qui veut
+		     d’abord regarder sans rien donner n’a plus de porte : ce lien est la
+		     marche la plus basse de la page, il reste. -->
+		<p class="discord-direct">
+			<MessageSquare size="1em" aria-hidden="true" />
+			Vous préférez commencer par observer ?
+			<a href="https://discord.gg/vyXGd7AeGc">Rejoignez le Discord</a>, sans rien remplir.
+		</p>
 
 		<SoutenirAdhesion />
 
@@ -321,6 +383,24 @@
 	.autres h2 {
 		margin: 0 0 1rem;
 		font-size: var(--pas-titre-carte-compact);
+	}
+
+	/* Lien Discord sous le formulaire : une ligne de texte, pas une carte. Il
+	   doit rester disponible sans concurrencer le formulaire, qui est l'action
+	   principale de la page. */
+	.discord-direct {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 1.25rem 0 0;
+		font-size: 0.95rem;
+		color: var(--text-2);
+	}
+
+	.discord-direct a {
+		color: var(--accent);
+		font-weight: 600;
 	}
 
 	.difference {

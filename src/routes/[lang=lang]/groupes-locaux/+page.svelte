@@ -23,7 +23,12 @@
 		X
 	} from 'lucide-svelte'
 	import type { ComponentType } from 'svelte'
-	import { activeGroupsCount, formingGroupsCount } from '$lib/data/local-groups'
+	import {
+		localGroups,
+		activeGroupsCount,
+		formingGroupsCount,
+		moisDepuisLancement
+	} from '$lib/data/local-groups'
 	import { onMount } from 'svelte'
 	import type { PageData } from './$types'
 
@@ -32,6 +37,19 @@
 	$: lang = data.lang
 	$: isEn = lang === 'en'
 	$: prefix = isEn ? '/en' : '/fr'
+
+	// Mois écoulés depuis le lancement des groupes locaux (mars 2026).
+	const mois = moisDepuisLancement()
+
+	// Ordre alphabétique strict. La liste servait à montrer les groupes actifs,
+	// et poussait donc ceux en création à la fin ; elle sert maintenant à
+	// trouver l'adresse de SA ville, et on y cherche par le nom. Seules les
+	// villes qui ont une adresse y figurent : un groupe en création n'a pas
+	// encore de référent, donc personne pour répondre. Elles restent sur la
+	// carte, qui renvoie vers le formulaire d'inscription.
+	$: sortedGroups = [...localGroups]
+		.filter((g) => !g.inactif && g.email)
+		.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 
 	// ── Agenda des actions (depuis Notion, via /api/events, non prérendu) ──
 	interface LocalEvent {
@@ -279,6 +297,43 @@
 		{:else}
 			<div class="map-placeholder" aria-hidden="true"></div>
 		{/if}
+		<!-- La même information que la carte, en texte : on n'a pas à explorer
+		     pour trouver l'adresse de sa ville, ça marche sans JavaScript, et
+		     les lecteurs d'écran y accèdent. Replié par défaut : ce qu'on veut
+		     comprendre d'abord, c'est comment marchent les groupes locaux, pas
+		     le détail des seize adresses. Le nombre de villes est dans le titre
+		     pour qu'on sache ce qu'il y a dedans avant d'ouvrir. -->
+		<details class="depliable adresses">
+			<summary>
+				<h3>
+					{isEn
+						? `Contact a local group by email (${sortedGroups.length} cities)`
+						: `Écrire à un groupe local par courriel (${sortedGroups.length} villes)`}
+				</h3>
+			</summary>
+
+			<ul
+				class="city-list"
+				aria-label={isEn ? 'Contact a local group' : 'Contacter un groupe local'}
+			>
+				{#each sortedGroups as group}
+					<li class="city-chip" class:forming={group.forming}>
+						<a
+							href="mailto:{group.email}"
+							title={group.forming
+								? `${group.name} — ${isEn ? 'forming' : 'groupe en cours de création'}`
+								: group.name}
+						>
+							<span class="city-dot" aria-hidden="true"></span>
+							{#if group.forming}<span class="visually-hidden"
+									>{isEn ? 'Group forming:' : 'Groupe en création :'}</span
+								>{/if}
+							<span class="city-mail">{group.email}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</details>
 	</section>
 
 	<!-- Le formulaire d’arrivée (voir OnboardingForm) remplace le
@@ -532,6 +587,24 @@
 			</section>
 		</section>
 	{/if}
+
+	<!-- Repère de temps en fin de page : tout ce qui précède (groupes, actions,
+	     bénévoles) tient dans ce laps de temps. Le nombre de mois est calculé à
+	     partir de la date de lancement, il ne peut pas se périmer. -->
+	<section class="depuis" aria-labelledby="depuis-titre">
+		<p class="depuis-kicker">{isEn ? 'All of this since' : 'Tout cela depuis'}</p>
+		<p class="depuis-date" id="depuis-titre">{isEn ? 'March 2026' : 'mars 2026'}</p>
+		<p class="depuis-texte">
+			{#if isEn}
+				Pause AI’s local groups launched {mois} months ago. The groups, the actions and the volunteers
+				above were all built in that time, by people who simply decided to start.
+			{:else}
+				Les groupes locaux de Pause IA ont été lancés il y a {mois} mois. Les groupes, les actions et
+				les bénévoles que vous venez de voir ont tous été construits dans ce laps de temps, par des gens
+				qui ont simplement décidé de commencer.
+			{/if}
+		</p>
+	</section>
 
 	<RetourAgir lang={data.lang} />
 </Page>
@@ -1269,6 +1342,48 @@
 	}
 
 	/* ── Map section ──────────────────────────────────────────────────── */
+
+	/* Repère de temps de fin de page : volontairement sobre (pas de carte, pas
+	   de bordure orange), la date fait tout le travail. */
+	.depuis {
+		max-inline-size: 31rem;
+		margin-inline: auto;
+		margin-block-start: 4rem;
+		padding-block: 2.75rem;
+		text-align: center;
+		border-block-start: 1px solid var(--border);
+	}
+	.depuis-kicker {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-2);
+	}
+	.depuis-date {
+		margin: 0.35rem 0 0;
+		/* Police de titre : Inter n'est chargée que jusqu'à 700, alors que
+		   Libre Franklin a bien un 800. À cette taille, c'est de toute façon
+		   un chiffre d'affichage, pas du texte courant. */
+		font-family: var(--font-heading);
+		font-size: clamp(2.4rem, 8vw, 4rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+		color: var(--text);
+	}
+	.depuis-texte {
+		/* 34 rem : environ 75 signes par ligne à 1,02 rem. La contrainte est
+		   aussi posée sur la section (.depuis), parce que le plafond global
+		   des paragraphes ne prend pas ici et que je n'ai pas trouvé
+		   pourquoi — la règle est pourtant servie et sans concurrente. */
+		max-inline-size: 31rem;
+		margin: 1.1rem auto 0;
+		font-size: 1.02rem;
+		line-height: 1.6;
+		color: var(--text-2);
+	}
 
 	.map-section {
 		margin-bottom: 2.5rem;
