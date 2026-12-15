@@ -243,6 +243,14 @@ chaque déploiement finirait par s'abîmer.
 donc tout fichier servi sous `/presse/` a besoin d'une exception avant elle,
 sans quoi il part vers une page de langue qui n'existe pas.
 
+#### Volunteer sign-up (`/api/rejoindre`)
+
+`OnboardingForm` → `src/lib/onboarding/api.ts` → `src/routes/api/rejoindre/+server.ts` (logic in `src/lib/server/rejoindre.ts`).
+
+- Step 1 (`etape: 1`): CiviCRM contact found by e-mail or created (shared `callApi4` of `declarationCivi.ts`), city written in the primary address (`city`, never overwritten), added to group 4 « Bénévoles »; a row is created in the Notion base `NOTION_INSCRIPTIONS_DATABASE_ID` (columns matched by name, like `scripts/groupes-locaux-notion.mjs`; the title column gets « Prénom Nom »). Returns a signed token (HMAC, secret `DECLARATION_TOKEN_SECRET`, else `CIVICRM_API_KEY`). Honeypot `website` filled → fake success, nothing saved.
+- Step 2 (`etape: 2` + token): details written to the Notion row (or the row is created if step 1 failed on Notion), then e-mails (`mailer.ts`, templates `src/lib/onboarding/emails.ts`): welcome to the volunteer (référent·e, or call / classic), and the profile to the local group's `ville@` address if an active group is ≤ 35 km. The group is looked up server-side by name, never trusted from the browser. Outside a local group, the team gets nothing.
+- CiviCRM and Notion are tried independently; failures are logged without personal data. 503 only if nothing was saved. Discord #bienvenue is posted by the Notion automation (below), not here. Discord username check is still simulated. Tests: `tests/rejoindre.test.ts`, `tests/onboardingApi.test.ts`.
+
 #### Local groups → Discord #bienvenue (`/api/bienvenue-groupe-local`)
 
 When someone fills the Notion form « Inscriptions aux groupes locaux », a Notion database automation (« Send webhook », configured by an admin, no personal token) POSTs the new row here; the endpoint posts one line in Discord #bienvenue: `bob_dupont souhaite rejoindre un groupe local dans le département "Ain" (01)`.

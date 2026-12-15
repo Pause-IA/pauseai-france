@@ -1,0 +1,352 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { RequestEvent } from '@sveltejs/kit'
+
+// Route d'inscription des bénévoles : faux CiviCRM, faux Notion (fetch
+// intercepté) et faux mailer. Aucun appel réseau réel.
+const mail = vi.hoisted(() => ({
+	configured: true,
+	sent: [] as { to: string; subject: string; text: string; replyTo?: string }[]
+}))
+vi.mock('$lib/server/mailer', () => ({
+	isMailConfigured: () => mail.configured,
+	sendMail: (m: { to: string; subject: string; text: string }) => {
+		mail.sent.push(m)
+		return Promise.resolve()
+	}
+}))
+
+vi.mock('$env/dynamic/private', () => ({
+	env: {
+		CIVICRM_BASE_URL: 'https://civicrm.test',
+		CIVICRM_API_KEY: 'key',
+		CIVICRM_SITE_KEY: 'site',
+		NOTION_API_KEY: 'notion-key',
+		NOTION_INSCRIPTIONS_DATABASE_ID: 'base-inscriptions'
+	}
+}))
+
+interface Call {
+	entity: string
+	action: string
+	params: Record<string, unknown>
+}
+interface NotionCall {
+	method: string
+	path: string
+	body: Record<string, unknown> | null
+}
+
+let civiCalls: Call[] = []
+let notionCalls: NotionCall[] = []
+let civi: Record<string, (p: Record<string, unknown>) => unknown> = {}
+let civiEnPanne = false
+let notionEnPanne = false
+
+// Colonnes de la base Notion, telles que l'API les décrit.
+const SCHEMA = {
+	properties: {
+		Nom: { id: 'title', type: 'title' },
+		Email: { id: 'e', type: 'email' },
+		Téléphone: { id: 't', type: 'phone_number' },
+		Ville: { id: 'v', type: 'rich_text' },
+		'Numéro du département': { id: 'd', type: 'rich_text' },
+		'Groupe local': { id: 'g', type: 'select' },
+		'Appel souhaité': { id: 'a', type: 'checkbox' },
+		'Référent·e': { id: 'r', type: 'checkbox' },
+		Présentation: { id: 'p', type: 'rich_text' }
+	}
+}
+
+function installFetch() {
+	vi.stubGlobal(
+		'fetch',
+		vi.fn((input: string | URL | Request, init?: RequestInit) => {
+			try {
+				return Promise.resolve(repondre(input, init))
+			} catch (e) {
+				return Promise.reject(e as Error)
+			}
+		})
+	)
+}
+
+function repondre(input: string | URL | Request, init?: RequestInit): Response {
+	const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+	const c = /\/civicrm\/ajax\/api4\/([^/]+)\/([^/?]+)/.exec(url)
+	if (c) {
+		if (civiEnPanne) return new Response('panne', { status: 500 })
+		const params = JSON.parse(
+			new URLSearchParams(String(init?.body ?? '')).get('params') ?? '{}'
+		) as Record<string, unknown>
+		civiCalls.push({ entity: c[1], action: c[2], params })
+		const h = civi[`${c[1]}.${c[2]}`] as ((p: Record<string, unknown>) => unknown) | undefined
+		return Response.json(h ? h(params) : { values: [] })
+	}
+	if (url.startsWith('https://api.notion.com/v1/')) {
+		if (notionEnPanne) return new Response('panne', { status: 500 })
+		const path = url.slice('https://api.notion.com/v1/'.length)
+		const method = init?.method ?? 'GET'
+		const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null
+		notionCalls.push({ method, path, body })
+		if (method === 'GET' && path.startsWith('databases/')) return Response.json(SCHEMA)
+		return Response.json({ id: 'page-1' })
+	}
+	throw new Error(`fetch inattendu : ${url}`)
+}
+
+const post = async (body: Record<string, unknown>) => {
+	const { POST } = await import('../src/routes/api/rejoindre/+server')
+	const request = new Request('https://pauseia.fr/api/rejoindre', {
+		method: 'POST',
+		body: JSON.stringify(body)
+	})
+	const res = await POST({ request, url: new URL(request.url) } as unknown as RequestEvent)
+	return { status: res.status, body: (await res.json()) as Record<string, unknown> }
+}
+
+const BORDEAUX = { name: 'Bordeaux', lat: 44.84, lon: -0.58, email: 'bordeaux@pauseia.fr' }
+const etape1 = {
+	etape: 1,
+	prenom: 'Ada',
+	nom: 'Lovelace',
+	email: 'ada@example.org',
+	ville: { nom: 'Quimper', departement: '29' }
+}
+const precisions = {
+	telephone: '06 12 34 56 78',
+	discordDeja: 'non',
+	appel: false,
+	referent: false,
+	presentation: 'Je veux aider.'
+}
+
+/** Passe l'étape 1 et renvoie le jeton. */
+async function inscrire(ville: Record<string, unknown> = etape1.ville) {
+	const r = await post({ ...etape1, ville })
+	expect(r.status).toBe(200)
+	return String(r.body.jeton)
+}
+
+const notionCree = () => notionCalls.find((c) => c.method === 'POST' && c.path === 'pages')
+
+beforeEach(() => {
+	civiCalls = []
+	notionCalls = []
+	civi = { 'Contact.create': () => ({ values: [{ id: 42 }] }) }
+	civiEnPanne = false
+	notionEnPanne = false
+	mail.configured = true
+	mail.sent = []
+	installFetch()
+	vi.spyOn(console, 'error').mockImplementation(() => undefined)
+	vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+})
+afterEach(() => {
+	vi.unstubAllGlobals()
+	vi.restoreAllMocks()
+})
+
+describe('étape 1 : CiviCRM', () => {
+	it('crée le contact avec la ville dans son adresse (city) et l’ajoute au groupe 4', async () => {
+		const r = await post(etape1)
+		expect(r.status).toBe(200)
+		const cree = civiCalls.find((c) => c.entity === 'Contact' && c.action === 'create')
+		expect(cree?.params.values).toMatchObject({ first_name: 'Ada', last_name: 'Lovelace' })
+		const chain = cree?.params.chain as Record<string, [string, string, { values: unknown }]>
+		expect(chain.email[2].values).toMatchObject({ email: 'ada@example.org' })
+		expect(chain.adresse[0]).toBe('Address')
+		expect(chain.adresse[2].values).toMatchObject({ contact_id: '$id', city: 'Quimper' })
+		const groupe = civiCalls.find((c) => c.entity === 'GroupContact' && c.action === 'save')
+		expect(groupe?.params.records).toEqual([{ contact_id: 42, group_id: 4, status: 'Added' }])
+	})
+
+	it('contact déjà connu sans adresse : pas de doublon, l’adresse est créée avec la ville', async () => {
+		civi['Email.get'] = () => ({ values: [{ contact_id: 7 }] })
+		await post(etape1)
+		expect(civiCalls.some((c) => c.entity === 'Contact' && c.action === 'create')).toBe(false)
+		const adresse = civiCalls.find((c) => c.entity === 'Address' && c.action === 'create')
+		expect(adresse?.params.values).toMatchObject({ contact_id: 7, city: 'Quimper' })
+		const groupe = civiCalls.find((c) => c.entity === 'GroupContact' && c.action === 'save')
+		expect(groupe?.params.records).toEqual([{ contact_id: 7, group_id: 4, status: 'Added' }])
+	})
+
+	it('contact déjà connu avec une ville : l’adresse existante n’est pas écrasée', async () => {
+		civi['Email.get'] = () => ({ values: [{ contact_id: 7 }] })
+		civi['Address.get'] = () => ({ values: [{ id: 3, city: 'Brest' }] })
+		await post(etape1)
+		expect(civiCalls.some((c) => c.entity === 'Address' && c.action !== 'get')).toBe(false)
+	})
+})
+
+describe('étape 1 : Notion', () => {
+	it('écrit la ligne dans la base des inscriptions, colonnes selon leur type', async () => {
+		await post(etape1)
+		const page = notionCree()
+		expect(page?.body?.parent).toEqual({ database_id: 'base-inscriptions' })
+		const props = page?.body?.properties as Record<string, unknown>
+		expect(props).toEqual({
+			Nom: { title: [{ text: { content: 'Ada Lovelace' } }] },
+			Email: { email: 'ada@example.org' },
+			Ville: { rich_text: [{ text: { content: 'Quimper' } }] },
+			'Numéro du département': { rich_text: [{ text: { content: '29' } }] }
+		})
+	})
+
+	it('renvoie un jeton, et n’envoie encore aucun e-mail', async () => {
+		const r = await post(etape1)
+		expect(r.body).toMatchObject({ ok: true })
+		expect(typeof r.body.jeton).toBe('string')
+		expect(mail.sent).toEqual([])
+	})
+})
+
+describe('étape 1 : frontière', () => {
+	it('pot de miel rempli : succès apparent, rien n’est enregistré', async () => {
+		const r = await post({ ...etape1, website: 'http://spam' })
+		expect(r.status).toBe(200)
+		expect(civiCalls).toEqual([])
+		expect(notionCalls).toEqual([])
+	})
+
+	it.each([
+		['e-mail invalide', { email: 'pas-un-email' }],
+		['prénom vide', { prenom: ' ' }],
+		['ville absente', { ville: null }],
+		['nom trop long', { nom: 'x'.repeat(300) }]
+	])('%s : 400, rien n’est enregistré', async (_, champ) => {
+		const r = await post({ ...etape1, ...champ })
+		expect(r.status).toBe(400)
+		expect(civiCalls).toEqual([])
+		expect(notionCalls).toEqual([])
+	})
+})
+
+describe('échecs partiels', () => {
+	it('CiviCRM en panne : Notion est quand même écrit, et le log serveur le dit', async () => {
+		civiEnPanne = true
+		const r = await post(etape1)
+		expect(r.status).toBe(200)
+		expect(notionCree()).toBeDefined()
+		expect(console.error).toHaveBeenCalledWith(
+			expect.stringContaining('CiviCRM'),
+			expect.anything()
+		)
+	})
+
+	it('Notion en panne : CiviCRM suffit pour répondre ok', async () => {
+		notionEnPanne = true
+		const r = await post(etape1)
+		expect(r.status).toBe(200)
+		expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Notion'), expect.anything())
+	})
+
+	it('les deux en panne : 503 et message clair, le formulaire affichera l’erreur', async () => {
+		civiEnPanne = true
+		notionEnPanne = true
+		const r = await post(etape1)
+		expect(r.status).toBe(503)
+		expect(r.body.ok).toBe(false)
+		expect(String(r.body.error)).toMatch(/réessayer/)
+	})
+
+	it('Notion en panne à l’étape 1 : la ligne est créée à l’étape 2, rien n’est perdu', async () => {
+		notionEnPanne = true
+		const jeton = await inscrire()
+		notionEnPanne = false
+		notionCalls = []
+		await post({ ...etape1, ...precisions, etape: 2, jeton })
+		const props = notionCree()?.body?.properties as Record<string, unknown>
+		expect(props.Email).toEqual({ email: 'ada@example.org' })
+		expect(props.Téléphone).toEqual({ phone_number: '06 12 34 56 78' })
+	})
+})
+
+describe('étape 2 : précisions et e-mails', () => {
+	it('met à jour la ligne Notion avec les précisions', async () => {
+		const jeton = await inscrire()
+		await post({ ...etape1, ...precisions, etape: 2, jeton })
+		const maj = notionCalls.find((c) => c.method === 'PATCH' && c.path === 'pages/page-1')
+		expect(maj?.body?.properties).toMatchObject({
+			Téléphone: { phone_number: '06 12 34 56 78' },
+			'Appel souhaité': { checkbox: false },
+			'Référent·e': { checkbox: false },
+			Présentation: { rich_text: [{ text: { content: 'Je veux aider.' } }] }
+		})
+	})
+
+	it('cas classique hors groupe : seul le bénévole reçoit un e-mail, l’équipe rien', async () => {
+		const jeton = await inscrire()
+		await post({ ...etape1, ...precisions, etape: 2, jeton })
+		expect(mail.sent.map((m) => m.to)).toEqual(['ada@example.org'])
+		expect(mail.sent[0].subject).toBe('Bienvenue chez Pause IA, Ada')
+		expect(mail.sent[0].text).not.toContain('Choisir mon créneau')
+		expect(mail.sent.some((m) => m.to.startsWith('onboarding@'))).toBe(false)
+		// L'équipe ne reçoit rien : le mail ne doit pas promettre qu'elle reviendra vers la personne.
+		expect(mail.sent[0].text).not.toMatch(/équipe d’accueil a bien reçu|reviendra vers vous/)
+	})
+
+	it('cas appel hors groupe : e-mail de bienvenue avec le lien de rendez-vous', async () => {
+		const jeton = await inscrire()
+		await post({ ...etape1, ...precisions, appel: true, etape: 2, jeton })
+		expect(mail.sent.map((m) => m.to)).toEqual(['ada@example.org'])
+		expect(mail.sent[0].text).toContain('Choisir mon créneau')
+	})
+
+	it('cas référent·e : e-mail de bienvenue des référents', async () => {
+		const jeton = await inscrire()
+		await post({ ...etape1, ...precisions, referent: true, etape: 2, jeton })
+		expect(mail.sent.map((m) => m.to)).toEqual(['ada@example.org'])
+		expect(mail.sent[0].subject).toMatch(/merci de vouloir animer votre groupe local/)
+	})
+
+	it('groupe actif à 35 km ou moins : le groupe reçoit la fiche à son adresse ville@', async () => {
+		const ville = { nom: 'Mérignac', departement: '33', groupe: BORDEAUX, distanceKm: 8 }
+		const jeton = await inscrire(ville)
+		await post({ ...etape1, ...precisions, ville, etape: 2, jeton })
+		expect(mail.sent.map((m) => m.to)).toEqual(['ada@example.org', 'bordeaux@pauseia.fr'])
+		expect(mail.sent[1].subject).toBe(
+			'Nouvelle inscription au groupe local de Bordeaux : Ada Lovelace'
+		)
+		expect(mail.sent[1].text).toContain('ada@example.org')
+	})
+
+	it('l’adresse du groupe vient du serveur, jamais du navigateur', async () => {
+		const ville = { nom: 'Bordeaux', groupe: { ...BORDEAUX, email: 'pirate@example.org' } }
+		const jeton = await inscrire(ville)
+		await post({ ...etape1, ...precisions, ville, etape: 2, jeton })
+		expect(mail.sent.map((m) => m.to)).toEqual(['ada@example.org', 'bordeaux@pauseia.fr'])
+	})
+
+	it('groupe à plus de 35 km : pas d’e-mail au groupe', async () => {
+		const ville = { nom: 'Arcachon', groupe: BORDEAUX, distanceKm: 50 }
+		const jeton = await inscrire(ville)
+		await post({ ...etape1, ...precisions, ville, etape: 2, jeton })
+		expect(mail.sent.map((m) => m.to)).toEqual(['ada@example.org'])
+	})
+
+	it('groupe en création : pas d’e-mail au groupe', async () => {
+		const ville = {
+			nom: 'Angers',
+			groupe: { name: 'Angers', lat: 47.47, lon: -0.55, forming: true }
+		}
+		const jeton = await inscrire(ville)
+		await post({ ...etape1, ...precisions, ville, etape: 2, jeton })
+		expect(mail.sent.map((m) => m.to)).toEqual(['ada@example.org'])
+	})
+
+	it('jeton absent ou forgé : 400, rien n’est envoyé', async () => {
+		const r = await post({ ...etape1, ...precisions, etape: 2, jeton: 'faux.jeton' })
+		expect(r.status).toBe(400)
+		expect(mail.sent).toEqual([])
+		expect(notionCalls).toEqual([])
+	})
+
+	it('SMTP non configuré : les données sont enregistrées, la réponse reste ok', async () => {
+		mail.configured = false
+		const jeton = await inscrire()
+		const r = await post({ ...etape1, ...precisions, etape: 2, jeton })
+		expect(r.status).toBe(200)
+		expect(mail.sent).toEqual([])
+		expect(console.error).toHaveBeenCalled()
+	})
+})
