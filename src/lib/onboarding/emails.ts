@@ -1,20 +1,18 @@
 /**
- * Les quatre e-mails du parcours d’arrivée des bénévoles.
- *
- * Gabarits pour l’équipe tech : rien ne les envoie encore (l’envoi sera
- * branché côté serveur, avec ./api.ts). Le gabarit
+ * Les trois e-mails du parcours d’arrivée des bénévoles, envoyés à la fin de
+ * l’étape 2 par /api/rejoindre (choix dans src/lib/server/rejoindre.ts). Le
+ * gabarit
  * est celui de src/lib/server/declarationEmail.ts (lui-même calqué sur les
  * e-mails CiviCRM de Pause IA) : logo, colonne de 700 px, Arial 15 px, gros
  * bouton orange, tout en styles en ligne et en tableaux.
  *
  * 1. à la personne inscrite, non référente — texte PROPOSÉ ;
  * 2. à la personne inscrite, intéressée pour être référente — texte PROPOSÉ ;
- * 3. au groupe local (ville@pauseia.fr) — texte du cahier des charges ;
- * 4. à l’équipe d’accueil (onboarding@pauseia.fr), quand il n’y a pas de
- *    groupe — texte du cahier des charges, corrigé.
+ * 3. au groupe local (ville@pauseia.fr) — texte du cahier des charges.
+ * Hors groupe local, l’équipe ne reçoit rien.
  */
 import { ADHESION, DISCORD, type Inscription } from './parcours'
-import { ADRESSE_ACCUEIL, PAGE_RENDEZ_VOUS } from './rendezvous'
+import { PAGE_RENDEZ_VOUS } from './rendezvous'
 
 export interface MailApercu {
 	to: string
@@ -93,7 +91,7 @@ function phraseSuite(i: Inscription): string {
 	if (i.appel) {
 		return `Il n’y a pas encore de groupe local actif à ${i.ville?.nom ?? 'votre ville'} : l’équipe d’accueil vous propose un appel ou une courte visio de 30 minutes. Choisissez le moment qui vous arrange avec le lien ci-dessous.`
 	}
-	return `Il n’y a pas encore de groupe local actif à ${i.ville?.nom ?? 'votre ville'} : l’équipe d’accueil a bien reçu votre inscription et reviendra vers vous.`
+	return `Il n’y a pas encore de groupe local actif à ${i.ville?.nom ?? 'votre ville'} : le serveur Discord est le meilleur endroit pour rencontrer les autres bénévoles et trouver une première action.`
 }
 
 /** Le lien de rendez-vous accompagne la phrase « appel » de phraseSuite. */
@@ -200,7 +198,7 @@ export function mailBienvenueReferent(i: Inscription): MailApercu {
 	return { to: i.email, subject, text, html }
 }
 
-/** Tableau des réponses, commun aux deux e-mails internes. */
+/** Tableau des réponses de l’e-mail au groupe local. */
 function fiche(i: Inscription): { html: string; text: string[] } {
 	const lignes: [string, string][] = [
 		[
@@ -269,43 +267,6 @@ export function mailGroupe(i: Inscription, site = ''): MailApercu {
 		...f.text,
 		'',
 		'Pour répondre, utilisez simplement « Répondre à tous ».',
-		'',
-		`J’ai pris contact : ${lienContact(i, site)}`
-	].join('\n')
-	return { to: adresse, replyTo: `${i.email}, ${adresse}`, subject, text, html }
-}
-
-// ── 4. À l’équipe d’accueil, quand il n’y a pas de groupe (texte du cahier des charges, corrigé) ──
-export function mailAccueil(i: Inscription, site = ''): MailApercu {
-	const adresse = ADRESSE_ACCUEIL
-	const ville = i.ville?.nom ?? ''
-	const subject = `Nouvelle inscription à ${ville} (pas de groupe local) : ${i.prenom} ${i.nom}`
-	const phrase = `${i.prenom} ${i.nom} souhaite s’impliquer à ${ville} (aucun groupe local pour l’instant).`
-	const f = fiche(i)
-	const html = gabarit(
-		subject,
-		[
-			`<p style="margin:0 0 15px;font-size:17px;color:#1a1a1a;line-height:1.5;"><strong>${esc(phrase)}</strong></p>`,
-			encadre(
-				`<p style="margin:0 0 6px;color:#2c3e50;font-size:15px;font-weight:bold;">Présentation</p><p style="margin:0;line-height:1.7;color:#2c3e50;font-size:15px;font-style:italic;">${esc(i.presentation || '(pas de présentation)')}</p>`
-			),
-			`<p style="${P}"><strong>Contact :</strong> ${esc(contact(i))}</p>`,
-			f.html,
-			`<p style="${P}"><strong>Pensez à prendre contact !</strong> Pour répondre, utilisez simplement « Répondre à tous ».</p>`,
-			bouton(lienContact(i, site), 'J’ai pris contact', NOTE_CONTACT)
-		].join('\n\t\t'),
-		PIED_INTERNE
-	)
-	const text = [
-		phrase,
-		'',
-		`Présentation : ${i.presentation || '(pas de présentation)'}`,
-		'',
-		`Contact : ${contact(i)}`,
-		'',
-		...f.text,
-		'',
-		'Pensez à prendre contact ! Pour répondre, utilisez simplement « Répondre à tous ».',
 		'',
 		`J’ai pris contact : ${lienContact(i, site)}`
 	].join('\n')

@@ -176,7 +176,8 @@
 				discordDeja,
 				appel,
 				referent,
-				presentation
+				presentation,
+				jeton
 			})
 			etape = 3
 			void montrer()
@@ -301,8 +302,8 @@
 						{:else}
 							<small class="hint" id="ob-ville-aide" aria-live="polite">
 								{#if !ville}
-									Pas de groupe près de chez vous ? Indiquez quand même votre ville, l’équipe
-									d’accueil vous contactera.
+									Pas de groupe près de chez vous ? Indiquez quand même votre ville : vous recevrez
+									un e-mail avec les premières étapes.
 								{:else if groupe && ville.distanceKm !== undefined}
 									Il existe un groupe actif à {groupe.name} ({ville.distanceKm}&nbsp;km), nous vous
 									recontacterons.
@@ -311,7 +312,7 @@
 								{:else if groupe}
 									Un groupe est en création ici. L’équipe d’accueil vous mettra en contact.
 								{:else}
-									Pas encore de groupe ici. L’équipe d’accueil vous contactera.
+									Pas encore de groupe ici. Vous recevrez un e-mail avec les premières étapes.
 								{/if}
 							</small>
 						{/if}
