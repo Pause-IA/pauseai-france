@@ -15,6 +15,7 @@
 		BookOpen,
 		Mail,
 		MoveUpRight,
+		ChevronDown,
 		Search,
 		X
 	} from 'lucide-svelte'
@@ -209,6 +210,14 @@
 			return tokens.every((t) => hay.includes(t))
 		})
 	})()
+
+	// Une recherche ou un filtre actif rouvre toutes les rubriques : sinon les
+	// résultats resteraient dans des tiroirs fermés.
+	$: tout_ouvrir =
+		query.trim().length > 0 ||
+		langFilter.length > 0 ||
+		categoryFilter.length > 0 ||
+		typeFilter.length > 0
 
 	$: byCategory = (() => {
 		const m: Record<string, Resource[]> = {}
@@ -490,18 +499,28 @@
 	{#each CATEGORY_ORDER as cat}
 		{@const items = byCategory[cat] ?? []}
 		{#if items.length > 0}
-			<section id={cat} class="res-section">
-				<header class="res-section-header">
+			<!-- Chaque rubrique se replie. La page faisait près de quatre écrans
+			     de haut : on n'y voyait pas ce qu'elle contenait sans la
+			     parcourir entière. Repliée, elle tient en un écran et se lit
+			     comme un sommaire. Une recherche ou un filtre rouvre les
+			     rubriques qui ont des résultats, sinon on chercherait dans des
+			     tiroirs fermés. -->
+			<details id={cat} class="res-section" open={tout_ouvrir || cat === CATEGORY_ORDER[0]}>
+				<summary class="res-section-header">
 					<div class="section-icon" aria-hidden="true">
 						<svelte:component this={CATEGORIES[cat].icon} size="1.2em" />
 					</div>
-					<div>
-						<h2>{CATEGORIES[cat].label}</h2>
+					<div class="section-titre">
+						<h2>
+							{CATEGORIES[cat].label}
+							<span class="section-compte">{items.length}</span>
+						</h2>
 						{#if CATEGORIES[cat].intro}
 							<p class="section-intro">{CATEGORIES[cat].intro}</p>
 						{/if}
 					</div>
-				</header>
+					<ChevronDown class="section-chevron" size={20} aria-hidden="true" />
+				</summary>
 
 				{#each groupBySubgroup(items, cat) as group}
 					<div class="res-group">
@@ -541,7 +560,7 @@
 						</ul>
 					</div>
 				{/each}
-			</section>
+			</details>
 		{/if}
 	{/each}
 
@@ -732,11 +751,65 @@
 		scroll-margin-top: 5rem;
 	}
 
+	/* L'en-tête est le bouton qui ouvre la rubrique : même dessin qu'avant,
+	   plus un chevron et le nombre d'entrées. Pas de fond ni de cadre, pour
+	   qu'il reste un titre de page et pas une barre d'interface. */
 	.res-section-header {
 		display: flex;
 		align-items: flex-start;
 		gap: 0.85rem;
 		margin-bottom: 1.25rem;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.res-section-header::-webkit-details-marker {
+		display: none;
+	}
+
+	.res-section-header:focus-visible {
+		outline: 2px solid var(--brand);
+		outline-offset: 4px;
+		border-radius: var(--radius-sm);
+	}
+
+	.section-titre {
+		flex: 1;
+		min-width: 0;
+	}
+
+	/* Le nombre d'entrées, à la suite du titre : on sait ce qu'il y a dans la
+	   rubrique avant de l'ouvrir. */
+	.section-compte {
+		font-family: var(--font-body);
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text-2);
+		vertical-align: 0.25em;
+		margin-inline-start: 0.4rem;
+	}
+
+	.res-section-header :global(.section-chevron) {
+		flex-shrink: 0;
+		margin-top: 0.6rem;
+		color: var(--text-2);
+		transition: transform 0.2s ease;
+	}
+
+	.res-section[open] .res-section-header :global(.section-chevron) {
+		transform: rotate(180deg);
+	}
+
+	/* Repliée, une rubrique n'est plus qu'une ligne : l'écart qui la séparait
+	   de la suivante devient inutilement grand. */
+	.res-section:not([open]) .res-section-header {
+		margin-bottom: 0;
+	}
+
+	.res-section:not([open]) {
+		margin-bottom: 1.25rem;
+		padding-bottom: 1.25rem;
+		border-bottom: 1px solid var(--border);
 	}
 
 	.section-icon {
