@@ -90,30 +90,32 @@
 				<span class="icon-and-text">
 					<CreditCard size="1em" />
 					{#if lang === 'en'}
-						<span class="title-text">Credit card donation</span>
+						<span class="title-text">Donate online</span>
 					{:else}
-						<span class="title-text">Don par carte bancaire</span>
+						<span class="title-text">Don en ligne</span>
 					{/if}
 				</span>
 				<Badge size="sm">{lang === 'en' ? 'Simple & fast' : 'Simple & rapide'}</Badge>
 			</h2>
 			{#if lang === 'en'}
 				<p>
-					Choose between a one-time or monthly donation. Secure payment by credit card via
-					HelloAsso.
+					Choose between a one-time or monthly donation. Secure payment via HelloAsso, by card,
+					Apple&nbsp;Pay, Google&nbsp;Pay or SEPA direct debit.
 				</p>
 			{:else}
 				<p>
-					Choisissez entre un don ponctuel ou un soutien mensuel. Paiement sécurisé par carte
-					bancaire via HelloAsso.
+					Choisissez entre un don ponctuel ou un soutien mensuel. Paiement sécurisé via HelloAsso,
+					par carte bancaire, Apple&nbsp;Pay, Google&nbsp;Pay ou prélèvement SEPA.
 				</p>
 			{/if}
 			<Button href="https://www.helloasso.com/associations/pause-ia/formulaires/1">
-				{lang === 'en' ? 'Donate by card' : 'Donner par carte'}
+				{lang === 'en' ? 'Donate online' : 'Donner en ligne'}
 			</Button>
 			<small class="donation-note">
 				<CreditCard size="1em" />
-				{lang === 'en' ? 'One-time or monthly donation' : 'Don ponctuel ou mensuel au choix'}
+				{lang === 'en'
+					? 'Card, Apple Pay, Google Pay, SEPA · one-time or monthly'
+					: 'Carte, Apple Pay, Google Pay, SEPA · ponctuel ou mensuel'}
 			</small>
 		</div>
 
