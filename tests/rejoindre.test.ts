@@ -22,7 +22,9 @@ const env = vi.hoisted((): Record<string, string | undefined> => ({
 	DECLARATION_TOKEN_SECRET: 'secret-jeton',
 	NOTION_API_KEY: 'cle-lecture',
 	NOTION_API_KEY_INSCRIPTIONS: 'cle-inscriptions',
-	NOTION_INSCRIPTIONS_DATABASE_ID: 'base-inscriptions'
+	NOTION_INSCRIPTIONS_DATABASE_ID: 'base-inscriptions',
+	DISCORD_BOT_TOKEN: 'jeton-bot',
+	DISCORD_GUILD_ID: 'serveur-1'
 }))
 vi.mock('$env/dynamic/private', () => ({ env }))
 
@@ -44,6 +46,18 @@ let civi: Record<string, (p: Record<string, unknown>) => unknown> = {}
 let civiEnPanne = false
 let notionEnPanne = false
 
+// Faux Discord : membres renvoyés par la recherche, pannes simulées.
+interface DiscordCall {
+	method: string
+	path: string
+	body: Record<string, unknown> | null
+	auth: string | null
+}
+let discordCalls: DiscordCall[] = []
+let membres: Record<string, unknown>[] = []
+let discordEnPanne = false
+let mpFermes = false
+
 // Colonnes de la base Notion, telles que l'API les décrit.
 const SCHEMA = {
 	properties: {
@@ -55,7 +69,9 @@ const SCHEMA = {
 		'Groupe local': { id: 'g', type: 'select' },
 		'Appel souhaité': { id: 'a', type: 'checkbox' },
 		'Référent·e': { id: 'r', type: 'checkbox' },
-		Présentation: { id: 'p', type: 'rich_text' }
+		Présentation: { id: 'p', type: 'rich_text' },
+		'Nom d’utilisateur Discord': { id: 'du', type: 'rich_text' },
+		'ID Discord': { id: 'di', type: 'rich_text' }
 	}
 }
 
@@ -93,6 +109,24 @@ function repondre(input: string | URL | Request, init?: RequestInit): Response {
 		notionCalls.push({ method, path, body, auth })
 		if (method === 'GET' && path.startsWith('databases/')) return Response.json(SCHEMA)
 		return Response.json({ id: 'page-1' })
+	}
+	if (url.startsWith('https://discord.com/api/v10/')) {
+		const path = url.slice('https://discord.com/api/v10/'.length)
+		const method = init?.method ?? 'GET'
+		const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null
+		const auth = new Headers(init?.headers).get('Authorization')
+		discordCalls.push({ method, path, body, auth })
+		if (discordEnPanne) return new Response('panne', { status: 502 })
+		if (path.startsWith('guilds/serveur-1/members/search?')) return Response.json(membres)
+		if (method === 'POST' && path === 'users/@me/channels') return Response.json({ id: 'mp-1' })
+		if (method === 'POST' && path === 'channels/mp-1/messages') {
+			return mpFermes
+				? Response.json(
+						{ code: 50007, message: 'Cannot send messages to this user' },
+						{ status: 403 }
+					)
+				: Response.json({ id: 'message-1' })
+		}
 	}
 	throw new Error(`fetch inattendu : ${url}`)
 }
@@ -138,6 +172,12 @@ beforeEach(() => {
 	civi = { 'Contact.create': () => ({ values: [{ id: 42 }] }) }
 	civiEnPanne = false
 	notionEnPanne = false
+	discordCalls = []
+	membres = []
+	discordEnPanne = false
+	mpFermes = false
+	env.DISCORD_BOT_TOKEN = 'jeton-bot'
+	env.DISCORD_GUILD_ID = 'serveur-1'
 	env.NOTION_API_KEY_INSCRIPTIONS = 'cle-inscriptions'
 	env.DECLARATION_TOKEN_SECRET = 'secret-jeton'
 	mail.configured = true
@@ -393,5 +433,113 @@ describe('étape 2 : précisions et e-mails', () => {
 		expect(r.status).toBe(200)
 		expect(mail.sent).toEqual([])
 		expect(console.error).toHaveBeenCalled()
+	})
+})
+
+describe('étape 3 : pseudo Discord vérifié par le bot', () => {
+	const CAMILLE = {
+		user: { id: '111', username: 'camille_m', global_name: 'Camille M' },
+		nick: 'Camille (Lyon)'
+	}
+	const majDiscord = () =>
+		notionCalls.find((c) => c.method === 'PATCH' && c.path === 'pages/page-1')?.body?.properties as
+			Record<string, unknown> | undefined
+	const mp = () => discordCalls.find((c) => c.path === 'channels/mp-1/messages')
+
+	it('membre trouvé : pseudo et ID dans Notion, message privé de bienvenue', async () => {
+		membres = [CAMILLE]
+		const jeton = await inscrire()
+		const r = await post({ etape: 3, jeton, discord: 'camille_m' })
+		expect(r).toEqual({ status: 200, body: { ok: true, verifie: true } })
+		const recherche = discordCalls[0]
+		expect(recherche.method).toBe('GET')
+		expect(recherche.path).toBe('guilds/serveur-1/members/search?query=camille_m&limit=10')
+		expect(recherche.auth).toBe('Bot jeton-bot')
+		expect(majDiscord()).toEqual({
+			'Nom d’utilisateur Discord': { rich_text: [{ text: { content: 'camille_m' } }] },
+			'ID Discord': { rich_text: [{ text: { content: '111' } }] }
+		})
+		expect(discordCalls.find((c) => c.path === 'users/@me/channels')?.body).toEqual({
+			recipient_id: '111'
+		})
+		const texte = String(mp()?.body?.content)
+		expect(texte).toContain('#présentations')
+		expect(texte).toContain('vous')
+		expect(texte).not.toMatch(/\p{Extended_Pictographic}/u)
+		expect(mp()?.body?.allowed_mentions).toEqual({ parse: [] })
+	})
+
+	it('casse différente, @ devant, ou nom affiché / surnom : trouvé quand même', async () => {
+		membres = [CAMILLE]
+		const jeton = await inscrire()
+		for (const saisie of ['@CAMILLE_M', 'camille m', 'CAMILLE (LYON)']) {
+			const r = await post({ etape: 3, jeton, discord: saisie })
+			expect(r.status, saisie).toBe(200)
+			expect(r.body.verifie, saisie).toBe(true)
+		}
+	})
+
+	it('membre introuvable : 404 et message clair, rien écrit ni envoyé', async () => {
+		// La recherche Discord est par préfixe : « camille_m » ne doit pas valider « camille_martin ».
+		membres = [{ user: { id: '222', username: 'camille_martin', global_name: null }, nick: null }]
+		const jeton = await inscrire()
+		const r = await post({ etape: 3, jeton, discord: 'camille_m' })
+		expect(r.status).toBe(404)
+		expect(r.body.error).toBe(
+			'Pseudo introuvable sur le serveur Discord Pause IA. Vérifiez l’orthographe ou rejoignez d’abord le serveur.'
+		)
+		expect(majDiscord()).toBeUndefined()
+		expect(mp()).toBeUndefined()
+	})
+
+	it('bot non configuré : pseudo enregistré non vérifié, avertissement, aucun appel Discord', async () => {
+		env.DISCORD_BOT_TOKEN = ''
+		const jeton = await inscrire()
+		const r = await post({ etape: 3, jeton, discord: 'camille_m' })
+		expect(r).toEqual({ status: 200, body: { ok: true, verifie: false } })
+		expect(discordCalls).toEqual([])
+		expect(majDiscord()).toEqual({
+			'Nom d’utilisateur Discord': { rich_text: [{ text: { content: 'camille_m' } }] }
+		})
+		expect(console.warn).toHaveBeenCalled()
+	})
+
+	it('Discord en panne : pseudo enregistré non vérifié, la personne n’est pas bloquée', async () => {
+		discordEnPanne = true
+		const jeton = await inscrire()
+		const r = await post({ etape: 3, jeton, discord: 'camille_m' })
+		expect(r).toEqual({ status: 200, body: { ok: true, verifie: false } })
+		expect(majDiscord()?.['Nom d’utilisateur Discord']).toBeDefined()
+		expect(console.warn).toHaveBeenCalled()
+	})
+
+	it('messages privés fermés : journalisé, la personne passe quand même', async () => {
+		membres = [CAMILLE]
+		mpFermes = true
+		const jeton = await inscrire()
+		const r = await post({ etape: 3, jeton, discord: 'camille_m' })
+		expect(r).toEqual({ status: 200, body: { ok: true, verifie: true } })
+		expect(majDiscord()?.['ID Discord']).toBeDefined()
+		expect(console.warn).toHaveBeenCalled()
+	})
+
+	it('jeton absent ou forgé : 400, ni Discord ni Notion', async () => {
+		membres = [CAMILLE]
+		for (const jeton of [undefined, 'faux.jeton']) {
+			const r = await post({ etape: 3, jeton, discord: 'camille_m' })
+			expect(r.status).toBe(400)
+		}
+		expect(discordCalls).toEqual([])
+		expect(notionCalls).toEqual([])
+	})
+
+	it('pseudo vide ou trop long : 400, rien n’est appelé', async () => {
+		const jeton = await inscrire()
+		notionCalls = []
+		for (const discord of ['', '  ', 'x'.repeat(101), 42]) {
+			expect((await post({ etape: 3, jeton, discord })).status).toBe(400)
+		}
+		expect(discordCalls).toEqual([])
+		expect(notionCalls).toEqual([])
 	})
 })

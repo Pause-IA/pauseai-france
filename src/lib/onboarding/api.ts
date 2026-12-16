@@ -2,12 +2,8 @@
  * Échanges du formulaire d’arrivée des bénévoles avec le serveur
  * (/api/rejoindre, voir src/routes/api/rejoindre/+server.ts). Le formulaire
  * n’appelle que ce module.
- *
- * La vérification du pseudo Discord reste SIMULÉE (en attente de décision).
  */
 import type { Inscription } from './parcours'
-
-const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Envoie à la route ; lève une erreur avec le message du serveur si rien n’est enregistré. */
 async function envoyer(corps: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -18,7 +14,10 @@ async function envoyer(corps: Record<string, unknown>): Promise<Record<string, u
 	})
 	const data = (await res.json().catch(() => ({}))) as Record<string, unknown>
 	if (!res.ok || data.ok !== true) {
-		throw new Error(typeof data.error === 'string' ? data.error : `HTTP ${res.status.toString()}`)
+		const e = new Error(
+			typeof data.error === 'string' ? data.error : `HTTP ${res.status.toString()}`
+		)
+		throw Object.assign(e, { status: res.status })
 	}
 	return data
 }
@@ -48,10 +47,15 @@ export async function enregistrerPrecisions(donnees: Inscription): Promise<void>
 export type ResultatDiscord = 'trouve' | 'introuvable'
 
 /**
- * Étape 3 : vérifie que le compte Discord a rejoint le serveur Pause IA.
- * Simulation : le seul nom « inconnu » est introuvable (pour tester l’erreur).
+ * Étape 3 : le serveur demande au bot Discord si le compte a rejoint le
+ * serveur Pause IA (404 = introuvable), puis lui envoie un message privé.
  */
-export async function verifierDiscord(pseudo: string): Promise<ResultatDiscord> {
-	await attendre(600)
-	return pseudo.trim().toLowerCase().replace(/^@/, '') === 'inconnu' ? 'introuvable' : 'trouve'
+export async function verifierDiscord(pseudo: string, jeton = ''): Promise<ResultatDiscord> {
+	try {
+		await envoyer({ etape: 3, jeton, discord: pseudo })
+		return 'trouve'
+	} catch (e) {
+		if ((e as { status?: number }).status === 404) return 'introuvable'
+		throw e
+	}
 }

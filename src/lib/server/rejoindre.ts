@@ -171,6 +171,8 @@ const COLONNES: [string[], keyof Fiche][] = [
 	[['departement'], 'departement'],
 	[['ville', 'commune'], 'ville'],
 	[['groupe'], 'groupe'],
+	// Avant « discord » : la colonne de l'ID ne doit pas recevoir le pseudo.
+	[['iddiscord', 'discordid'], 'discordId'],
 	[['discord'], 'discord'],
 	[['appel', 'visio'], 'appel'],
 	[['referent'], 'referent'],
@@ -185,6 +187,8 @@ export interface Fiche {
 	departement?: string
 	groupe?: string
 	discord?: string
+	/** ID du compte Discord, quand le bot l'a trouvé sur le serveur (étape 3). */
+	discordId?: string
 	appel?: boolean
 	referent?: boolean
 	presentation?: string

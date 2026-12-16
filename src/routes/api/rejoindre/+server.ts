@@ -1,6 +1,7 @@
 import { json, type RequestHandler } from '@sveltejs/kit'
 import { randomUUID } from 'node:crypto'
 
+import { chercherMembre, envoyerBienvenue } from '$lib/server/discord'
 import { isMailConfigured, sendMail } from '$lib/server/mailer'
 import {
 	creerJeton,
@@ -22,6 +23,10 @@ import {
  * La création de la ligne déclenche l'automatisation Notion qui poste dans
  * Discord #bienvenue (/api/bienvenue-groupe-local).
  * Étape 2 (`etape: 2`, avec le jeton) : précisions dans Notion, puis e-mails.
+ * Étape 3 (`etape: 3`, avec le jeton, facultative) : le bot Discord vérifie le
+ * pseudo sur le serveur (404 s'il est introuvable), l'écrit dans Notion avec
+ * l'ID, puis envoie un message privé de bienvenue. Bot non configuré ou
+ * Discord en panne : le pseudo est écrit non vérifié, la personne n'est pas bloquée.
  *
  * Chaque service peut tomber seul : l'autre est tenté quand même et l'échec
  * est journalisé. Erreur 503 seulement si rien n'a été enregistré. Les
@@ -51,6 +56,8 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	// Pot de miel : succès apparent, pour qu'un robot n'apprenne pas qu'il est repéré.
 	if (body.etape === 1 && body.website) return json({ ok: true, jeton: randomUUID() })
+
+	if (body.etape === 3) return etape3(body)
 
 	const jeton = body.etape === 2 ? lireJeton(body.jeton) : null
 	if (body.etape !== 1 && !jeton) {
@@ -94,4 +101,51 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 	if (!n && !envoyes) return json({ ok: false, error: ERREUR }, { status: 503 })
 	return json({ ok: true })
+}
+
+const INTROUVABLE =
+	'Pseudo introuvable sur le serveur Discord Pause IA. Vérifiez l’orthographe ou rejoignez d’abord le serveur.'
+
+async function etape3(body: Record<string, unknown>): Promise<Response> {
+	const jeton = lireJeton(body.jeton)
+	if (!jeton) {
+		return json({ ok: false, error: 'Lien d’inscription invalide ou expiré.' }, { status: 400 })
+	}
+	const pseudo = typeof body.discord === 'string' ? body.discord.trim().replace(/^@+/, '') : ''
+	if (!pseudo || pseudo.length > 100) {
+		return json({ ok: false, error: 'Nom d’utilisateur Discord invalide.' }, { status: 400 })
+	}
+
+	const r = await chercherMembre(pseudo)
+	if (r.statut === 'introuvable') return json({ ok: false, error: INTROUVABLE }, { status: 404 })
+	const id = r.statut === 'trouve' ? r.id : undefined
+
+	let ecrit = false
+	if (jeton.n) {
+		try {
+			await ecrireNotion({ titre: '', email: '', discord: pseudo, discordId: id }, jeton.n)
+			ecrit = true
+		} catch (e) {
+			console.error('[rejoindre] échec Notion (Discord) :', e instanceof Error ? e.message : e)
+		}
+	} else {
+		console.error(
+			'[rejoindre] pas de ligne Notion pour cette inscription : pseudo Discord non écrit'
+		)
+	}
+
+	if (id) {
+		try {
+			await envoyerBienvenue(id)
+		} catch (e) {
+			console.warn(
+				'[rejoindre] message privé Discord non envoyé :',
+				e instanceof Error ? e.message : e
+			)
+		}
+	} else if (!ecrit) {
+		// Ni vérifié ni enregistré : la personne peut réessayer ou passer l'étape.
+		return json({ ok: false, error: ERREUR }, { status: 503 })
+	}
+	return json({ ok: true, verifie: Boolean(id) })
 }

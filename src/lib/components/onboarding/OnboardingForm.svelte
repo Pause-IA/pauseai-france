@@ -205,13 +205,13 @@
 		}
 		verification = true
 		try {
-			if ((await verifierDiscord(pseudo)) === 'trouve') {
+			if ((await verifierDiscord(pseudo, jeton)) === 'trouve') {
 				pseudoValide = pseudo.trim().replace(/^@/, '')
 				etape = 4
 				void montrer()
 			} else {
 				erreurDiscord =
-					'Nous ne trouvons pas ce compte sur le serveur Pause IA. Avez-vous bien rejoint le serveur ?'
+					'Pseudo introuvable sur le serveur Discord Pause IA. Vérifiez l’orthographe ou rejoignez d’abord le serveur.'
 			}
 		} catch {
 			erreurDiscord = 'Erreur de connexion, merci de réessayer.'
