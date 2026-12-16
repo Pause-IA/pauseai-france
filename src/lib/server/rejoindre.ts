@@ -266,13 +266,14 @@ export function proprietesNotion(
 	return props
 }
 
+// La base a sa propre intégration, en écriture, connectée à elle seule.
+// Jamais de repli sur NOTION_API_KEY : elle est en lecture seule.
 async function notion(
+	cleApi: string,
 	chemin: string,
 	method = 'GET',
 	body?: unknown
 ): Promise<Record<string, unknown>> {
-	const cleApi = privateEnv.NOTION_API_KEY
-	if (!cleApi) throw new Error('NOTION_API_KEY manquant')
 	const res = await fetch(`https://api.notion.com/v1/${chemin}`, {
 		method,
 		headers: {
@@ -290,16 +291,23 @@ async function notion(
 export async function ecrireNotion(f: Fiche, pageId?: string): Promise<string> {
 	const base = privateEnv.NOTION_INSCRIPTIONS_DATABASE_ID
 	if (!base) throw new Error('NOTION_INSCRIPTIONS_DATABASE_ID manquant')
-	const schema = await notion(`databases/${encodeURIComponent(base)}`)
+	const cle = privateEnv.NOTION_API_KEY_INSCRIPTIONS
+	if (!cle) {
+		console.warn(
+			'[rejoindre] NOTION_API_KEY_INSCRIPTIONS manquante : inscription non écrite dans Notion (pas de repli sur NOTION_API_KEY, en lecture seule)'
+		)
+		throw new Error('NOTION_API_KEY_INSCRIPTIONS manquante')
+	}
+	const schema = await notion(cle, `databases/${encodeURIComponent(base)}`)
 	const properties = proprietesNotion(
 		(schema.properties ?? {}) as Record<string, { type: string }>,
 		f
 	)
 	if (pageId) {
-		await notion(`pages/${encodeURIComponent(pageId)}`, 'PATCH', { properties })
+		await notion(cle, `pages/${encodeURIComponent(pageId)}`, 'PATCH', { properties })
 		return pageId
 	}
-	const page = await notion('pages', 'POST', { parent: { database_id: base }, properties })
+	const page = await notion(cle, 'pages', 'POST', { parent: { database_id: base }, properties })
 	return String(page.id)
 }
 

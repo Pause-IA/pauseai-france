@@ -15,15 +15,15 @@ vi.mock('$lib/server/mailer', () => ({
 	}
 }))
 
-vi.mock('$env/dynamic/private', () => ({
-	env: {
-		CIVICRM_BASE_URL: 'https://civicrm.test',
-		CIVICRM_API_KEY: 'key',
-		CIVICRM_SITE_KEY: 'site',
-		NOTION_API_KEY: 'notion-key',
-		NOTION_INSCRIPTIONS_DATABASE_ID: 'base-inscriptions'
-	}
+const env = vi.hoisted((): Record<string, string | undefined> => ({
+	CIVICRM_BASE_URL: 'https://civicrm.test',
+	CIVICRM_API_KEY: 'key',
+	CIVICRM_SITE_KEY: 'site',
+	NOTION_API_KEY: 'cle-lecture',
+	NOTION_API_KEY_INSCRIPTIONS: 'cle-inscriptions',
+	NOTION_INSCRIPTIONS_DATABASE_ID: 'base-inscriptions'
 }))
+vi.mock('$env/dynamic/private', () => ({ env }))
 
 interface Call {
 	entity: string
@@ -34,6 +34,7 @@ interface NotionCall {
 	method: string
 	path: string
 	body: Record<string, unknown> | null
+	auth: string | null
 }
 
 let civiCalls: Call[] = []
@@ -87,7 +88,8 @@ function repondre(input: string | URL | Request, init?: RequestInit): Response {
 		const path = url.slice('https://api.notion.com/v1/'.length)
 		const method = init?.method ?? 'GET'
 		const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null
-		notionCalls.push({ method, path, body })
+		const auth = new Headers(init?.headers).get('Authorization')
+		notionCalls.push({ method, path, body, auth })
 		if (method === 'GET' && path.startsWith('databases/')) return Response.json(SCHEMA)
 		return Response.json({ id: 'page-1' })
 	}
@@ -135,6 +137,7 @@ beforeEach(() => {
 	civi = { 'Contact.create': () => ({ values: [{ id: 42 }] }) }
 	civiEnPanne = false
 	notionEnPanne = false
+	env.NOTION_API_KEY_INSCRIPTIONS = 'cle-inscriptions'
 	mail.configured = true
 	mail.sent = []
 	installFetch()
@@ -197,6 +200,26 @@ describe('étape 1 : Notion', () => {
 		expect(r.body).toMatchObject({ ok: true })
 		expect(typeof r.body.jeton).toBe('string')
 		expect(mail.sent).toEqual([])
+	})
+})
+
+describe('clé Notion des inscriptions', () => {
+	it('création et mise à jour signées avec NOTION_API_KEY_INSCRIPTIONS, jamais la clé en lecture', async () => {
+		const jeton = await inscrire()
+		await post({ ...etape1, ...precisions, etape: 2, jeton })
+		expect(notionCalls.some((c) => c.method === 'POST')).toBe(true)
+		expect(notionCalls.some((c) => c.method === 'PATCH')).toBe(true)
+		for (const c of notionCalls) expect(c.auth).toBe('Bearer cle-inscriptions')
+	})
+
+	it('clé absente : avertissement clair, aucun appel Notion, pas de repli', async () => {
+		env.NOTION_API_KEY_INSCRIPTIONS = undefined
+		const r = await post(etape1)
+		expect(r.status).toBe(200)
+		expect(notionCalls).toEqual([])
+		expect(console.warn).toHaveBeenCalledWith(
+			expect.stringContaining('NOTION_API_KEY_INSCRIPTIONS manquante')
+		)
 	})
 })
 
