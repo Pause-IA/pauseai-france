@@ -319,11 +319,11 @@ export async function ecrireNotion(f: Fiche, pageId?: string): Promise<string> {
  * s'il est actif et à DISTANCE_MAX_KM au plus. Hors groupe, l'équipe ne reçoit
  * rien.
  */
-export function mailsDe(i: Inscription, site: string): MailApercu[] {
+export function mailsDe(i: Inscription): MailApercu[] {
 	const mails = [i.referent ? mailBienvenueReferent(i) : mailBienvenue(i)]
 	const g = i.ville?.groupe
 	if (g && !g.forming && !g.inactif && g.email && (i.ville?.distanceKm ?? 0) <= DISTANCE_MAX_KM) {
-		mails.push(mailGroupe(i, site))
+		mails.push(mailGroupe(i))
 	}
 	return mails
 }
@@ -343,12 +343,20 @@ export interface Jeton {
 
 const VALIDITE_S = 30 * 24 * 3600
 
+// Seul DECLARATION_TOKEN_SECRET signe le jeton : jamais de repli sur une clé d'API.
 function secret(): string {
-	// Même secret que les liens de la déclaration, à défaut une clé déjà secrète.
-	const s =
-		privateEnv.DECLARATION_TOKEN_SECRET || privateEnv.CIVICRM_API_KEY || privateEnv.NOTION_API_KEY
-	if (!s) throw new Error('aucun secret pour signer le jeton')
+	const s = privateEnv.DECLARATION_TOKEN_SECRET
+	if (!s) throw new Error('DECLARATION_TOKEN_SECRET manquant')
 	return `rejoindre:${s}`
+}
+
+/** Faux (et erreur journalisée) si DECLARATION_TOKEN_SECRET manque : sans lui, pas de jeton. */
+export function secretConfigure(): boolean {
+	if (privateEnv.DECLARATION_TOKEN_SECRET) return true
+	console.error(
+		'[rejoindre] DECLARATION_TOKEN_SECRET manquant : inscription refusée, aucun jeton signable'
+	)
+	return false
 }
 
 const signer = (charge: string) => createHmac('sha256', secret()).update(charge).digest('base64url')

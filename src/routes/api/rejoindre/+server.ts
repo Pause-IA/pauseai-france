@@ -10,7 +10,8 @@ import {
 	ficheDe,
 	lireInscription,
 	lireJeton,
-	mailsDe
+	mailsDe,
+	secretConfigure
 } from '$lib/server/rejoindre'
 
 /**
@@ -33,7 +34,7 @@ const ERREUR =
 const raison = (r: PromiseSettledResult<unknown>) =>
 	r.status === 'rejected' ? (r.reason instanceof Error ? r.reason.message : String(r.reason)) : ''
 
-export const POST: RequestHandler = async ({ request, url }) => {
+export const POST: RequestHandler = async ({ request }) => {
 	let brut: unknown
 	try {
 		brut = await request.json()
@@ -44,6 +45,9 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		return json({ ok: false, error: 'Requête invalide.' }, { status: 400 })
 	}
 	const body = brut as Record<string, unknown>
+
+	// Sans secret, aucun jeton : on refuse avant d'écrire quoi que ce soit.
+	if (!secretConfigure()) return json({ ok: false, error: ERREUR }, { status: 503 })
 
 	// Pot de miel : succès apparent, pour qu'un robot n'apprenne pas qu'il est repéré.
 	if (body.etape === 1 && body.website) return json({ ok: true, jeton: randomUUID() })
@@ -79,7 +83,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	if (!isMailConfigured()) {
 		console.error('[rejoindre] SMTP non configuré : e-mails non envoyés')
 	} else {
-		for (const m of mailsDe(i, url.origin)) {
+		for (const m of mailsDe(i)) {
 			try {
 				await sendMail(m)
 				envoyes++

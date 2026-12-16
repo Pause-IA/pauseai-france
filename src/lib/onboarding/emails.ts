@@ -27,11 +27,10 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const P = 'margin:0 0 15px;line-height:1.6;color:#555555;font-size:15px;'
 const ORANGE = '#ff9416'
 
-function bouton(href: string, libelle: string, note?: string): string {
+function bouton(href: string, libelle: string): string {
 	return `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:30px 0;">
 			<tr><td align="center">
 				<a href="${esc(href)}" target="_top" style="display:inline-block;background-color:${ORANGE};color:#1a1a1a;padding:18px 44px;text-decoration:none;border-radius:6px;font-weight:bold;font-size:18px;">${esc(libelle)}</a>
-				${note ? `<p style="font-size:13px;color:#7f8c8d;margin:12px 0 0;font-style:italic;">${esc(note)}</p>` : ''}
 			</td></tr>
 		</table>`
 }
@@ -224,19 +223,8 @@ function contact(i: Inscription): string {
 	return [i.email, i.telephone].filter(Boolean).join(' · ')
 }
 
-/**
- * Lien du bouton « J’ai pris contact ». À BRANCHER : un lien signé vers une
- * page serveur qui marque la ligne Notion « contactée » (page à créer).
- */
-export function lienContact(i: Inscription, site = ''): string {
-	return `${site}/fr/rejoindre/contact-confirme?personne=${encodeURIComponent(`${i.prenom} ${i.nom}`)}`
-}
-
-const NOTE_CONTACT =
-	'Un clic suffit : la fiche est marquée « contactée » dans Notion, pour que personne ne la relance en double.'
-
 // ── 3. Au groupe local (texte du cahier des charges) ──
-export function mailGroupe(i: Inscription, site = ''): MailApercu {
+export function mailGroupe(i: Inscription): MailApercu {
 	const g = i.ville?.groupe
 	const adresse = g?.email ?? 'ville@pauseia.fr'
 	const gl = g?.name ?? i.ville?.nom ?? ''
@@ -252,8 +240,7 @@ export function mailGroupe(i: Inscription, site = ''): MailApercu {
 			),
 			`<p style="${P}"><strong>Contact :</strong> ${esc(contact(i))}</p>`,
 			f.html,
-			p('Pour répondre, utilisez simplement « Répondre à tous ».'),
-			bouton(lienContact(i, site), 'J’ai pris contact', NOTE_CONTACT)
+			p('Pour répondre, utilisez simplement « Répondre à tous ».')
 		].join('\n\t\t'),
 		PIED_INTERNE
 	)
@@ -266,9 +253,7 @@ export function mailGroupe(i: Inscription, site = ''): MailApercu {
 		'',
 		...f.text,
 		'',
-		'Pour répondre, utilisez simplement « Répondre à tous ».',
-		'',
-		`J’ai pris contact : ${lienContact(i, site)}`
+		'Pour répondre, utilisez simplement « Répondre à tous ».'
 	].join('\n')
 	return { to: adresse, replyTo: `${i.email}, ${adresse}`, subject, text, html }
 }

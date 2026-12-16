@@ -5,7 +5,7 @@ import type { RequestEvent } from '@sveltejs/kit'
 // intercepté) et faux mailer. Aucun appel réseau réel.
 const mail = vi.hoisted(() => ({
 	configured: true,
-	sent: [] as { to: string; subject: string; text: string; replyTo?: string }[]
+	sent: [] as { to: string; subject: string; text: string; html?: string; replyTo?: string }[]
 }))
 vi.mock('$lib/server/mailer', () => ({
 	isMailConfigured: () => mail.configured,
@@ -19,6 +19,7 @@ const env = vi.hoisted((): Record<string, string | undefined> => ({
 	CIVICRM_BASE_URL: 'https://civicrm.test',
 	CIVICRM_API_KEY: 'key',
 	CIVICRM_SITE_KEY: 'site',
+	DECLARATION_TOKEN_SECRET: 'secret-jeton',
 	NOTION_API_KEY: 'cle-lecture',
 	NOTION_API_KEY_INSCRIPTIONS: 'cle-inscriptions',
 	NOTION_INSCRIPTIONS_DATABASE_ID: 'base-inscriptions'
@@ -138,6 +139,7 @@ beforeEach(() => {
 	civiEnPanne = false
 	notionEnPanne = false
 	env.NOTION_API_KEY_INSCRIPTIONS = 'cle-inscriptions'
+	env.DECLARATION_TOKEN_SECRET = 'secret-jeton'
 	mail.configured = true
 	mail.sent = []
 	installFetch()
@@ -219,6 +221,22 @@ describe('clé Notion des inscriptions', () => {
 		expect(notionCalls).toEqual([])
 		expect(console.warn).toHaveBeenCalledWith(
 			expect.stringContaining('NOTION_API_KEY_INSCRIPTIONS manquante')
+		)
+	})
+})
+
+describe('secret du jeton', () => {
+	it('DECLARATION_TOKEN_SECRET absent : erreur journalisée, 503, rien n’est enregistré, pas de repli sur une clé d’API', async () => {
+		env.DECLARATION_TOKEN_SECRET = undefined
+		const r = await post(etape1)
+		expect(r.status).toBe(503)
+		expect(r.body.ok).toBe(false)
+		expect(typeof r.body.error).toBe('string')
+		expect(r.body.jeton).toBeUndefined()
+		expect(civiCalls).toEqual([])
+		expect(notionCalls).toEqual([])
+		expect(console.error).toHaveBeenCalledWith(
+			expect.stringContaining('DECLARATION_TOKEN_SECRET manquant')
 		)
 	})
 })
@@ -331,6 +349,10 @@ describe('étape 2 : précisions et e-mails', () => {
 			'Nouvelle inscription au groupe local de Bordeaux : Ada Lovelace'
 		)
 		expect(mail.sent[1].text).toContain('ada@example.org')
+		// Plus de bouton « J’ai pris contact » vers une page qui n’existe pas.
+		for (const corps of [mail.sent[1].text, mail.sent[1].html]) {
+			expect(corps).not.toMatch(/pris contact|contact-confirme/)
+		}
 	})
 
 	it('l’adresse du groupe vient du serveur, jamais du navigateur', async () => {
