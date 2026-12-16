@@ -30,20 +30,23 @@
 	export let variant: 'standard' | 'note' = 'standard'
 	/** Balise racine : « article » pour un texte, « div » sinon. */
 	export let as: 'div' | 'article' = 'div'
+	/** Filet de clôture sous l'en-tête (voir PageHero). À retirer sur une
+	    page outil, où le contenu doit suivre le titre sans coupure. */
+	export let filet = true
 </script>
 
 <svelte:element this={as} class="ui-page ui-page--{width} ui-page--{variant}">
 	<!-- Deux branches : un slot transmis existe toujours pour PageHero, même
 	     vide ; on ne transmet donc le chapô riche que s’il est fourni. -->
 	{#if $$slots.lede}
-		<PageHero {eyebrow}>
+		<PageHero {eyebrow} {filet}>
 			{title}
 			<svelte:fragment slot="lede"><slot name="lede" /></svelte:fragment>
 			<slot name="meta" slot="meta" />
 			<slot name="actions" slot="actions" />
 		</PageHero>
 	{:else}
-		<PageHero {eyebrow} {lede}>
+		<PageHero {eyebrow} {lede} {filet}>
 			{title}
 			<slot name="meta" slot="meta" />
 			<slot name="actions" slot="actions" />

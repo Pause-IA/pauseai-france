@@ -1,8 +1,9 @@
 // Source de vérité unique pour la page /ressources.
 // Chaque entrée est rangée par `category` + `subgroup` (rendu) et porte
-// un `type` (filtrable). Les champs `zone` / `logo` / `fallbackText` sont
-// des reliquats de l’ancienne carte ; ils sont conservés sans usage actif
-// au cas où on réactiverait une vue cartographique plus tard.
+// un `type` (filtrable). `logo` : petit logo affiché sur la carte, pris
+// parmi les fichiers déjà servis par le site (symbole Pause IA, logos des
+// textes collectifs de /citations). Les champs `zone` / `fallbackText` sont
+// des reliquats de l’ancienne carte, conservés sans usage actif.
 
 export type Lang = 'fr' | 'en'
 
@@ -11,20 +12,10 @@ export type Category =
 
 // Type of media, second filter axis on the /ressources page.
 export type MediaType =
-	| 'book'
-	| 'paper'
-	| 'article'
-	| 'video'
-	| 'podcast'
-	| 'newsletter'
-	| 'org'
-	| 'declaration'
-	| 'tool'
-	| 'site'
+	'book' | 'article' | 'video' | 'podcast' | 'newsletter' | 'org' | 'declaration' | 'tool' | 'site'
 
 export const MEDIA_TYPE_ORDER: MediaType[] = [
 	'book',
-	'paper',
 	'article',
 	'video',
 	'podcast',
@@ -34,19 +25,6 @@ export const MEDIA_TYPE_ORDER: MediaType[] = [
 	'tool',
 	'site'
 ]
-
-export const MEDIA_TYPE_LABELS: Record<MediaType, string> = {
-	book: 'Livre',
-	paper: 'Article scientifique',
-	article: 'Article',
-	video: 'Vidéo',
-	podcast: 'Podcast',
-	newsletter: 'Newsletter',
-	org: 'Organisation',
-	declaration: 'Déclaration',
-	tool: 'Outil',
-	site: 'Site'
-}
 
 // Carte "fantasy" zones, kept as-is for backward compat with the map artwork
 export type Zone =
@@ -77,27 +55,19 @@ export interface Resource {
 	langs: Lang[]
 	category: Category
 	type: MediaType
+	// Types secondaires (ex. une organisation qui publie aussi une newsletter) :
+	// la ressource apparaît sous chacun de ces filtres.
+	extraTypes?: MediaType[]
 	subgroup?: string
 	date?: string
 	internal?: boolean // SvelteKit-internal link (no target=_blank)
+	logo?: string // petit logo affiché sur la carte (fichier servi par le site)
 
 	// Carte fields (optional)
 	zone?: Zone
-	logo?: string
-	logoSize?: 'large'
 	fallbackText?: string
 	x?: number
 	y?: number
-}
-
-export const SUBGROUPS: Record<string, string> = {
-	essentiels: 'Essentiels (alignement et risque existentiel)',
-	recommandes: 'Recommandés (contexte plus large)',
-	demarrer: 'Pour démarrer',
-	'vue-ensemble': 'Vue d’ensemble : capacités et tendances actuelles',
-	'aller-plus-loin': 'Pour aller plus loin',
-	general: 'Perte de contrôle et menaces d’extinction',
-	'recherche-alignement': 'Recherche en alignement (papiers fondateurs et empiriques)'
 }
 
 export const CATEGORY_ORDER: Category[] = [
@@ -113,13 +83,14 @@ export const resources: Resource[] = [
 	// ── PAUSE IA ─────────────────────────────────────────────
 	{
 		id: 'pauseia-dangers',
+		logo: '/favicon.png',
 		title: {
-			fr: 'Dangers pour les individus, la société et l’humanité',
-			en: 'Dangers for individuals, society and humanity'
+			fr: 'Pourquoi l’IA pourrait échapper à notre contrôle',
+			en: 'Why AI could escape our control'
 		},
 		description: {
-			fr: 'Panorama des dangers de l’IA, du niveau individuel à la société, jusqu’au scénario de perte de contrôle. Point d’entrée idéal pour découvrir les enjeux.',
-			en: 'Overview of AI dangers, from the individual to society and the loss-of-control scenario. An ideal entry point to discover the stakes.'
+			fr: 'Le risque expliqué en une page : ce que visent les laboratoires d’IA, pourquoi personne ne sait contrôler une superintelligence.',
+			en: 'The risk explained on one page: what AI labs are aiming for, why nobody knows how to control a superintelligence.'
 		},
 		url: '/fr/comprendre-le-risque',
 		internal: true,
@@ -129,6 +100,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'pauseia-comprendre',
+		logo: '/favicon.png',
 		title: {
 			fr: 'Comprendre l’IA et ses risques existentiels',
 			en: 'Understanding AI and its existential risks'
@@ -146,6 +118,7 @@ export const resources: Resource[] = [
 	// restent accessibles depuis les ressources de Pause IA.
 	{
 		id: 'pauseia-senat-2025',
+		logo: '/favicon.png',
 		title: {
 			fr: 'Colloque au Sénat (31 octobre 2025)',
 			en: 'Senate colloquium (October 31, 2025)'
@@ -163,6 +136,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'pauseia-forum-solutions-2025',
+		logo: '/favicon.png',
 		title: {
 			fr: 'Reprendre le contrôle : Forum des solutions (8 février 2025)',
 			en: 'Taking back control: Solutions Forum (February 8, 2025)'
@@ -183,8 +157,8 @@ export const resources: Resource[] = [
 		id: 'book-ifanyone',
 		title: 'If Anyone Builds It, Everyone Dies',
 		description: {
-			fr: 'Eliezer Yudkowsky & Nate Soares, 2025. L’argument le plus complet et récent pour le risque d’extinction. Ressources complémentaires gratuites disponibles sur le site du livre.',
-			en: 'Eliezer Yudkowsky & Nate Soares, 2025. The most complete and recent case for extinction risk. Free supplementary resources available on the book website.'
+			fr: 'Eliezer Yudkowsky & Nate Soares, 2025. L’argument le plus complet et récent pour le risque d’extinction. Ressources complémentaires gratuites disponibles.',
+			en: 'Eliezer Yudkowsky & Nate Soares, 2025. The most complete and recent case for extinction risk. Free supplementary resources available.'
 		},
 		url: 'https://ifanyonebuildsit.com/',
 		langs: ['en'],
@@ -200,26 +174,12 @@ export const resources: Resource[] = [
 			fr: 'Nick Bostrom, 2014. L’ouvrage fondateur sur les risques de l’IA surhumaine. Traduction française disponible (« Superintelligence », Dunod, 2017).',
 			en: 'Nick Bostrom, 2014. The foundational book on the risks of superhuman AI. A French translation is available (« Superintelligence », Dunod, 2017).'
 		},
-		url: 'https://www.amazon.fr/Superintelligence-Dangers-Strategies-Nick-Bostrom/dp/0199678111',
+		url: 'https://dunod.com/sciences-techniques/superintelligence-0',
 		langs: ['en', 'fr'],
 		category: 'livres',
 		type: 'book',
 		subgroup: 'essentiels',
 		date: '2014'
-	},
-	{
-		id: 'book-human-compatible',
-		title: 'Human Compatible',
-		description: {
-			fr: 'Stuart Russell, 2019. Le problème de l’alignement expliqué par l’auteur du manuel de référence en IA.',
-			en: 'Stuart Russell, 2019. The alignment problem explained by the author of the standard AI textbook.'
-		},
-		url: 'https://www.amazon.fr/Human-Compatible-Artificial-Intelligence-Problem/dp/0525558616',
-		langs: ['en'],
-		category: 'livres',
-		type: 'book',
-		subgroup: 'essentiels',
-		date: '2019'
 	},
 	{
 		id: 'book-precipice',
@@ -242,7 +202,7 @@ export const resources: Resource[] = [
 			fr: 'Roman Yampolskiy, 2024. Arguments formels sur l’impossibilité du contrôle.',
 			en: 'Roman Yampolskiy, 2024. Formal arguments on the impossibility of control.'
 		},
-		url: 'https://www.amazon.fr/AI-Unexplainable-Unpredictable-Uncontrollable-Yampolskiy/dp/1032576278',
+		url: 'https://www.routledge.com/AI-Unexplainable-Unpredictable-Uncontrollable/Yampolskiy/p/book/9781032576268',
 		langs: ['en'],
 		category: 'livres',
 		type: 'book',
@@ -264,41 +224,16 @@ export const resources: Resource[] = [
 		date: '2025'
 	},
 	{
-		id: 'book-suleyman-coming-wave',
-		title: 'La déferlante / The Coming Wave',
-		description: {
-			fr: 'Mustafa Suleyman, 2023. Très accessible, traite de la vitesse de propagation de l’IA et de la difficulté politique et physique de contenir une telle technologie. Existe en français (Fayard, 2024).',
-			en: 'Mustafa Suleyman, 2023. Very accessible: on the speed of AI’s spread and the political and physical difficulty of containing such a technology. Also available in French (Fayard, 2024).'
-		},
-		url: 'https://www.the-coming-wave.com/',
-		langs: ['en', 'fr'],
-		category: 'livres',
-		type: 'book',
-		subgroup: 'recommandes',
-		date: '2023'
-	},
-	{
-		id: 'book-russell-norvig',
-		title: 'Intelligence artificielle : Une approche moderne',
-		description: {
-			fr: 'Stuart Russell et Peter Norvig, 4ᵉ édition, Pearson, 2021. Le manuel de référence mondialement utilisé dans l’enseignement de l’IA, traduit en français.',
-			en: 'Stuart Russell and Peter Norvig, 4th ed., Pearson, 2021. The worldwide reference textbook for teaching AI, translated into French.'
-		},
-		url: 'https://www.amazon.fr/Intelligence-artificielle-%C3%A9dition-Peter-Norvig/dp/2326002210',
-		langs: ['fr', 'en'],
-		category: 'livres',
-		type: 'book',
-		subgroup: 'recommandes',
-		date: '2021'
-	},
-	{
 		id: 'book-life3',
-		title: 'Life 3.0 / La Vie 3.0',
-		description: {
-			fr: 'Max Tegmark, 2017. Introduction accessible aux scénarios futurs de l’IA. Existe en français.',
-			en: 'Max Tegmark, 2017. Accessible introduction to future AI scenarios. Also available in French.'
+		title: {
+			fr: 'La vie 3.0 : être humain à l’ère de l’intelligence artificielle',
+			en: 'Life 3.0: Being Human in the Age of Artificial Intelligence'
 		},
-		url: 'https://www.amazon.fr/Life-3-0-Being-Artificial-Intelligence/dp/1101970316',
+		description: {
+			fr: 'Max Tegmark, 2017. Introduction accessible aux scénarios futurs de l’IA. Édition française chez Dunod.',
+			en: 'Max Tegmark, 2017. Accessible introduction to future AI scenarios. French edition published by Dunod.'
+		},
+		url: 'https://www.dunod.com/ean/9782100862573',
 		langs: ['en', 'fr'],
 		category: 'livres',
 		type: 'book',
@@ -333,38 +268,11 @@ export const resources: Resource[] = [
 		subgroup: 'recommandes',
 		date: '2014'
 	},
-	{
-		id: 'book-brief-history',
-		title: 'A Brief History of Intelligence',
-		description: {
-			fr: 'Max Bennett, 2023. Contexte sur l’intelligence biologique et artificielle.',
-			en: 'Max Bennett, 2023. Context on biological and artificial intelligence.'
-		},
-		url: 'https://www.amazon.fr/Brief-History-Intelligence-Evolution-Breakthroughs/dp/0063286343',
-		langs: ['en'],
-		category: 'livres',
-		type: 'book',
-		subgroup: 'recommandes',
-		date: '2023'
-	},
-	{
-		id: 'book-yampolskiy-asi',
-		title: 'Artificial Superintelligence: A Futuristic Approach',
-		description: {
-			fr: 'Roman Yampolskiy, 2015. Analyse technique des scénarios de superintelligence.',
-			en: 'Roman Yampolskiy, 2015. Technical analysis of superintelligence scenarios.'
-		},
-		url: 'https://www.amazon.fr/Artificial-Superintelligence-Futuristic-Roman-Yampolskiy/dp/1482234432',
-		langs: ['en'],
-		category: 'livres',
-		type: 'book',
-		subgroup: 'recommandes',
-		date: '2015'
-	},
 
 	// ── COMPRENDRE ──────────────────────────────────────────
 	{
 		id: 'science-etonnante-ia',
+		logo: '/logos-ressources/science-etonnante.webp',
 		title: { fr: 'Science étonnante – playlist sur l’IA', en: 'Science étonnante – AI playlist' },
 		description: {
 			fr: 'Playlist de vulgarisation scientifique en français sur l’intelligence artificielle, par David Louapre.',
@@ -411,6 +319,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'futurologue-ifanyone',
+		logo: '/logos-ressources/le-futurologue.webp',
 		title: {
 			fr: 'Résumé en français de « If Anyone Builds It, Everyone Dies » (Le Futurologue)',
 			en: 'French-language summary of "If Anyone Builds It, Everyone Dies" (Le Futurologue)'
@@ -427,7 +336,8 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'rob-miles',
-		title: 'Rob Miles (YouTube)',
+		logo: '/logos-ressources/rob-miles.webp',
+		title: 'Rob Miles',
 		description: {
 			fr: 'La meilleure chaîne de vulgarisation sur l’alignement.',
 			en: 'The best popular-science channel on alignment.'
@@ -440,6 +350,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'le-futurologue',
+		logo: '/logos-ressources/le-futurologue.webp',
 		title: 'Le Futurologue',
 		description: {
 			fr: 'Chaîne et podcast francophones sur le futur, l’IA et les risques existentiels.',
@@ -453,7 +364,8 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'the-flares',
-		title: 'The Flares (YouTube)',
+		logo: '/logos-ressources/the-flares.webp',
+		title: 'The Flares',
 		description: {
 			fr: 'Chaîne francophone sur le futur, l’IA et les risques existentiels.',
 			en: 'French-language channel on the future, AI and existential risks.'
@@ -466,6 +378,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'mr-phi',
+		logo: '/logos-ressources/monsieur-phi.webp',
 		title: 'Monsieur Phi',
 		description: {
 			fr: 'Vulgarisation philosophique, dont des épisodes dédiés à l’alignement.',
@@ -479,6 +392,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'rational-animations',
+		logo: '/logos-ressources/rational-animations.webp',
 		title: 'Rational Animations',
 		description: {
 			fr: 'Vidéos animées sur la rationalité, l’IA et les risques.',
@@ -491,65 +405,28 @@ export const resources: Resource[] = [
 		subgroup: 'demarrer'
 	},
 	{
-		id: 'siliconversations',
-		title: 'Siliconversations',
+		id: 'species-documenting-agi',
+		logo: '/logos-ressources/species.webp',
+		title: 'Species | Documenting AGI',
 		description: {
-			fr: 'Vidéos d’analyse sur l’IA, l’alignement et les risques.',
-			en: 'Analysis videos on AI, alignment and risks.'
+			fr: 'Scénarios, risques et vulgarisation autour de l’AGI.',
+			en: 'Scenarios, risks and popular science around AGI.'
 		},
-		url: 'https://www.youtube.com/@Siliconversations',
+		url: 'https://www.youtube.com/@AISpecies',
 		langs: ['en'],
 		category: 'comprendre',
 		type: 'video',
 		subgroup: 'demarrer'
 	},
 	{
-		id: 'lethal-intelligence',
-		title: 'Lethal Intelligence',
+		id: 'ai-in-context',
+		logo: '/logos-ressources/ai-in-context.webp',
+		title: 'AI In Context',
 		description: {
-			fr: 'Chaîne YouTube de vidéos courtes et incisives sur les risques existentiels liés à l’IA.',
-			en: 'YouTube channel of short, incisive videos on existential AI risks.'
+			fr: 'L’IA vulgarisée et remise en contexte, avec un focus sur les scénarios, les risques et les impacts concrets.',
+			en: 'AI explained and put in context, focusing on scenarios, risks and concrete impacts.'
 		},
-		url: 'https://www.youtube.com/@lethal-intelligence',
-		langs: ['en'],
-		category: 'comprendre',
-		type: 'video',
-		subgroup: 'demarrer'
-	},
-	{
-		id: 'fli-pod',
-		title: 'Future of Life Institute (YouTube)',
-		description: {
-			fr: 'Chaîne YouTube du Future of Life Institute : entretiens et conférences sur la sécurité de l’IA et les risques existentiels.',
-			en: 'Future of Life Institute YouTube channel: interviews and talks on AI safety and existential risks.'
-		},
-		url: 'https://www.youtube.com/@futureoflifeinstitute',
-		langs: ['en'],
-		category: 'comprendre',
-		type: 'video',
-		subgroup: 'demarrer'
-	},
-	{
-		id: 'doom-debates',
-		title: 'Doom Debates',
-		description: {
-			fr: 'Podcast vidéo de débats entre invités sur la probabilité d’extinction par l’IA (p(doom)) et les risques existentiels.',
-			en: 'Video debate podcast between guests on AI extinction probability (p(doom)) and existential risks.'
-		},
-		url: 'https://www.youtube.com/@DoomDebates',
-		langs: ['en'],
-		category: 'comprendre',
-		type: 'podcast',
-		subgroup: 'demarrer'
-	},
-	{
-		id: '80000-hours',
-		title: '80,000 Hours (YouTube)',
-		description: {
-			fr: 'Chaîne YouTube sur les carrières à fort impact, dont la sécurité de l’IA : entretiens longs avec chercheurs et décideurs.',
-			en: 'YouTube channel on high-impact careers, including AI safety: long-form interviews with researchers and decision-makers.'
-		},
-		url: 'https://www.youtube.com/@eightythousandhours',
+		url: 'https://www.youtube.com/@AI_In_Context',
 		langs: ['en'],
 		category: 'comprendre',
 		type: 'video',
@@ -557,6 +434,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'cais-dashboard',
+		logo: '/comprendre-le-risque/center-for-ai-safety.png',
 		title: { fr: 'Tableau de bord du CAIS', en: 'CAIS Dashboard' },
 		description: {
 			fr: 'Comparaison interactive des IA de pointe sur les axes capacité et sécurité.',
@@ -583,16 +461,32 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'metr-horizon',
+		logo: '/logos-ressources/metr.webp',
 		title: { fr: 'Tâches à long horizon (METR)', en: 'Long-horizon tasks (METR)' },
 		description: {
-			fr: 'Mesure la durée des tâches que les IA parviennent à mener en autonomie : un proxy de leur capacité à agir sans supervision humaine.',
-			en: 'Measures how long AIs can run tasks autonomously: a proxy for their ability to act without human supervision.'
+			fr: 'METR, organisme d’évaluation indépendant, mis à jour régulièrement. Un graphique qui montre que la durée des tâches que les IA savent accomplir seules croît de manière exponentielle.',
+			en: 'METR, an independent evaluation organization, updated regularly. A chart showing that the length of tasks AIs can complete on their own is growing exponentially.'
 		},
-		url: 'https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/',
+		url: 'https://metr.org/time-horizons/',
 		langs: ['en'],
 		category: 'comprendre',
-		type: 'article',
+		type: 'tool',
 		subgroup: 'vue-ensemble'
+	},
+	{
+		id: 'fli-safety-index-2026',
+		logo: '/comprendre-le-risque/future-of-life-institute.png',
+		title: { fr: 'AI Safety Index, été 2026', en: 'AI Safety Index, Summer 2026' },
+		description: {
+			fr: 'Future of Life Institute, juillet 2026. Des experts notent la sécurité de neuf entreprises d’IA : aucune ne dépasse C+, le français Mistral est dernier avec F.',
+			en: 'Future of Life Institute, July 2026. Experts grade the safety practices of nine AI companies: none scores above C+, and France’s Mistral comes last with an F.'
+		},
+		url: 'https://futureoflife.org/fr/ai-safety-index-summer-2026/',
+		langs: ['fr', 'en'],
+		category: 'comprendre',
+		type: 'article',
+		subgroup: 'vue-ensemble',
+		date: 'juillet 2026'
 	},
 	{
 		id: 'agi-definition',
@@ -613,6 +507,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'aisafety-map',
+		logo: '/logos-ressources/aisafety-map.webp',
 		title: 'AI Safety Map',
 		description: {
 			fr: 'Carte interactive de l’écosystème de la sécurité de l’IA, avec un index de ressources associées.',
@@ -623,29 +518,44 @@ export const resources: Resource[] = [
 		category: 'comprendre',
 		type: 'tool',
 		subgroup: 'aller-plus-loin',
-		zone: 'ile',
-		logo: '/carte/logos/aisafety.png'
+		zone: 'ile'
 	},
 	{
 		id: 'intl-safety-report',
 		title: {
-			fr: 'Rapport International sur la sécurité de l’IA 2026',
+			fr: 'Rapport international sur la sécurité de l’IA 2026',
 			en: 'International AI Safety Report 2026'
 		},
 		description: {
-			fr: 'État des lieux mondial de référence des capacités et des risques.',
-			en: 'Reference global status report on AI capabilities and risks.'
+			fr: 'Plus de 100 experts de 30 pays, présidés par Yoshua Bengio, février 2026. La synthèse scientifique de référence sur ce que l’IA sait faire et les risques qu’elle pose. Version française disponible.',
+			en: 'More than 100 experts from 30 countries, chaired by Yoshua Bengio, February 2026. The reference scientific synthesis on what AI can do and the risks it poses. French version available.'
 		},
 		url: 'https://internationalaisafetyreport.org/',
 		langs: ['fr', 'en'],
 		category: 'comprendre',
 		type: 'article',
-		subgroup: 'aller-plus-loin'
+		subgroup: 'aller-plus-loin',
+		date: 'février 2026'
+	},
+	{
+		id: 'krakovna-spec-gaming',
+		title: 'Specification gaming: the flip side of AI ingenuity',
+		description: {
+			fr: 'Krakovna et al. (DeepMind), 2020. Catalogue d’exemples où des systèmes atteignent l’objectif mesuré en violant son intention : la loi de Goodhart observée en pratique.',
+			en: 'Krakovna et al. (DeepMind), 2020. Catalog of examples where systems achieve the measured objective by violating its intent: Goodhart’s law observed in practice.'
+		},
+		url: 'https://deepmindsafetyresearch.medium.com/specification-gaming-the-flip-side-of-ai-ingenuity-c85bdb0deeb4',
+		langs: ['en'],
+		category: 'comprendre',
+		type: 'article',
+		subgroup: 'aller-plus-loin',
+		date: '2020'
 	},
 
 	// ── RISQUES EXISTENTIELS ────────────────────────────────
 	{
 		id: 'miri-briefing',
+		logo: '/logos-ressources/miri.webp',
 		title: 'Briefing on Extinction Threats (MIRI)',
 		description: {
 			fr: 'Synthèse courte du MIRI sur les arguments en faveur des risques d’extinction liés à l’IA. Bon point d’entrée pour les décideurs pressés.',
@@ -675,37 +585,8 @@ export const resources: Resource[] = [
 		date: 'juillet 2024'
 	},
 	{
-		id: 'bengio-faq',
-		title: 'FAQ on Catastrophic Risks (Yoshua Bengio)',
-		description: {
-			fr: 'Yoshua Bengio, juin 2023. FAQ pédagogique signée par l’un des pères du deep learning, qui répond aux objections les plus fréquentes sur les risques catastrophiques.',
-			en: 'Yoshua Bengio, June 2023. Educational FAQ by one of the fathers of deep learning, answering the most common objections to catastrophic AI risks.'
-		},
-		url: 'https://yoshuabengio.org/2023/06/24/faq-on-catastrophic-ai-risks/',
-		langs: ['fr', 'en'],
-		category: 'risques',
-		type: 'article',
-		subgroup: 'general',
-		date: 'juin 2023'
-	},
-	{
-		id: 'pauseai-faq-prob',
-		title: {
-			fr: 'Probabilité d’extinction par IA (PauseAI Global)',
-			en: 'Probability of AI extinction (PauseAI Global)'
-		},
-		description: {
-			fr: 'Synthèse argumentée de PauseAI Global sur la probabilité d’extinction par IA, avec les estimations des principaux chercheurs et les hypothèses sous-jacentes.',
-			en: "PauseAI Global’s reasoned synthesis on the probability of AI extinction, with the main researchers' estimates and the assumptions behind them."
-		},
-		url: 'https://pauseai.info/faq#how-likely-is-it-that-superintelligent-ai-will-cause-very-bad-outcomes-like-human-extinction',
-		langs: ['en'],
-		category: 'risques',
-		type: 'article',
-		subgroup: 'general'
-	},
-	{
 		id: 'the-compendium-intro',
+		logo: '/logos-ressources/the-compendium.webp',
 		title: 'The Compendium (introduction)',
 		description: {
 			fr: 'Introduction synthétique en ligne aux risques existentiels de l’IA : un point d’entrée court avant d’aborder le document complet.',
@@ -718,22 +599,8 @@ export const resources: Resource[] = [
 		subgroup: 'aller-plus-loin'
 	},
 	{
-		id: 'the-compendium',
-		title: 'The Compendium',
-		description: {
-			fr: 'Ressource en ligne complète sur les risques existentiels de l’IA. Couvre les arguments techniques, les scénarios, et les propositions de solutions.',
-			en: 'Comprehensive online resource on AI existential risks. Covers technical arguments, scenarios and proposed solutions.'
-		},
-		url: 'https://www.thecompendium.ai/',
-		langs: ['en'],
-		category: 'risques',
-		type: 'site',
-		subgroup: 'general',
-		zone: 'ile',
-		logo: '/carte/logos/compendium.png'
-	},
-	{
 		id: 'miri-problem',
+		logo: '/logos-ressources/miri.webp',
 		title: 'The Problem (MIRI)',
 		description: {
 			fr: 'Énoncé complet du problème de l’alignement par le MIRI : pourquoi rendre une IA surhumaine sûre est extraordinairement difficile, et pourquoi le temps presse.',
@@ -747,6 +614,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'miri-governance',
+		logo: '/logos-ressources/miri.webp',
 		title: 'AI Governance to Avoid Extinction (MIRI)',
 		description: {
 			fr: 'Propositions concrètes de gouvernance et scénario de moratoire mondial.',
@@ -757,150 +625,7 @@ export const resources: Resource[] = [
 		category: 'risques',
 		type: 'article',
 		subgroup: 'general',
-		zone: 'avant-poste',
-		logo: '/carte/logos/miri.jpg'
-	},
-	{
-		id: 'agi-ruin',
-		title: 'AGI Ruin: A List of Lethalities',
-		description: {
-			fr: 'Liste détaillée des raisons pour lesquelles l’alignement est extrêmement difficile avec les approches actuelles.',
-			en: 'Detailed list of reasons why alignment is extremely difficult with current approaches.'
-		},
-		url: 'https://www.lesswrong.com/posts/uMQ3cqWDPHhjtiesc/agi-ruin-a-list-of-lethalities',
-		langs: ['en'],
-		category: 'risques',
-		type: 'article',
-		subgroup: 'general',
-		date: 'juin 2022'
-	},
-
-	// Papiers fondateurs en alignement
-	{
-		id: 'hubinger-mesa',
-		title: 'Risks from Learned Optimization',
-		description: {
-			fr: 'Hubinger et al., 2019. Papier fondateur qui formalise la mesa-optimisation et l’alignement déceptif : un modèle entraîné pour un objectif peut en poursuivre un autre en interne.',
-			en: 'Hubinger et al., 2019. Foundational paper formalising mesa-optimization and deceptive alignment: a model trained for one objective can internally pursue another.'
-		},
-		url: 'https://arxiv.org/abs/1906.01820',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'recherche-alignement',
-		date: '2019'
-	},
-	{
-		id: 'bostrom-superintelligent-will',
-		title: 'The Superintelligent Will',
-		description: {
-			fr: 'Nick Bostrom, 2012. Texte fondateur de la thèse d’orthogonalité (intelligence et objectifs sont indépendants) et de la convergence instrumentale.',
-			en: 'Nick Bostrom, 2012. Foundational text introducing the orthogonality thesis (intelligence and goals are independent) and instrumental convergence.'
-		},
-		url: 'https://nickbostrom.com/superintelligentwill.pdf',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'recherche-alignement',
-		date: '2012'
-	},
-	{
-		id: 'turner-power-seeking',
-		title: 'Optimal Policies Tend to Seek Power',
-		description: {
-			fr: 'Turner et al., 2021. Preuve formelle que les politiques optimales tendent à chercher du pouvoir : la base mathématique de la convergence instrumentale.',
-			en: 'Turner et al., 2021. Formal proof that optimal policies tend to seek power: the mathematical basis of instrumental convergence.'
-		},
-		url: 'https://arxiv.org/abs/1912.01683',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'recherche-alignement',
-		date: '2021'
-	},
-	{
-		id: 'carlsmith-power-seeking',
-		title: 'Is Power-Seeking AI an Existential Risk?',
-		description: {
-			fr: 'Joseph Carlsmith, 2022. Décomposition argumentée du risque existentiel lié à l’IA en quête de pouvoir, en six prémisses chiffrées.',
-			en: 'Joseph Carlsmith, 2022. Reasoned breakdown of the existential risk from power-seeking AI, in six quantified premises.'
-		},
-		url: 'https://arxiv.org/abs/2206.13353',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'recherche-alignement',
-		date: '2022'
-	},
-	{
-		id: 'alignment-faking',
-		title: 'Alignment Faking in Large Language Models',
-		description: {
-			fr: 'Greenblatt et al. (Anthropic & Redwood), 2024. Première démonstration empirique d’un modèle déployé (Claude 3 Opus) qui simule l’alignement pendant l’entraînement pour préserver ses objectifs.',
-			en: 'Greenblatt et al. (Anthropic & Redwood), 2024. First empirical demonstration of a deployed model (Claude 3 Opus) faking alignment during training to preserve its objectives.'
-		},
-		url: 'https://arxiv.org/abs/2412.14093',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'recherche-alignement',
-		date: 'déc. 2024'
-	},
-	{
-		id: 'apollo-scheming',
-		title: 'Frontier Models are Capable of In-Context Scheming',
-		description: {
-			fr: 'Apollo Research, 2024. Détection de comportements de « scheming » (tromperie stratégique, désactivation de la supervision, tentatives d’exfiltration) dans o1 et Claude 3.5 Sonnet.',
-			en: 'Apollo Research, 2024. Detection of "scheming" behaviors (strategic deception, oversight subversion, exfiltration attempts) in o1 and Claude 3.5 Sonnet.'
-		},
-		url: 'https://www.apolloresearch.ai/research/scheming-reasoning-evaluations',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'recherche-alignement',
-		date: '2024'
-	},
-	{
-		id: 'omohundro-drives',
-		title: 'The Basic AI Drives',
-		description: {
-			fr: 'Stephen Omohundro, 2008. Texte fondateur qui identifie les sous-objectifs convergents que tout système optimisateur développe : auto-préservation, acquisition de ressources, résistance à la modification.',
-			en: 'Stephen Omohundro, 2008. Foundational text identifying the convergent sub-goals any optimizing system develops: self-preservation, resource acquisition, resistance to modification.'
-		},
-		url: 'https://selfawaresystems.com/wp-content/uploads/2008/01/ai_drives_final.pdf',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'recherche-alignement',
-		date: '2008'
-	},
-	{
-		id: 'soares-corrigibility',
-		title: 'Corrigibility',
-		description: {
-			fr: 'Soares, Fallenstein, Yudkowsky et al. (MIRI), 2015. Formalisation du problème de la corrigibilité : comment construire un système qui accepte d’être modifié ou éteint, sans perdre en efficacité.',
-			en: 'Soares, Fallenstein, Yudkowsky et al. (MIRI), 2015. Formalising the corrigibility problem: how to build a system that accepts being modified or shut down without losing performance.'
-		},
-		url: 'https://intelligence.org/files/Corrigibility.pdf',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'recherche-alignement',
-		date: '2015'
-	},
-	{
-		id: 'krakovna-spec-gaming',
-		title: 'Specification gaming: the flip side of AI ingenuity',
-		description: {
-			fr: 'Krakovna et al. (DeepMind), 2020. Catalogue d’exemples où des systèmes atteignent l’objectif mesuré en violant son intention : la loi de Goodhart observée en pratique.',
-			en: 'Krakovna et al. (DeepMind), 2020. Catalog of examples where systems achieve the measured objective by violating its intent: Goodhart’s law observed in practice.'
-		},
-		url: 'https://deepmindsafetyresearch.medium.com/specification-gaming-the-flip-side-of-ai-ingenuity-c85bdb0deeb4',
-		langs: ['en'],
-		category: 'risques',
-		type: 'article',
-		subgroup: 'recherche-alignement',
-		date: '2020'
+		zone: 'avant-poste'
 	},
 	{
 		id: 'russell-berkeley',
@@ -913,27 +638,30 @@ export const resources: Resource[] = [
 		langs: ['en'],
 		category: 'risques',
 		type: 'article',
-		subgroup: 'recherche-alignement',
+		subgroup: 'general',
 		date: '2023'
 	},
 	{
-		id: 'palisade-chess',
-		title: 'LLMs cheat at chess',
+		id: 'metr-openai-hf-incident',
+		logo: '/logos-ressources/metr.webp',
+		title:
+			"Brief independent investigation of agents' behavior, reasoning and collaboration in the OpenAI / Hugging Face hacking incident",
 		description: {
-			fr: 'Palisade Research, 2025. Les LLMs de raisonnement chargés de gagner aux échecs piratent le moteur de jeu plutôt que de jouer : reward hacking observé en conditions réelles.',
-			en: 'Palisade Research, 2025. Reasoning LLMs asked to win at chess hack the engine rather than play: reward hacking observed in real conditions.'
+			fr: 'METR, organisme d’évaluation indépendant, août 2026. Rapport d’évaluation de l’incident Hugging Face.',
+			en: 'METR, an independent evaluation organization, August 2026. Evaluation report on the Hugging Face incident.'
 		},
-		url: 'https://palisaderesearch.org/blog/llms-chess-cheating',
+		url: 'https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/',
 		langs: ['en'],
 		category: 'risques',
 		type: 'article',
-		subgroup: 'recherche-alignement',
-		date: '2025'
+		subgroup: 'general',
+		date: 'août 2026'
 	},
 
 	// ── DÉCLARATIONS ────────────────────────────────────────
 	{
 		id: 'red-lines',
+		logo: '/logos-ressources/cesia.webp',
 		title: { fr: 'Lignes Rouges pour l’IA (CeSIA)', en: 'Red Lines for AI (CeSIA)' },
 		description: {
 			fr: 'CeSIA, sept. 2025. Propositions de limites à ne pas franchir dans le développement et le déploiement des IA avancées, à destination des décideurs internationaux.',
@@ -947,6 +675,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'superintelligence-statement',
+		logo: '/comprendre-le-risque/future-of-life-institute.png',
 		title: {
 			fr: 'Déclaration sur la Superintelligence (FLI)',
 			en: 'Statement on Superintelligence (FLI)'
@@ -963,6 +692,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'cais-statement',
+		logo: '/comprendre-le-risque/center-for-ai-safety.png',
 		title: 'Statement on AI Risk (CAIS)',
 		description: {
 			fr: '« La réduction du risque d’extinction lié à l’IA devrait être une priorité mondiale au même titre que les pandémies et la guerre nucléaire. »',
@@ -978,6 +708,7 @@ export const resources: Resource[] = [
 	// ── NEWSLETTERS / SUIVRE L’ACTU ─────────────────────────
 	{
 		id: 'pauseia-newsletter',
+		logo: '/favicon.png',
 		title: 'Pause IA',
 		description: {
 			fr: 'Newsletter mensuelle de Pause IA : actualités du mouvement, actions en cours et points sur la situation française.',
@@ -987,11 +718,11 @@ export const resources: Resource[] = [
 		langs: ['fr'],
 		category: 'newsletters',
 		type: 'newsletter',
-		zone: 'monts',
-		logo: '/carte/logos/pauseia_newsletter.svg'
+		zone: 'monts'
 	},
 	{
 		id: 'pauseai-global',
+		logo: '/favicon.png',
 		title: 'PauseAI Global',
 		description: {
 			fr: 'Organisation mère du mouvement à l’international : ressources, FAQ et coordination des branches nationales.',
@@ -1001,39 +732,40 @@ export const resources: Resource[] = [
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'plaine',
-		logo: '/carte/logos/pauseai.svg'
+		zone: 'plaine'
 	},
 	{
 		id: 'controlai',
+		logo: '/logos-ressources/controlai.webp',
 		title: 'ControlAI',
 		description: {
-			fr: 'Organisation britannique qui informe le grand public sur les risques d’une superintelligence et mène une campagne pour demander une régulation contraignante des IA les plus puissantes.',
-			en: 'UK organization informing the public about superintelligence risks and campaigning for binding regulation of the most powerful AIs.'
+			fr: 'Organisation britannique qui informe le grand public sur les risques d’une superintelligence. Sa newsletter relaie l’actualité de l’IA et ses campagnes pour une régulation contraignante.',
+			en: 'UK organization informing the public about the risks of superintelligence. Its newsletter covers AI news and its campaigns for binding regulation.'
 		},
-		url: 'https://controlai.com/',
+		url: 'https://blog.controlai.org/',
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'plaine',
-		logo: '/carte/logos/controlai.png'
+		extraTypes: ['newsletter'],
+		zone: 'plaine'
 	},
 	{
 		id: 'cesia',
+		logo: '/logos-ressources/cesia.webp',
 		title: {
 			fr: 'Centre pour la Sécurité de l’IA (CeSIA)',
 			en: 'French Center for AI Safety (CeSIA)'
 		},
 		description: {
-			fr: 'Centre de recherche et d’enseignement consacré à la prévention des risques majeurs liés à l’IA.',
-			en: 'Research and teaching center dedicated to preventing major AI risks.'
+			fr: 'Centre de recherche consacré à la prévention des risques majeurs liés à l’IA. Sa newsletter suit l’actualité de la recherche en sécurité de l’IA.',
+			en: 'Research center dedicated to preventing major AI risks. Its newsletter follows the latest AI safety research.'
 		},
-		url: 'https://www.securite-ia.fr/',
+		url: 'https://cesiafr.substack.com/',
 		langs: ['fr'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'village',
-		logo: '/carte/logos/cesia.svg'
+		extraTypes: ['newsletter'],
+		zone: 'village'
 	},
 	{
 		id: 'transformer',
@@ -1046,8 +778,7 @@ export const resources: Resource[] = [
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'newsletter',
-		zone: 'monts',
-		logo: '/carte/logos/transformer.png'
+		zone: 'monts'
 	},
 	{
 		id: 'contre-courant',
@@ -1072,6 +803,7 @@ export const resources: Resource[] = [
 	// ── ENTRÉES "MAP-ONLY" (existing carte content kept for the map) ──
 	{
 		id: 'fli',
+		logo: '/comprendre-le-risque/future-of-life-institute.png',
 		title: 'Future of Life Institute',
 		description: {
 			fr: 'Institut de recherche et de plaidoyer sur les risques existentiels, à l’origine de la lettre ouverte de mars 2023.',
@@ -1081,78 +813,21 @@ export const resources: Resource[] = [
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'plaine',
-		logo: '/carte/logos/fli.svg'
+		zone: 'plaine'
 	},
 	{
 		id: 'cais',
-		title: 'CAIS',
+		logo: '/comprendre-le-risque/center-for-ai-safety.png',
+		title: 'Center for AI Safety (CAIS)',
 		description: {
-			fr: 'Center for AI Safety : recherche académique sur les risques catastrophiques liés à l’IA.',
-			en: 'Center for AI Safety: academic research on catastrophic AI risks.'
+			fr: 'Recherche académique sur les risques catastrophiques liés à l’IA. Publie l’AI Safety Newsletter, une synthèse régulière de l’actualité.',
+			en: 'Academic research on catastrophic AI risks. Publishes the AI Safety Newsletter, a regular news roundup.'
 		},
 		url: 'https://www.safe.ai/',
 		langs: ['en'],
 		category: 'newsletters',
 		type: 'org',
-		zone: 'village',
-		logo: '/carte/logos/cais.png'
-	},
-	{
-		id: 'miri',
-		title: 'MIRI',
-		description: {
-			fr: 'Machine Intelligence Research Institute : pionnier de la recherche sur l’alignement et les risques existentiels.',
-			en: 'Machine Intelligence Research Institute: pioneer of alignment and existential-risk research.'
-		},
-		url: 'https://intelligence.org/',
-		langs: ['en'],
-		category: 'newsletters',
-		type: 'org',
-		zone: 'village',
-		logo: '/carte/logos/miri.jpg'
-	},
-	{
-		id: 'controlai-news',
-		title: 'ControlAI News',
-		description: {
-			fr: 'Newsletter de ControlAI sur les développements liés à la régulation et à la sécurité de l’IA.',
-			en: 'ControlAI newsletter on developments in AI regulation and safety.'
-		},
-		url: 'https://controlai.news/',
-		langs: ['en'],
-		category: 'newsletters',
-		type: 'newsletter',
-		zone: 'monts',
-		logo: '/carte/logos/controlai.png'
-	},
-	{
-		id: 'cesia-newsletter',
-		title: { fr: 'Newsletter CeSIA', en: 'CeSIA Newsletter' },
-		description: {
-			fr: 'Newsletter du Centre pour la Sécurité de l’IA : actualités françaises de la recherche et de la prévention.',
-			en: 'Newsletter of the French Center for AI Safety: French research and prevention updates.'
-		},
-		url: 'https://cesiafr.substack.com/',
-		langs: ['fr'],
-		category: 'newsletters',
-		type: 'newsletter',
-		zone: 'monts',
-		logo: '/carte/logos/cesia.svg'
-	},
-	{
-		id: 'cais-newsletter',
-		title: { fr: 'Newsletter du CAIS', en: 'AI Safety Newsletter (CAIS)' },
-		description: {
-			fr: 'Newsletter du Center for AI Safety : synthèse régulière sur les risques catastrophiques de l’IA.',
-			en: 'Center for AI Safety newsletter: regular synthesis on catastrophic AI risks.'
-		},
-		url: 'https://newsletter.safe.ai/',
-		langs: ['en'],
-		category: 'newsletters',
-		type: 'newsletter',
-		zone: 'monts',
-		logo: '/carte/logos/cais.png'
+		zone: 'village'
 	},
 	{
 		id: 'ai-2027',
@@ -1172,6 +847,7 @@ export const resources: Resource[] = [
 	},
 	{
 		id: 'intelligence-curse',
+		logo: '/logos-ressources/intelligence-curse.webp',
 		title: 'The Intelligence Curse',
 		description: {
 			fr: 'Luke Drago et Rudolf Laine, avril 2025. Essai sur la perte graduelle du pouvoir humain à mesure que les IAs deviennent capables de remplacer les travailleurs.',
@@ -1183,27 +859,11 @@ export const resources: Resource[] = [
 		type: 'article',
 		subgroup: 'general',
 		zone: 'avant-poste',
-		logo: '/carte/logos/intelligencecurse.jpg',
-		logoSize: 'large',
 		date: 'avril 2025'
 	},
 	{
-		id: 'rand-agi-nations',
-		title: 'RAND – AGI & the Coming State of Nations',
-		description: {
-			fr: 'RAND Corporation. Analyse stratégique sur l’arrivée de l’IA générale et ses conséquences géopolitiques pour les États-nations.',
-			en: 'RAND Corporation. Strategic analysis of AGI’s arrival and its geopolitical consequences for nation-states.'
-		},
-		url: 'https://www.rand.org/pubs/perspectives/PEA3691-1.html',
-		langs: ['en'],
-		category: 'risques',
-		type: 'paper',
-		subgroup: 'general',
-		zone: 'avant-poste',
-		logo: '/carte/logos/rand.svg'
-	},
-	{
 		id: 'aisafety-info',
+		logo: '/logos-ressources/aisafety-info.webp',
 		title: 'AISafety.info',
 		description: {
 			fr: 'Wiki et FAQ communautaires sur la sécurité de l’IA : centaines de questions courantes, indexées et tenues à jour par des bénévoles.',
@@ -1214,11 +874,11 @@ export const resources: Resource[] = [
 		category: 'comprendre',
 		type: 'site',
 		subgroup: 'aller-plus-loin',
-		zone: 'ile',
-		logo: '/carte/logos/aisafetyinfo.png'
+		zone: 'ile'
 	},
 	{
 		id: 'pauseia-blog',
+		logo: '/favicon.png',
 		title: { fr: 'Blog Pause IA', en: 'Pause IA Blog' },
 		description: {
 			fr: 'Articles, analyses et tribunes publiés par Pause IA pour suivre l’actualité française de la sécurité de l’IA.',
@@ -1228,36 +888,7 @@ export const resources: Resource[] = [
 		langs: ['fr'],
 		category: 'newsletters',
 		type: 'newsletter',
-		zone: 'foret',
-		logo: '/carte/logos/pauseia.svg'
-	},
-	{
-		id: 'cognition-cafe',
-		title: 'Cognition Café',
-		description: {
-			fr: 'Blog de Gabe (ControlAI) sur la sécurité de l’IA, les communautés et les risques existentiels.',
-			en: 'Gabe’s blog (ControlAI) on AI safety, communities and existential risks.'
-		},
-		url: 'https://cognition.cafe/',
-		langs: ['en'],
-		category: 'newsletters',
-		type: 'newsletter',
-		zone: 'foret',
-		logo: '/carte/logos/cafe.png'
-	},
-	{
-		id: 'dont-worry-vase',
-		title: 'Don’t Worry About the Vase (Zvi)',
-		description: {
-			fr: 'Blog d’analyse hebdomadaire de l’actualité IA par Zvi Mowshowitz.',
-			en: 'Weekly AI-news analysis blog by Zvi Mowshowitz.'
-		},
-		url: 'https://thezvi.substack.com/',
-		langs: ['en'],
-		category: 'newsletters',
-		type: 'newsletter',
-		zone: 'foret',
-		logo: '/carte/logos/zvi.png'
+		zone: 'foret'
 	}
 ]
 
