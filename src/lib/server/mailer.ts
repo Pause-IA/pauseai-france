@@ -10,7 +10,9 @@ import { env as privateEnv } from '$env/dynamic/private'
 //   MAIL_BCC (copie cachée d'archivage),
 //   MAIL_REDIRECT_TO (mode test : tous les e-mails partent vers cette adresse),
 //   MAIL_REDIRECT_EQUIPES_TO (mode test : seuls les e-mails marqués `equipe`,
-//   les fiches aux équipes, partent vers cette adresse ; les autres partent).
+//   les fiches aux équipes, partent vers cette adresse ; les autres partent ;
+//   « off » : fiches aux équipes non envoyées du tout, les autres partent).
+//   MAIL_REDIRECT_TO prime sur MAIL_REDIRECT_EQUIPES_TO.
 
 export interface Mail {
 	to: string
@@ -49,6 +51,11 @@ export async function sendMail({ equipe, ...mail }: Mail): Promise<void> {
 	   le `??` fait planter l’envoi dès qu’une variable manque : vérifié, deux
 	   tests de tests/mailer.test.ts tombent. La règle a tort ici. */
 	// Selon la nature du mail, pas le domaine : un bénévole en @pauseia.fr reçoit sa bienvenue.
+	const equipesOff = privateEnv.MAIL_REDIRECT_EQUIPES_TO?.trim().toLowerCase() === 'off'
+	if (equipe && equipesOff && !privateEnv.MAIL_REDIRECT_TO?.trim()) {
+		console.info('Fiche équipe non envoyée (MAIL_REDIRECT_EQUIPES_TO=off)')
+		return
+	}
 	const redirect =
 		privateEnv.MAIL_REDIRECT_TO?.trim() ||
 		(equipe ? privateEnv.MAIL_REDIRECT_EQUIPES_TO?.trim() : '') ||

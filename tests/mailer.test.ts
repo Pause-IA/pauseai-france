@@ -105,4 +105,14 @@ describe('mailer (variables du bot de relance)', () => {
 		await sendMail({ ...mail, to: 'lyon@example.org, initiatives@pauseia.fr', equipe: true })
 		expect(h.sent[2]).toMatchObject({ to: 'test@example.org' })
 	})
+
+	it('MAIL_REDIRECT_EQUIPES_TO=off : fiche équipe non envoyée, bienvenue envoyée à la personne', async () => {
+		h.env.MAIL_REDIRECT_EQUIPES_TO = ' OFF '
+		const { sendMail } = await import('../src/lib/server/mailer')
+		await sendMail({ ...mail, to: 'bordeaux@pauseia.fr', equipe: true })
+		expect(h.sent).toHaveLength(0)
+		await sendMail(mail)
+		expect(h.sent).toHaveLength(1)
+		expect(h.sent[0]).toMatchObject({ to: 'ada@example.org', subject: 'Sujet' })
+	})
 })
