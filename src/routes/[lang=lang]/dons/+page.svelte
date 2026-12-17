@@ -35,15 +35,16 @@
 		{/if}
 	</svelte:fragment>
 
-	<!-- Collecte Dift, bloc temporaire. À RETIRER LE 14 DÉCEMBRE 2026 :
-	     supprimer ce paragraphe et la règle .collecte plus bas. Les dons ne sont
-	     doublés que jusqu'au 13 au soir ; laissé en place après, ce bloc promet
-	     quelque chose qui n'existe plus.
+	<!-- Collecte Dift, bloc temporaire. À RETIRER LE 1er JANVIER 2027 :
+	     supprimer ce paragraphe et la règle .collecte plus bas. La collecte,
+	     d'abord prévue jusqu'au 13 décembre, est prolongée jusqu'au 31 : il
+	     reste de quoi doubler les dons. Laissé en place après le 31, ce bloc
+	     promet quelque chose qui n'existe plus.
 	     Une ligne, pas un panneau : la page en a déjà deux (l'avantage fiscal et
 	     les deux moyens de don). Un troisième encadré à filet orange juste
 	     au-dessus du premier les faisait se concurrencer. -->
 	<p class="collecte">
-		<Badge size="sm">{lang === 'en' ? 'Until 13 December' : "Jusqu'au 13 décembre"}</Badge>
+		<Badge size="sm">{lang === 'en' ? 'Until 31 December' : "Jusqu'au 31 décembre"}</Badge>
 		{#if lang === 'en'}
 			<span
 				><strong>Your donation is doubled</strong> by a group of patrons, up to €7,000.
@@ -89,30 +90,32 @@
 				<span class="icon-and-text">
 					<CreditCard size="1em" />
 					{#if lang === 'en'}
-						<span class="title-text">Credit card donation</span>
+						<span class="title-text">Donate online</span>
 					{:else}
-						<span class="title-text">Don par carte bancaire</span>
+						<span class="title-text">Don en ligne</span>
 					{/if}
 				</span>
 				<Badge size="sm">{lang === 'en' ? 'Simple & fast' : 'Simple & rapide'}</Badge>
 			</h2>
 			{#if lang === 'en'}
 				<p>
-					Choose between a one-time or monthly donation. Secure payment by credit card via
-					HelloAsso.
+					Choose between a one-time or monthly donation. Secure payment via HelloAsso, by card,
+					Apple&nbsp;Pay, Google&nbsp;Pay or SEPA direct debit.
 				</p>
 			{:else}
 				<p>
-					Choisissez entre un don ponctuel ou un soutien mensuel. Paiement sécurisé par carte
-					bancaire via HelloAsso.
+					Choisissez entre un don ponctuel ou un soutien mensuel. Paiement sécurisé via HelloAsso,
+					par carte bancaire, Apple&nbsp;Pay, Google&nbsp;Pay ou prélèvement SEPA.
 				</p>
 			{/if}
 			<Button href="https://www.helloasso.com/associations/pause-ia/formulaires/1">
-				{lang === 'en' ? 'Donate by card' : 'Donner par carte'}
+				{lang === 'en' ? 'Donate online' : 'Donner en ligne'}
 			</Button>
 			<small class="donation-note">
 				<CreditCard size="1em" />
-				{lang === 'en' ? 'One-time or monthly donation' : 'Don ponctuel ou mensuel au choix'}
+				{lang === 'en'
+					? 'Card, Apple Pay, Google Pay, SEPA · one-time or monthly'
+					: 'Carte, Apple Pay, Google Pay, SEPA · ponctuel ou mensuel'}
 			</small>
 		</div>
 
