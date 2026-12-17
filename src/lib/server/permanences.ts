@@ -25,6 +25,12 @@ import {
 // n'est gardé que s'il est libre dans Calendly (cache DISPO_MS) ; la
 // réservation se fait ici, par POST /invitees. Jetons jamais journalisés ni
 // envoyés au navigateur.
+//
+// Un jeton personnel Calendly donne accès au compte entier de la personne,
+// pas seulement à ses créneaux : quand quelqu'un quitte l'équipe d'accueil,
+// il révoque le sien dans Calendly (Integrations > API & webhooks) et on
+// retire sa ligne de CALENDLY_TOKENS. Sans ça, le site garderait un accès à
+// l'agenda de quelqu'un qui n'est plus là.
 
 const PERMANENCES = '43328fc9-4b77-8070-8fb6-d216179a8cac'
 const CONTRIBUTEURS = '23f28fc9-4b77-8088-977d-ed144f14bdbc'
