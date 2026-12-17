@@ -40,6 +40,9 @@
 	let envoi = false
 	let erreur = ''
 	let premierChamp: HTMLInputElement | undefined
+	let champTel: HTMLInputElement | undefined
+	// Identité déjà donnée à l’étape 1 de /rejoindre : on ne demande plus que le téléphone.
+	let connu = false
 
 	onMount(() => {
 		try {
@@ -49,6 +52,7 @@
 			nom = lu('nom')
 			email = lu('email')
 			telephone = lu('telephone')
+			connu = Boolean(prenom.trim() && email.trim())
 		} catch {
 			// Rien de mémorisé : saisie simple.
 		}
@@ -96,7 +100,7 @@
 		choisi = c
 		erreur = ''
 		await tick()
-		premierChamp?.focus()
+		;(connu ? champTel : premierChamp)?.focus()
 	}
 
 	async function confirmer() {
@@ -260,33 +264,41 @@
 							Avec {choisi.prenom}, {choisi.telephone ? 'par téléphone' : 'en visio'}, 30&nbsp;min
 						</p>
 						<form class="resa" on:submit|preventDefault={confirmer}>
-							<label>
-								Prénom
-								<input
-									bind:this={premierChamp}
-									bind:value={prenom}
-									required
-									maxlength="80"
-									autocomplete="given-name"
-								/>
-							</label>
-							<label>
-								Nom
-								<input bind:value={nom} maxlength="80" autocomplete="family-name" />
-							</label>
-							<label>
-								E-mail
-								<input
-									type="email"
-									bind:value={email}
-									required
-									maxlength="200"
-									autocomplete="email"
-								/>
-							</label>
+							{#if connu}
+								<p class="au-nom">
+									Réservé au nom de {`${prenom} ${nom}`.trim()} ({email})
+								</p>
+							{:else}
+								<!-- Accès direct par lien : rien de mémorisé, saisie complète. -->
+								<label>
+									Prénom
+									<input
+										bind:this={premierChamp}
+										bind:value={prenom}
+										required
+										maxlength="80"
+										autocomplete="given-name"
+									/>
+								</label>
+								<label>
+									Nom
+									<input bind:value={nom} maxlength="80" autocomplete="family-name" />
+								</label>
+								<label>
+									E-mail
+									<input
+										type="email"
+										bind:value={email}
+										required
+										maxlength="200"
+										autocomplete="email"
+									/>
+								</label>
+							{/if}
 							<label>
 								Téléphone{choisi.telephone ? '' : ' (facultatif)'}
 								<input
+									bind:this={champTel}
 									type="tel"
 									bind:value={telephone}
 									required={choisi.telephone}
@@ -299,9 +311,7 @@
 								Website <input bind:value={website} tabindex="-1" autocomplete="off" />
 							</label>
 							{#if erreur}<p class="erreur" role="alert">{erreur}</p>{/if}
-							<Button type="submit" disabled={envoi}
-								>{envoi ? 'Réservation…' : 'Confirmer le rendez-vous'}</Button
-							>
+							<Button type="submit" disabled={envoi}>{envoi ? 'Réservation…' : 'Confirmer'}</Button>
 						</form>
 					{:else if heuresDuJour.length}
 						<h3>{libelleDate(jourChoisi)}</h3>
@@ -575,6 +585,12 @@
 		border-radius: var(--radius-sm);
 		background: var(--bg);
 		color: var(--text);
+	}
+
+	.au-nom {
+		margin: 0;
+		color: var(--text-2);
+		font-size: 0.9rem;
 	}
 
 	.hp {
