@@ -179,6 +179,12 @@ export function mailBienvenueReferent(i: Inscription): MailApercu {
 		'Les référents sont le cœur des groupes locaux : ils accueillent les nouveaux bénévoles, proposent et organisent les actions, et font le lien avec l’équipe nationale. Personne ne le fait seul : les référents sont accompagnés, et se retrouvent entre eux sur Discord.'
 	const suite =
 		'Concrètement : un membre de l’équipe Initiatives locales va vous contacter pour un premier échange, sans engagement, pour vous présenter le rôle, le temps qu’il demande et l’accompagnement proposé.'
+	/* Le site propose un rendez-vous à qui n'a pas de groupe actif près de
+	   chez soi : l'e-mail doit porter le même lien, sinon la personne se voit
+	   offrir un créneau à l'écran et promettre un rappel par courriel. */
+	const rdv = rdvAProposer(i)
+	const sansAttendre =
+		'Vous pouvez aussi choisir vous-même un créneau, sans attendre qu’on vous écrive.'
 	const discord =
 		'D’ici là, rejoignez le serveur Discord et présentez-vous dans le salon #présentations en précisant votre ville.'
 	const html = gabarit(
@@ -190,6 +196,9 @@ export function mailBienvenueReferent(i: Inscription): MailApercu {
 			encadre(
 				`<p style="margin:0 0 6px;color:#2c3e50;font-size:15px;font-weight:bold;">Et maintenant ?</p><p style="margin:0;line-height:1.7;color:#2c3e50;font-size:15px;">${esc(suite)}</p>`
 			),
+			...(rdv
+				? [p(sansAttendre), bouton(LIEN_RENDEZ_VOUS, 'Prendre rendez-vous avec l’équipe d’accueil')]
+				: []),
 			p(discord),
 			bouton(DISCORD, 'Rejoindre le Discord'),
 			`<p style="${P}">Si ce n’est pas déjà fait, vous pouvez aussi soutenir formellement l’association en adhérant ; 66 % de la cotisation est déductible de vos impôts, reçu fiscal à l’appui : <a href="${ADHESION}" style="color:#a85400;">Adhérer à l’association</a>.</p>`,
@@ -206,6 +215,7 @@ export function mailBienvenueReferent(i: Inscription): MailApercu {
 		role,
 		'',
 		`Et maintenant ? ${suite}`,
+		...(rdv ? ['', sansAttendre, `Prendre rendez-vous : ${LIEN_RENDEZ_VOUS}`] : []),
 		'',
 		discord,
 		`Rejoindre le Discord : ${DISCORD}`,
