@@ -3,10 +3,11 @@
  *
  * Source unique : la base Notion « BDD - Permanences onboarding PauseIA ».
  * Chaque ligne est un créneau hebdomadaire récurrent (jour + heure de Paris,
- * 30 minutes) tenu par une personne. Son lien Calendly vient de la base
- * « BDD - Contributeurs », rapprochée par e-mail. La personne confirme dans
- * le widget Calendly : aucune réservation n’est faite par le site.
- * Lecture Notion : src/lib/server/permanences.ts. Ici, les règles pures.
+ * 30 minutes) tenu par une personne, rapprochée par e-mail de la base
+ * « BDD - Contributeurs » (prénom, lien Calendly). Le serveur ne garde que
+ * les créneaux libres dans le Calendly de la personne et y réserve
+ * directement (API Calendly, POST /invitees).
+ * Lecture Notion et Calendly : src/lib/server/permanences.ts. Ici, les règles pures.
  */
 
 export const FUSEAU = 'Europe/Paris'
@@ -28,6 +29,7 @@ export interface Permanence {
 export interface Contributeur {
 	email: string
 	prenom: string
+	/** Lien Calendly (sert à repérer le type de rendez-vous par son slug). */
 	calendly: string
 }
 
@@ -37,9 +39,12 @@ export interface Creneau {
 	debut: string
 	prenom: string
 	telephone: boolean
-	/** Lien Calendly de la personne, préréglé sur la date du créneau. */
-	calendly: string
+	/** Identifiant opaque de la personne (empreinte de l’e-mail), renvoyé à la réservation. */
+	membre: string
 }
+
+/** Occurrence avant filtrage Calendly : avec l’e-mail, jamais envoyée au navigateur. */
+export type Occurrence = Omit<Creneau, 'membre'> & { email: string }
 
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 
@@ -78,35 +83,26 @@ export function jourParis(d: Date | string): string {
 	return `${p.annee.toString()}-${String(p.mois).padStart(2, '0')}-${String(p.jour).padStart(2, '0')}`
 }
 
-/** Lien Calendly préréglé sur le jour du créneau (`?month=AAAA-MM&date=AAAA-MM-JJ`). */
-export function lienCalendly(base: string, debut: Date | string): string {
-	const date = jourParis(debut)
-	const u = new URL(base)
-	u.searchParams.set('month', date.slice(0, 7))
-	u.searchParams.set('date', date)
-	return u.toString()
-}
-
 /** Contributeurs indexés par e-mail, sans tenir compte de la casse. */
 export function parEmail(c: Contributeur[]): Map<string, Contributeur> {
-	return new Map(c.filter((x) => x.calendly).map((x) => [x.email.trim().toLowerCase(), x]))
+	return new Map(c.map((x) => [x.email.trim().toLowerCase(), x]))
 }
 
 /**
  * Les prochaines occurrences des permanences sur `jours` jours, créneaux
- * passés exclus, triées. Un créneau sans personne ou dont la personne n’a pas
- * de lien Calendly n’est pas proposé.
+ * passés exclus, triées. Un créneau sans personne ou dont la personne n’est
+ * pas dans `contributeurs` n’est pas proposé.
  */
 export function occurrences(
 	permanences: Permanence[],
 	contributeurs: Contributeur[],
 	now = new Date(),
 	jours = HORIZON_JOURS
-): Creneau[] {
+): Occurrence[] {
 	const liens = parEmail(contributeurs)
 	const fin = now.getTime() + jours * 86_400_000
 	const aujourdhui = partiesParis(now)
-	const liste: Creneau[] = []
+	const liste: Occurrence[] = []
 	for (let n = 0; n <= jours; n++) {
 		// Midi UTC : le jour civil de Paris est sûr, quelle que soit l’heure d’été.
 		const jour = new Date(Date.UTC(aujourdhui.annee, aujourdhui.mois - 1, aujourdhui.jour + n, 12))
@@ -125,7 +121,7 @@ export function occurrences(
 				debut: debut.toISOString(),
 				prenom: c.prenom,
 				telephone: p.telephone,
-				calendly: lienCalendly(c.calendly, debut)
+				email: c.email.trim().toLowerCase()
 			})
 		}
 	}

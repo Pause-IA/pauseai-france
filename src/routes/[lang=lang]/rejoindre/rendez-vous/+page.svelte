@@ -5,11 +5,12 @@
 	 * d’arrivée, e-mail de bienvenue). Page non listée (noindex, hors menu).
 	 * Les créneaux viennent de Notion (src/lib/server/permanences.ts) ; la
 	 * présentation reprend celle de Calendly (infos, calendrier du mois,
-	 * heures du jour) aux couleurs du site. Le choix d’une heure ouvre le
-	 * widget Calendly officiel de la personne, préréglé sur le jour : la
-	 * réservation se confirme dans Calendly, jamais par le site.
+	 * heures du jour) aux couleurs du site. Après le choix d’une heure, un
+	 * petit formulaire réserve le créneau dans le Calendly de la personne,
+	 * côté serveur (/api/rendez-vous) ; Calendly envoie la confirmation.
 	 */
-	import { tick } from 'svelte'
+	import { onMount, tick } from 'svelte'
+	import { invalidateAll } from '$app/navigation'
 	import { Page } from '$components/ui'
 	import Button from '$components/Button.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
@@ -19,7 +20,6 @@
 
 	export let data: PageData
 
-	const WIDGET = 'https://assets.calendly.com/assets/external/widget.js'
 	const SEMAINE = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.']
 	const nomMois = new Intl.DateTimeFormat('fr-FR', {
 		month: 'long',
@@ -29,12 +29,30 @@
 
 	let choisi: Creneau | null = null
 	let jourChoisi = ''
-	let widget: HTMLElement | undefined
-	let script: Promise<void> | undefined
+	let confirme: { prenom: string; debut: string } | null = null
 
-	interface Calendly {
-		initInlineWidget: (o: { url: string; parentElement: HTMLElement }) => void
-	}
+	// Formulaire de réservation, prérempli par /rejoindre (sessionStorage, jamais l’URL).
+	let prenom = ''
+	let nom = ''
+	let email = ''
+	let telephone = ''
+	let website = '' // champ piège anti-robots, comme sur /rejoindre
+	let envoi = false
+	let erreur = ''
+	let premierChamp: HTMLInputElement | undefined
+
+	onMount(() => {
+		try {
+			const d = JSON.parse(sessionStorage.getItem('pauseia-rdv') ?? '{}') as Record<string, unknown>
+			const lu = (k: string) => (typeof d[k] === 'string' ? d[k] : '')
+			prenom = lu('prenom')
+			nom = lu('nom')
+			email = lu('email')
+			telephone = lu('telephone')
+		} catch {
+			// Rien de mémorisé : saisie simple.
+		}
+	})
 
 	/** Créneaux groupés par jour de Paris (AAAA-MM-JJ). */
 	$: parJour = data.creneaux.reduce<Record<string, Creneau[] | undefined>>((acc, c) => {
@@ -74,36 +92,47 @@
 	const nombre = (n: number) =>
 		`${n.toString()} créneau${n > 1 ? 'x' : ''} disponible${n > 1 ? 's' : ''}`
 
-	function chargerCalendly(): Promise<void> {
-		script ??= new Promise((ok, ko) => {
-			const s = document.createElement('script')
-			s.src = WIDGET
-			s.async = true
-			s.onload = () => {
-				ok()
-			}
-			s.onerror = () => {
-				ko(new Error('Calendly indisponible'))
-			}
-			document.head.appendChild(s)
-		})
-		return script
-	}
-
 	async function choisir(c: Creneau) {
 		choisi = c
+		erreur = ''
 		await tick()
-		if (!widget) return
-		widget.replaceChildren()
-		widget.scrollIntoView({ block: 'start' })
+		premierChamp?.focus()
+	}
+
+	async function confirmer() {
+		if (!choisi || envoi) return
+		envoi = true
+		erreur = ''
 		try {
-			await chargerCalendly()
-			;(window as unknown as { Calendly: Calendly }).Calendly.initInlineWidget({
-				url: c.calendly,
-				parentElement: widget
+			const res = await fetch('/api/rendez-vous', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					debut: choisi.debut,
+					membre: choisi.membre,
+					prenom,
+					nom,
+					email,
+					telephone,
+					website
+				})
 			})
+			const d = (await res.json().catch(() => ({}))) as Record<string, unknown>
+			if (res.ok && d.ok === true) {
+				confirme = { prenom: String(d.prenom || choisi.prenom), debut: choisi.debut }
+				return
+			}
+			erreur =
+				typeof d.error === 'string' ? d.error : 'La réservation n’a pas abouti. Merci de réessayer.'
+			// Créneau pris ou personne indisponible : retour à la liste rafraîchie.
+			if (res.status !== 400) {
+				choisi = null
+				await invalidateAll()
+			}
 		} catch {
-			// Le lien direct reste affiché au-dessus du widget.
+			erreur = 'Erreur de connexion, merci de réessayer.'
+		} finally {
+			envoi = false
 		}
 	}
 </script>
@@ -123,67 +152,51 @@
 		ensemble ce que vous pouvez faire près de chez vous.
 	</svelte:fragment>
 
-	<div class="cadre">
-		<section
-			class="carte"
-			class:atone={vide}
-			class:confirmation={choisi}
-			aria-hidden={vide}
-			inert={vide}
-		>
-			<div class="infos">
-				<img src="/logo.svg" alt="Pause IA" class="logo" />
-				<h2>Appel d’accueil</h2>
-				<p class="detail">
-					<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
-						<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
-						<path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" />
-					</svg>
-					30 min
-				</p>
-				<p class="detail">
-					<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
-						<rect
-							x="3"
-							y="6"
-							width="13"
-							height="12"
-							rx="2"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-						/>
-						<path d="M16 10l5-3v10l-5-3" fill="none" stroke="currentColor" stroke-width="2" />
-					</svg>
-					Visio ou téléphone
-				</p>
-				<p class="explication">
-					Un ou une bénévole vous présente Pause IA et vous aide à trouver comment agir près de chez
-					vous.
-				</p>
-			</div>
-
-			{#if choisi}
-				<div class="widget-zone">
-					<Button
-						alt
-						on:click={() => {
-							choisi = null
-						}}>← Retour</Button
-					>
-					<p class="consigne" aria-live="polite">
-						Confirmez le créneau de {libelleHeure(choisi.debut)} le {libelleJour(
-							choisi.debut
-						)}{choisi.prenom ? `, avec ${choisi.prenom}` : ''}{choisi.telephone
-							? ' : ce rendez-vous se fait par téléphone, indiquez votre numéro'
-							: ''}.
-						<a href={choisi.calendly} target="_blank" rel="noopener noreferrer"
-							>Ouvrir dans Calendly</a
-						>
+	{#if confirme}
+		<section class="confirme" role="status">
+			<h2>C’est réservé&nbsp;!</h2>
+			<p>
+				Vous avez rendez-vous avec <strong>{confirme.prenom}</strong> le {libelleJour(
+					confirme.debut
+				)} à {libelleHeure(confirme.debut)} (heure de Paris). Calendly vient de vous envoyer un e-mail
+				de confirmation&nbsp;: vérifiez votre boîte de réception (et vos indésirables).
+			</p>
+		</section>
+	{:else}
+		<div class="cadre">
+			<section class="carte" class:atone={vide} aria-hidden={vide} inert={vide}>
+				<div class="infos">
+					<img src="/logo.svg" alt="Pause IA" class="logo" />
+					<h2>Appel d’accueil</h2>
+					<p class="detail">
+						<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+							<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+							<path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" />
+						</svg>
+						30 min
 					</p>
-					<div class="widget" bind:this={widget}></div>
+					<p class="detail">
+						<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+							<rect
+								x="3"
+								y="6"
+								width="13"
+								height="12"
+								rx="2"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+							/>
+							<path d="M16 10l5-3v10l-5-3" fill="none" stroke="currentColor" stroke-width="2" />
+						</svg>
+						Visio ou téléphone
+					</p>
+					<p class="explication">
+						Un ou une bénévole vous présente Pause IA et vous aide à trouver comment agir près de
+						chez vous.
+					</p>
 				</div>
-			{:else}
+
 				<div class="calendrier">
 					<h3>Choisissez un jour</h3>
 					<div class="mois">
@@ -232,10 +245,68 @@
 				</div>
 
 				<div class="heures">
-					{#if heuresDuJour.length}
+					{#if erreur && !choisi}<p class="erreur" role="alert">{erreur}</p>{/if}
+					{#if choisi}
+						<button
+							type="button"
+							class="retour"
+							on:click={() => {
+								choisi = null
+								erreur = ''
+							}}>← Autres heures</button
+						>
+						<h3>{libelleHeure(choisi.debut)}, {libelleJour(choisi.debut)}</h3>
+						<p class="consigne">
+							Avec {choisi.prenom}, {choisi.telephone ? 'par téléphone' : 'en visio'}, 30&nbsp;min
+						</p>
+						<form class="resa" on:submit|preventDefault={confirmer}>
+							<label>
+								Prénom
+								<input
+									bind:this={premierChamp}
+									bind:value={prenom}
+									required
+									maxlength="80"
+									autocomplete="given-name"
+								/>
+							</label>
+							<label>
+								Nom
+								<input bind:value={nom} maxlength="80" autocomplete="family-name" />
+							</label>
+							<label>
+								E-mail
+								<input
+									type="email"
+									bind:value={email}
+									required
+									maxlength="200"
+									autocomplete="email"
+								/>
+							</label>
+							<label>
+								Téléphone{choisi.telephone ? '' : ' (facultatif)'}
+								<input
+									type="tel"
+									bind:value={telephone}
+									required={choisi.telephone}
+									maxlength="20"
+									autocomplete="tel"
+								/>
+							</label>
+							<!-- Champ piège : invisible pour les humains, rempli par les robots. -->
+							<label class="hp" aria-hidden="true">
+								Website <input bind:value={website} tabindex="-1" autocomplete="off" />
+							</label>
+							{#if erreur}<p class="erreur" role="alert">{erreur}</p>{/if}
+							<Button type="submit" disabled={envoi}
+								>{envoi ? 'Réservation…' : 'Confirmer le rendez-vous'}</Button
+							>
+						</form>
+					{:else if heuresDuJour.length}
 						<h3>{libelleDate(jourChoisi)}</h3>
 						<ul>
-							{#each heuresDuJour as c (c.debut + c.calendly)}
+							{#each heuresDuJour as c (c.debut + c.membre)}
 								<li>
 									<button type="button" class="heure" on:click={() => choisir(c)}>
 										<strong>{libelleHeure(c.debut)}</strong>
@@ -249,21 +320,21 @@
 						<p class="invite">Sélectionnez un jour en couleur pour voir les heures disponibles.</p>
 					{/if}
 				</div>
+			</section>
+
+			{#if vide}
+				<div class="encart" role="status">
+					<p>
+						Désolé, mais tous les créneaux prévus ont déjà été pris. Écrivez à
+						<a href="mailto:{ADRESSE_ACCUEIL}">{ADRESSE_ACCUEIL}</a> pour convenir d’un créneau supplémentaire
+						avec l’équipe d’onboarding.
+					</p>
+				</div>
 			{/if}
-		</section>
+		</div>
+	{/if}
 
-		{#if vide}
-			<div class="encart" role="status">
-				<p>
-					Désolé, mais tous les créneaux prévus ont déjà été pris. Écrivez à
-					<a href="mailto:{ADRESSE_ACCUEIL}">{ADRESSE_ACCUEIL}</a> pour convenir d’un créneau supplémentaire
-					avec l’équipe d’onboarding.
-				</p>
-			</div>
-		{/if}
-	</div>
-
-	{#if !vide}
+	{#if !vide && !confirme}
 		<p class="repli">
 			Aucun créneau ne vous correspond&nbsp;? Écrivez à
 			<a href="mailto:{ADRESSE_ACCUEIL}">{ADRESSE_ACCUEIL}</a>
@@ -285,10 +356,6 @@
 		background: var(--bg-card);
 		box-shadow: 0 8px 30px rgba(var(--ink-rgb), 0.08);
 		overflow: hidden;
-	}
-
-	.carte.confirmation {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
 	}
 
 	.carte > div {
@@ -416,7 +483,8 @@
 
 	.nav:focus-visible,
 	.dispo:focus-visible,
-	.heure:focus-visible {
+	.heure:focus-visible,
+	.retour:focus-visible {
 		outline: 3px solid var(--accent);
 		outline-offset: 2px;
 	}
@@ -472,10 +540,72 @@
 		font-size: 0.9rem;
 	}
 
-	.widget {
-		min-width: 320px;
-		height: 700px;
-		scroll-margin-top: 5rem;
+	.retour {
+		margin-bottom: 0.75rem;
+		padding: 0;
+		border: none;
+		background: none;
+		color: var(--accent);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.consigne {
+		margin: -0.5rem 0 1rem;
+	}
+
+	.resa {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.resa label {
+		display: grid;
+		gap: 0.25rem;
+		font-weight: 600;
+	}
+
+	.resa input {
+		box-sizing: border-box;
+		width: 100%;
+		font: inherit;
+		font-weight: 400;
+		padding: 0.6rem 0.8rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--bg);
+		color: var(--text);
+	}
+
+	.hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	.erreur {
+		margin: 0 0 0.75rem;
+		color: var(--error);
+	}
+
+	.confirme {
+		margin: 1.5rem 0 3rem;
+		padding: 2rem;
+		border: 1px solid var(--border);
+		border-top: 4px solid var(--brand);
+		border-radius: var(--radius-lg);
+		background: var(--bg-card);
+		box-shadow: 0 8px 30px rgba(var(--ink-rgb), 0.08);
+	}
+
+	.confirme h2 {
+		margin: 0 0 0.75rem;
+	}
+
+	.confirme p {
+		margin: 0;
 	}
 
 	.encart {
@@ -504,18 +634,13 @@
 	}
 
 	@media (max-width: 52rem) {
-		.carte,
-		.carte.confirmation {
+		.carte {
 			grid-template-columns: 1fr;
 		}
 
 		.carte > div + div {
 			border-left: none;
 			border-top: 1px solid var(--border);
-		}
-
-		.widget {
-			min-width: 0;
 		}
 	}
 </style>

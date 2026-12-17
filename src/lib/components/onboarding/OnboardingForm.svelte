@@ -217,6 +217,15 @@
 	// Numéro tapé sans cliquer « Enregistrer » : on l’envoie au départ vers le
 	// rendez-vous, sans retenir la navigation.
 	function telephoneAuDepart() {
+		// Préremplit la page de rendez-vous (onglet courant seulement, jamais dans l’URL).
+		try {
+			sessionStorage.setItem(
+				'pauseia-rdv',
+				JSON.stringify({ prenom, nom, email, telephone: telephone || telRdv })
+			)
+		} catch {
+			// Stockage indisponible : la page de rendez-vous demandera les informations.
+		}
 		if (telRdvFait || telRdvEnvoi || !telRdv.trim() || telephoneInvalide(telRdv)) return
 		ajouterTelephone(jetonFinal, telRdv, true).catch(() => undefined)
 	}
