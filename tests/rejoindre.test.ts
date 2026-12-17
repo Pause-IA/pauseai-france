@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RequestEvent } from '@sveltejs/kit'
+import { ficheDe, proprietesNotion } from '../src/lib/server/rejoindre'
 
 // Route d'inscription des bénévoles : faux CiviCRM, faux Notion (fetch
 // intercepté) et faux mailer. Aucun appel réseau réel.
@@ -433,5 +434,37 @@ describe('écran 4 : téléphone ajouté après coup', () => {
 		const jeton = await inscrire()
 		const r = await post({ ...etape1, ...precisions, telephone: '12', etape: 2, jeton })
 		expect(r.status).toBe(400)
+	})
+})
+
+describe('colonne « Je souhaite devenir : »', () => {
+	const schema = {
+		'Je souhaite devenir :': {
+			type: 'select',
+			select: {
+				options: [{ name: 'Référent-e d’un groupe local' }, { name: 'Membre d’un groupe local' }]
+			}
+		}
+	}
+
+	it('membre par défaut, référent·e si la personne l’a demandé', async () => {
+		const base = {
+			prenom: 'Ada',
+			nom: 'Lovelace',
+			email: 'ada@example.org',
+			telephone: '',
+			ville: null,
+			discordDeja: '' as const,
+			appel: false,
+			presentation: ''
+		}
+		const membre = proprietesNotion(schema as never, await ficheDe({ ...base, referent: false }))
+		expect(membre['Je souhaite devenir :']).toEqual({
+			select: { name: 'Membre d’un groupe local' }
+		})
+		const referent = proprietesNotion(schema as never, await ficheDe({ ...base, referent: true }))
+		expect(referent['Je souhaite devenir :']).toEqual({
+			select: { name: 'Référent-e d’un groupe local' }
+		})
 	})
 })
