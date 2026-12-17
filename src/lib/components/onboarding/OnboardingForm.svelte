@@ -148,6 +148,19 @@
 		}
 	}
 
+	/* Revenir d'un écran. Rien n'est envoyé avant l'écran 3, donc les retours
+	   2 → 1 et 3 → 2 ne défont rien. Seule subtilité : le contact CiviCRM est
+	   déjà créé à l'écran 1 ; si la personne revient et change d'adresse,
+	   l'ancien contact reste, avec le nom qu'elle avait donné. Mieux vaut un
+	   contact de plus qu'une personne bloquée sur une case mal cochée. */
+	function revenir() {
+		erreurGlobale = ''
+		erreurs = {}
+		if (etape === 3) etape = 2
+		else if (etape === 2) etape = 1
+		void montrer()
+	}
+
 	// ── Écran 2 : précisions facultatives (envoyées avec le pseudo, à l’écran 3) ──
 	async function completer() {
 		erreurGlobale = ''
@@ -407,7 +420,13 @@
 					</label>
 
 					<fieldset class="champ large">
-						<legend>Souhaitez-vous rencontrer votre groupe local&nbsp;?</legend>
+						<legend>
+							Souhaitez-vous être mis en relation avec les bénévoles près de chez vous&nbsp;?
+						</legend>
+						<p class="hint">
+							Nous transmettons vos coordonnées au groupe local de votre ville, qui vous écrit. S'il
+							n'y en a pas encore, l'équipe d'accueil vous recontacte.
+						</p>
 						<div class="oui-non">
 							<label class="check">
 								<input type="radio" name="ob-groupe" value="oui" bind:group={groupeLocal} />
@@ -456,6 +475,7 @@
 				</div>
 
 				<div class="envoi">
+					<button type="button" class="retour" on:click={revenir}>&larr;&nbsp;Retour</button>
 					<Button type="submit">Continuer</Button>
 				</div>
 			</form>
@@ -539,6 +559,9 @@
 						</label>
 						{#if erreurGlobale}<p class="error" role="alert">{erreurGlobale}</p>{/if}
 						<div class="envoi">
+							<button type="button" class="retour" on:click={revenir} disabled={envoi}
+								>&larr;&nbsp;Retour</button
+							>
 							<Button type="submit" disabled={envoi}>
 								{envoi ? 'Envoi…' : pseudo.trim() ? 'Continuer' : 'Passer cette étape'}
 							</Button>
@@ -876,6 +899,28 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem 1rem;
+	}
+
+	/* Le retour est un lien, pas un bouton : il ne doit pas entrer en
+	   concurrence avec « Continuer », qui est l'action de l'écran. */
+	.retour {
+		order: -1;
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: 0.95rem;
+		color: var(--text-2);
+		cursor: pointer;
+	}
+
+	.retour:hover:not(:disabled) {
+		color: var(--accent);
+	}
+
+	.retour:disabled {
+		opacity: 0.5;
+		cursor: default;
 	}
 
 	.legal {
