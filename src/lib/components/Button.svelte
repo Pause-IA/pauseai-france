@@ -19,7 +19,7 @@
 </script>
 
 {#if href}
-	<a {href} target={cible} rel={relation} class:alt aria-disabled={disabled}>
+	<a {href} target={cible} rel={relation} class:alt aria-disabled={disabled} on:click>
 		<slot />
 	</a>
 {:else}

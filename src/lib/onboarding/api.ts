@@ -6,9 +6,13 @@
 import type { Inscription } from './parcours'
 
 /** Envoie à la route ; lève une erreur avec le message du serveur si rien n’est enregistré. */
-async function envoyer(corps: Record<string, unknown>): Promise<Record<string, unknown>> {
+async function envoyer(
+	corps: Record<string, unknown>,
+	keepalive = false
+): Promise<Record<string, unknown>> {
 	const res = await fetch('/api/rejoindre', {
 		method: 'POST',
+		keepalive,
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(corps)
 	})
@@ -47,7 +51,12 @@ export async function terminer(donnees: Inscription): Promise<string> {
 /**
  * Écran 4 : ajoute le téléphone à la ligne Notion de l’inscription (colonne
  * Téléphone seule, aucun e-mail). Le numéro part dans le corps, jamais dans l’URL.
+ * `keepalive` laisse la requête aboutir même si la page change entre-temps.
  */
-export async function ajouterTelephone(jeton: string, telephone: string): Promise<void> {
-	await envoyer({ etape: 3, jeton, telephone })
+export async function ajouterTelephone(
+	jeton: string,
+	telephone: string,
+	keepalive = false
+): Promise<void> {
+	await envoyer({ etape: 3, jeton, telephone }, keepalive)
 }

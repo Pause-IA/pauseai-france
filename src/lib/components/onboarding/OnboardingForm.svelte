@@ -214,6 +214,13 @@
 		}
 	}
 
+	// Numéro tapé sans cliquer « Enregistrer » : on l’envoie au départ vers le
+	// rendez-vous, sans retenir la navigation.
+	function telephoneAuDepart() {
+		if (telRdvFait || telRdvEnvoi || !telRdv.trim() || telephoneInvalide(telRdv)) return
+		ajouterTelephone(jetonFinal, telRdv, true).catch(() => undefined)
+	}
+
 	$: suite = suiteDe({ ville, groupeLocal })
 	$: telADemander = demanderTelephone({ ville, groupeLocal, telephone })
 	$: groupe = ville?.groupe
@@ -576,7 +583,9 @@
 						</form>
 					{/if}
 					<div class="rdv">
-						<Button href={PAGE_RENDEZ_VOUS}>Prendre rendez-vous avec l’équipe d’accueil</Button>
+						<Button href={PAGE_RENDEZ_VOUS} on:click={telephoneAuDepart}
+							>Prendre rendez-vous avec l’équipe d’accueil</Button
+						>
 					</div>
 				{:else}
 					<p>

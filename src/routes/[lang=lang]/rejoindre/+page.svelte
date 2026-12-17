@@ -173,7 +173,7 @@
 					href="https://www.helloasso.com/associations/pause-ia/adhesions/formulaire-d-adhesion-a-pause-ia"
 					>Adhérer à l’association</Button
 				>
-				<small class="engagement-note">Prix libre, déductible d'impôts à 66 %</small>
+				<small class="engagement-note">Prix libre, déductible d’impôts à 66&nbsp;%</small>
 			</div>
 
 			<div class="engagement-card">
