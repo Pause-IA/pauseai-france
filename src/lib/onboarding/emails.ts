@@ -151,7 +151,7 @@ export function mailBienvenue(i: Inscription): MailApercu {
 		'Merci pour votre engagement,',
 		'L’équipe Pause IA'
 	].join('\n')
-	return { to: i.email, subject, text, html }
+	return { to: i.email, replyTo: ADRESSE_ACCUEIL, subject, text, html }
 }
 
 // ── 2. À la personne inscrite, intéressée pour être référente (PROPOSITION) ──
@@ -201,7 +201,7 @@ export function mailBienvenueReferent(i: Inscription): MailApercu {
 		'Merci pour votre engagement,',
 		'L’équipe Pause IA'
 	].join('\n')
-	return { to: i.email, subject, text, html }
+	return { to: i.email, replyTo: ADRESSE_ACCUEIL, subject, text, html }
 }
 
 /** Tableau des réponses de l’e-mail au groupe local. */
