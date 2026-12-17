@@ -333,11 +333,20 @@
 			</section>
 
 			{#if vide}
+				<!-- Dire pourquoi la liste est vide : annoncer « tout est pris »
+				     quand rien n'a jamais été proposé laisse croire qu'on est
+				     débordés, et envoie écrire à l'équipe pour rien. -->
 				<div class="encart" role="status">
 					<p>
-						Désolé, mais tous les créneaux prévus ont déjà été pris. Écrivez à
-						<a href="mailto:{ADRESSE_ACCUEIL}">{ADRESSE_ACCUEIL}</a> pour convenir d’un créneau supplémentaire
-						avec l’équipe d’onboarding.
+						{#if data.vide === 'complet'}
+							Tous les créneaux des deux prochaines semaines sont pris.
+						{:else if data.vide === 'panne'}
+							Le calendrier est momentanément indisponible.
+						{:else}
+							Aucun créneau n’est proposé pour le moment.
+						{/if}
+						Écrivez à <a href="mailto:{ADRESSE_ACCUEIL}">{ADRESSE_ACCUEIL}</a> : l’équipe d’accueil vous
+						répond et convient d’un rendez-vous avec vous.
 					</p>
 				</div>
 			{/if}

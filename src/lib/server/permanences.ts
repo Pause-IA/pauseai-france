@@ -260,19 +260,34 @@ async function filtrer(e: Etat, now: Date, frais = '') {
 	})
 }
 
-/** Les créneaux réservables des 14 prochains jours ; [] si Notion est indisponible. */
-export async function creneauxDisponibles(now = new Date()): Promise<Creneau[]> {
+/**
+ * Pourquoi la liste est vide : la page ne doit pas annoncer « tout est pris »
+ * quand rien n'a jamais été proposé.
+ * `aucune` : aucune permanence tenue par quelqu'un de joignable (base vide,
+ * personne d'actif, aucun jeton Calendly). `complet` : des permanences
+ * existent, mais aucun créneau n'est libre. `panne` : Notion ou Calendly
+ * n'a pas répondu.
+ */
+export type Vide = 'aucune' | 'complet' | 'panne'
+
+/** Les créneaux réservables des 14 prochains jours, et pourquoi s'il n'y en a pas. */
+export async function creneauxDisponibles(
+	now = new Date()
+): Promise<{ creneaux: Creneau[]; vide?: Vide }> {
 	try {
-		const libres = await filtrer(await preparer(now), now)
-		return libres.map(({ o }) => ({
+		const etat = await preparer(now)
+		const libres = await filtrer(etat, now)
+		const creneaux = libres.map(({ o }) => ({
 			debut: o.debut,
 			prenom: o.prenom,
 			telephone: o.telephone,
 			membre: empreinte(o.email)
 		}))
+		if (creneaux.length) return { creneaux }
+		return { creneaux, vide: etat.occ.length ? 'complet' : 'aucune' }
 	} catch (e) {
 		console.error('[rendez-vous] permanences illisibles :', e instanceof Error ? e.message : e)
-		return []
+		return { creneaux: [], vide: 'panne' }
 	}
 }
 

@@ -218,7 +218,7 @@ describe('Calendly (fetch bouchonné)', () => {
 
 	it('ne garde que les créneaux libres dans Calendly ; membre sans jeton exclu ; aucun secret exposé', async () => {
 		const { creneauxDisponibles } = await serveur()
-		const c = await creneauxDisponibles(NOW)
+		const { creneaux: c } = await creneauxDisponibles(NOW)
 		expect(c.map((x) => [x.debut, x.prenom, x.telephone])).toEqual([
 			['2026-12-17T17:00:00.000Z', 'Clémence', false],
 			['2026-12-18T08:00:00.000Z', 'Erin', true],
@@ -243,13 +243,13 @@ describe('Calendly (fetch bouchonné)', () => {
 	it('aucun jeton : aucun créneau', async () => {
 		delete env.CALENDLY_TOKENS
 		const { creneauxDisponibles } = await serveur()
-		expect(await creneauxDisponibles(NOW)).toEqual([])
+		expect(await creneauxDisponibles(NOW)).toEqual({ creneaux: [], vide: 'aucune' })
 		expect(b.appels.some((a) => a.url.startsWith(API))).toBe(false)
 	})
 
 	it('réserve via POST /invitees (UTC, Europe/Paris, lieu du type) puis refuse le doublon', async () => {
 		const { creneauxDisponibles, reserver } = await serveur()
-		const [c] = await creneauxDisponibles(NOW)
+		const [c] = (await creneauxDisponibles(NOW)).creneaux
 		const demande = {
 			debut: c.debut,
 			membre: c.membre,
@@ -281,7 +281,7 @@ describe('Calendly (fetch bouchonné)', () => {
 
 	it('« Visio impossible » : appel sortant vers le numéro donné, numéro exigé', async () => {
 		const { creneauxDisponibles, reserver } = await serveur()
-		const erin = (await creneauxDisponibles(NOW)).find((x) => x.prenom === 'Erin')
+		const erin = (await creneauxDisponibles(NOW)).creneaux.find((x) => x.prenom === 'Erin')
 		if (!erin) throw new Error('créneau d’Erin attendu')
 		const base = {
 			debut: erin.debut,
@@ -308,7 +308,7 @@ describe('Calendly (fetch bouchonné)', () => {
 
 	it('créneau pris entre-temps : 409 sans POST ; refus de Calendly : 409 aussi', async () => {
 		const { creneauxDisponibles, reserver } = await serveur()
-		const [c] = await creneauxDisponibles(NOW)
+		const [c] = (await creneauxDisponibles(NOW)).creneaux
 		const demande = {
 			debut: c.debut,
 			membre: c.membre,
@@ -329,7 +329,7 @@ describe('Calendly (fetch bouchonné)', () => {
 
 	it('limite de 5 réservations par jour (429) : message clair, membre masqué jusqu’à minuit', async () => {
 		const { creneauxDisponibles, reserver } = await serveur()
-		const [c] = await creneauxDisponibles(NOW)
+		const [c] = (await creneauxDisponibles(NOW)).creneaux
 		b.invitee = { status: 429, body: { title: 'Too Many Requests' } }
 		const r = await reserver(
 			{
@@ -348,14 +348,14 @@ describe('Calendly (fetch bouchonné)', () => {
 			status: 429,
 			error: expect.stringContaining('onboarding@pauseia.fr') as string
 		})
-		expect((await creneauxDisponibles(NOW)).map((x) => x.prenom)).toEqual(['Erin'])
+		expect((await creneauxDisponibles(NOW)).creneaux.map((x) => x.prenom)).toEqual(['Erin'])
 		const demain = new Date('2026-12-17T23:30:00Z')
-		expect((await creneauxDisponibles(demain)).map((x) => x.prenom)).toContain('Clémence')
+		expect((await creneauxDisponibles(demain)).creneaux.map((x) => x.prenom)).toContain('Clémence')
 	})
 
 	it('pot de miel ou entrée invalide : aucune réservation', async () => {
 		const { creneauxDisponibles, reserver } = await serveur()
-		const [c] = await creneauxDisponibles(NOW)
+		const [c] = (await creneauxDisponibles(NOW)).creneaux
 		const ok = {
 			debut: c.debut,
 			membre: c.membre,
