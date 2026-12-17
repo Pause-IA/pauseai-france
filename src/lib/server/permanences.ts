@@ -27,6 +27,12 @@ import {
 // avec « Lien calendly », le créneau est proposé et la réservation se termine
 // sur Calendly ; sans l'un ni l'autre, il est masqué. Jetons jamais
 // journalisés ni envoyés au navigateur.
+//
+// Un jeton personnel Calendly donne accès au compte entier de la personne,
+// pas seulement à ses créneaux : quand quelqu'un quitte l'équipe d'accueil,
+// il révoque le sien dans Calendly (Integrations > API & webhooks) et on
+// retire sa ligne de CALENDLY_TOKENS. Sans ça, le site garderait un accès à
+// l'agenda de quelqu'un qui n'est plus là.
 
 const PERMANENCES = '43328fc9-4b77-8070-8fb6-d216179a8cac'
 const CONTRIBUTEURS = '23f28fc9-4b77-8088-977d-ed144f14bdbc'
@@ -273,12 +279,24 @@ async function filtrer(e: Etat, now: Date, frais = '') {
 	})
 }
 
-/** Les créneaux réservables des 14 prochains jours ; [] si Notion est indisponible. */
-export async function creneauxDisponibles(now = new Date()): Promise<Creneau[]> {
+/**
+ * Pourquoi la liste est vide : la page ne doit pas annoncer « tout est pris »
+ * quand rien n'a jamais été proposé.
+ * `aucune` : aucune permanence tenue par quelqu'un de joignable (base vide,
+ * personne d'actif, aucun jeton Calendly). `complet` : des permanences
+ * existent, mais aucun créneau n'est libre. `panne` : Notion ou Calendly
+ * n'a pas répondu.
+ */
+export type Vide = 'aucune' | 'complet' | 'panne'
+
+/** Les créneaux réservables des 14 prochains jours, et pourquoi s'il n'y en a pas. */
+export async function creneauxDisponibles(
+	now = new Date()
+): Promise<{ creneaux: Creneau[]; vide?: Vide }> {
 	try {
 		const e = await preparer(now)
 		const libres = await filtrer(e, now)
-		return libres.map(({ o }) => ({
+		const creneaux = libres.map(({ o }) => ({
 			debut: o.debut,
 			prenom: o.prenom,
 			telephone: o.telephone,
@@ -286,9 +304,11 @@ export async function creneauxDisponibles(now = new Date()): Promise<Creneau[]> 
 			// Sans jeton : réservation sur la page Calendly publique du membre.
 			...(e.jetons.has(o.email) ? {} : { calendly: e.liens.get(o.email) })
 		}))
+		if (creneaux.length) return { creneaux }
+		return { creneaux, vide: e.occ.length ? 'complet' : 'aucune' }
 	} catch (e) {
 		console.error('[rendez-vous] permanences illisibles :', e instanceof Error ? e.message : e)
-		return []
+		return { creneaux: [], vide: 'panne' }
 	}
 }
 

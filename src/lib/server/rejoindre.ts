@@ -177,7 +177,16 @@ export const COLONNES = {
 	discordDeja: 'Êtes vous sur présent sur Discord «PauseIA»?',
 	discord: 'Sur discord, quel est votre nom d’utilisateur ?',
 	email: 'Email',
-	telephone: 'Téléphone'
+	telephone: 'Téléphone',
+	souhaite: 'Je souhaite devenir :'
+} as const
+
+/* Options existantes de la colonne « Je souhaite devenir : ». Elles sont
+   rapprochées sans accents ni casse (valeurNotion), mais le texte doit rester
+   proche : une option inventée n'est jamais créée, la case resterait vide. */
+export const SOUHAITE = {
+	referent: 'Référent-e d’un groupe local',
+	membre: 'Membre d’un groupe local'
 } as const
 
 export type Fiche = Partial<Record<keyof typeof COLONNES, Valeur>>
@@ -227,7 +236,8 @@ export async function ficheDe(i: Inscription, now = new Date()): Promise<Fiche> 
 		departement: await departementDe(i.ville),
 		discordDeja: i.discordDeja,
 		discord: i.discordPseudo,
-		notes: i.presentation
+		notes: i.presentation,
+		souhaite: i.referent ? SOUHAITE.referent : SOUHAITE.membre
 	}
 }
 

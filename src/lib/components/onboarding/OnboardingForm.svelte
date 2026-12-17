@@ -51,7 +51,11 @@
 	let ville: VilleChoisie | null = null
 	let discordDeja: 'oui' | 'non' | '' = ''
 	// Hypothèse à valider par Armand : la question de l’écran 2.
-	let groupeLocal: 'oui' | 'non' | '' = 'oui'
+	/* La question « voulez-vous rencontrer votre groupe local ? » a été retirée :
+	   quelqu'un qui donne son nom, sa ville et une présentation veut être
+	   contacté, et chaque question de plus fait perdre des gens. L'écran 2 dit
+	   maintenant ce qui va se passer au lieu de le demander. */
+	const groupeLocal = 'oui' as const
 	let referent = false
 	let aideReferent = false // infobulle du rôle de référent·e
 	let presentation = ''
@@ -146,6 +150,19 @@
 		} finally {
 			envoi = false
 		}
+	}
+
+	/* Revenir d'un écran. Rien n'est envoyé avant l'écran 3, donc les retours
+	   2 → 1 et 3 → 2 ne défont rien. Seule subtilité : le contact CiviCRM est
+	   déjà créé à l'écran 1 ; si la personne revient et change d'adresse,
+	   l'ancien contact reste, avec le nom qu'elle avait donné. Mieux vaut un
+	   contact de plus qu'une personne bloquée sur une case mal cochée. */
+	function revenir() {
+		erreurGlobale = ''
+		erreurs = {}
+		if (etape === 3) etape = 2
+		else if (etape === 2) etape = 1
+		void montrer()
 	}
 
 	// ── Écran 2 : précisions facultatives (envoyées avec le pseudo, à l’écran 3) ──
@@ -406,19 +423,11 @@
 						>
 					</label>
 
-					<fieldset class="champ large">
-						<legend>Souhaitez-vous rencontrer votre groupe local&nbsp;?</legend>
-						<div class="oui-non">
-							<label class="check">
-								<input type="radio" name="ob-groupe" value="oui" bind:group={groupeLocal} />
-								<span>Oui</span>
-							</label>
-							<label class="check">
-								<input type="radio" name="ob-groupe" value="non" bind:group={groupeLocal} />
-								<span>Non</span>
-							</label>
-						</div>
-					</fieldset>
+					<p class="champ large hint suite-contact">
+						Vos coordonnées sont transmises aux bénévoles de votre ville, qui vous écrivent. S'il
+						n'y a pas encore de groupe chez vous, c'est l'équipe d'accueil qui vous recontacte.
+					</p>
+
 					<!-- Le bouton d’aide est hors du <label> : le toucher ne coche rien. -->
 					<fieldset class="champ large question-aide">
 						<legend>Souhaitez-vous devenir référent·e d’un groupe local&nbsp;?</legend>
@@ -456,6 +465,7 @@
 				</div>
 
 				<div class="envoi">
+					<button type="button" class="retour" on:click={revenir}>&larr;&nbsp;Retour</button>
 					<Button type="submit">Continuer</Button>
 				</div>
 			</form>
@@ -539,6 +549,9 @@
 						</label>
 						{#if erreurGlobale}<p class="error" role="alert">{erreurGlobale}</p>{/if}
 						<div class="envoi">
+							<button type="button" class="retour" on:click={revenir} disabled={envoi}
+								>&larr;&nbsp;Retour</button
+							>
 							<Button type="submit" disabled={envoi}>
 								{envoi ? 'Envoi…' : pseudo.trim() ? 'Continuer' : 'Passer cette étape'}
 							</Button>
@@ -876,6 +889,28 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem 1rem;
+	}
+
+	/* Le retour est un lien, pas un bouton : il ne doit pas entrer en
+	   concurrence avec « Continuer », qui est l'action de l'écran. */
+	.retour {
+		order: -1;
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: 0.95rem;
+		color: var(--text-2);
+		cursor: pointer;
+	}
+
+	.retour:hover:not(:disabled) {
+		color: var(--accent);
+	}
+
+	.retour:disabled {
+		opacity: 0.5;
+		cursor: default;
 	}
 
 	.legal {

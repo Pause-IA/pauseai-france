@@ -1,6 +1,7 @@
 import { json, type RequestHandler } from '@sveltejs/kit'
 import { randomUUID } from 'node:crypto'
 
+import { autoriser } from '$lib/server/debit'
 import { isMailConfigured, sendMail } from '$lib/server/mailer'
 import { telephoneInvalide } from '$lib/onboarding/parcours'
 import {
@@ -40,6 +41,12 @@ import {
 const ERREUR =
 	'L’inscription n’a pas pu être enregistrée. Merci de réessayer dans quelques minutes.'
 const JETON_INVALIDE = 'Lien d’inscription invalide ou expiré.'
+const TROP = 'Trop de tentatives. Merci de réessayer dans quelques minutes.'
+
+/* Une inscription, c'est deux ou trois appels (écran 1, envoi final, parfois
+   le téléphone). Dix par quart d'heure laissent passer quelqu'un qui recommence
+   ou qui hésite, et arrêtent un script qui boucle. */
+const LIMITE = { max: 10, fenetreMs: 15 * 60 * 1000 }
 
 /** Le résultat, ou undefined si le service a échoué (journalisé). */
 async function tenter<T>(nom: string, f: () => Promise<T>): Promise<T | undefined> {
@@ -51,7 +58,18 @@ async function tenter<T>(nom: string, f: () => Promise<T>): Promise<T | undefine
 	}
 }
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, getClientAddress }) => {
+	/* SvelteKit fournit toujours l'adresse en service ; elle manque seulement
+	   quand la route est appelée directement, dans les tests. */
+	const ip = typeof getClientAddress === 'function' ? getClientAddress() : ''
+	const d = ip ? autoriser(`rejoindre:${ip}`, LIMITE) : { ok: true, retryApresS: 0 }
+	if (!d.ok) {
+		return json(
+			{ ok: false, error: TROP },
+			{ status: 429, headers: { 'retry-after': String(d.retryApresS) } }
+		)
+	}
+
 	let brut: unknown
 	try {
 		brut = await request.json()
