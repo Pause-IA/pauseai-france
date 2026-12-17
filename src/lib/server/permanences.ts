@@ -21,10 +21,12 @@ import {
 //
 // Calendly : chaque membre a son jeton personnel (Personal Access Token)
 // dans CALENDLY_TOKENS, JSON {"email": "jeton"} (e-mail de Permanences /
-// Contributeurs). Sans jeton, ses créneaux ne sont pas proposés. Un créneau
-// n'est gardé que s'il est libre dans Calendly (cache DISPO_MS) ; la
-// réservation se fait ici, par POST /invitees. Jetons jamais journalisés ni
-// envoyés au navigateur.
+// Contributeurs). Les créneaux viennent de Notion seul ; le jeton sert à
+// réserver ici (POST /invitees) et à retirer les créneaux déjà pris dans
+// Calendly (cache DISPO_MS ; API en erreur : créneau gardé). Sans jeton mais
+// avec « Lien calendly », le créneau est proposé et la réservation se termine
+// sur Calendly ; sans l'un ni l'autre, il est masqué. Jetons jamais
+// journalisés ni envoyés au navigateur.
 
 const PERMANENCES = '43328fc9-4b77-8070-8fb6-d216179a8cac'
 const CONTRIBUTEURS = '23f28fc9-4b77-8088-977d-ed144f14bdbc'
@@ -211,26 +213,42 @@ interface Etat {
 	liens: Map<string, string>
 }
 
-/** Occurrences Notion des membres qui ont un jeton (et pas atteint leur limite du jour). */
+/** Occurrences Notion des membres réservables : jeton (hors limite du jour) ou lien Calendly. */
 async function preparer(now: Date): Promise<Etat> {
 	if (!cache || now.getTime() - cache.t > CACHE_MS) {
 		cache = { t: now.getTime(), donnees: await lire() }
 	}
 	const j = jetons()
-	const cle = (c: Contributeur) => c.email.trim().toLowerCase()
-	const avecJeton = cache.donnees.contributeurs.filter(
-		(c) => j.has(cle(c)) && (satures.get(cle(c)) ?? 0) <= now.getTime()
+	const liens = new Map(
+		cache.donnees.contributeurs.map((c: Contributeur) => [
+			c.email.trim().toLowerCase(),
+			// Seul un lien https://calendly.com/… est gardé (il finit en href côté navigateur).
+			/^https:\/\/calendly\.com\/[^\s]+$/.test(c.calendly.trim()) ? c.calendly.trim() : ''
+		])
 	)
+	const tous = occurrences(cache.donnees.permanences, cache.donnees.contributeurs, now)
+	const masques = tous.filter((o) => !j.has(o.email) && !liens.get(o.email)).length
+	if (masques) {
+		console.info(
+			`[rendez-vous] ${masques.toString()} créneau(x) masqué(s) : ni jeton ni lien Calendly`
+		)
+	}
 	return {
-		occ: occurrences(cache.donnees.permanences, avecJeton, now),
+		occ: tous.filter((o) =>
+			j.has(o.email) ? (satures.get(o.email) ?? 0) <= now.getTime() : Boolean(liens.get(o.email))
+		),
 		jetons: j,
-		liens: new Map(avecJeton.map((c) => [cle(c), c.calendly]))
+		liens
 	}
 }
 
-/** Les occurrences libres dans Calendly, avec le type de rendez-vous. */
+/**
+ * Retire les occurrences déjà prises dans le Calendly des membres qui ont un
+ * jeton (avec leur type de rendez-vous). Sans jeton ou API en erreur :
+ * occurrence gardée, sans type.
+ */
 async function filtrer(e: Etat, now: Date, frais = '') {
-	const emails = [...new Set(e.occ.map((o) => o.email))]
+	const emails = [...new Set(e.occ.map((o) => o.email))].filter((x) => e.jetons.has(x))
 	const ag = new Map(
 		await Promise.all(
 			emails.map(async (email) => {
@@ -248,21 +266,25 @@ async function filtrer(e: Etat, now: Date, frais = '') {
 			})
 		)
 	)
-	return e.occ.flatMap((o) => {
+	return e.occ.flatMap((o): { o: Occurrence; type?: TypeRdv }[] => {
 		const a = ag.get(o.email)
-		return a?.libres.has(Date.parse(o.debut)) ? [{ o, type: a.type }] : []
+		if (!a) return [{ o }]
+		return a.libres.has(Date.parse(o.debut)) ? [{ o, type: a.type }] : []
 	})
 }
 
 /** Les créneaux réservables des 14 prochains jours ; [] si Notion est indisponible. */
 export async function creneauxDisponibles(now = new Date()): Promise<Creneau[]> {
 	try {
-		const libres = await filtrer(await preparer(now), now)
+		const e = await preparer(now)
+		const libres = await filtrer(e, now)
 		return libres.map(({ o }) => ({
 			debut: o.debut,
 			prenom: o.prenom,
 			telephone: o.telephone,
-			membre: empreinte(o.email)
+			membre: empreinte(o.email),
+			// Sans jeton : réservation sur la page Calendly publique du membre.
+			...(e.jetons.has(o.email) ? {} : { calendly: e.liens.get(o.email) })
 		}))
 	} catch (e) {
 		console.error('[rendez-vous] permanences illisibles :', e instanceof Error ? e.message : e)
@@ -340,6 +362,7 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 		const iso = new Date(debut).toISOString()
 		const cible = e.occ.find((o) => o.debut === iso && empreinte(o.email) === membre)
 		if (!cible) return PRIS
+		if (!e.jetons.has(cible.email)) return echec(400, 'Ce créneau se réserve sur Calendly.')
 		if (cible.telephone && !telephone) return TELEPHONE
 		const cle = `${email.toLowerCase()}|${cible.debut}`
 		if (reservees.has(cle)) {
@@ -347,6 +370,7 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 		}
 		const libre = (await filtrer({ ...e, occ: [cible] }, now, cible.email)).at(0)
 		if (!libre) return PRIS
+		if (!libre.type) throw new Error('Calendly illisible')
 		const lieu = choisirLieu(libre.type.locations, cible.telephone, telephone)
 		if (lieu === null) return TELEPHONE
 		const res = await calendly(e.jetons.get(cible.email) ?? '', '/invitees', {

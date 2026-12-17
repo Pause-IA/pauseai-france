@@ -216,13 +216,15 @@ describe('Calendly (fetch bouchonné)', () => {
 		delete env.CALENDLY_TOKENS
 	})
 
-	it('ne garde que les créneaux libres dans Calendly ; membre sans jeton exclu ; aucun secret exposé', async () => {
+	it('jeton : retire les créneaux pris dans Calendly ; sans jeton + lien : mode lien ; aucun secret exposé', async () => {
 		const { creneauxDisponibles } = await serveur()
 		const c = await creneauxDisponibles(NOW)
-		expect(c.map((x) => [x.debut, x.prenom, x.telephone])).toEqual([
-			['2026-12-17T17:00:00.000Z', 'Clémence', false],
-			['2026-12-18T08:00:00.000Z', 'Erin', true],
-			['2026-12-24T17:30:00.000Z', 'Clémence', false]
+		expect(c.map((x) => [x.debut, x.prenom, x.telephone, x.calendly])).toEqual([
+			['2026-12-17T17:00:00.000Z', 'Clémence', false, undefined],
+			['2026-12-17T18:00:00.000Z', 'Romain', false, 'https://calendly.com/romain'],
+			['2026-12-18T08:00:00.000Z', 'Erin', true, undefined],
+			['2026-12-24T17:30:00.000Z', 'Clémence', false, undefined],
+			['2026-12-24T18:00:00.000Z', 'Romain', false, 'https://calendly.com/romain']
 		])
 		const texte = JSON.stringify(c)
 		expect(texte).not.toContain('tok-')
@@ -233,18 +235,72 @@ describe('Calendly (fetch bouchonné)', () => {
 			ET_CL,
 			ET_ER
 		])
-		// Romain n'a pas de jeton : jamais interrogé, jamais proposé.
-		expect(c.some((x) => x.prenom === 'Romain')).toBe(false)
+		// Romain n'a pas de jeton : Calendly jamais interrogé pour lui, réservation serveur refusée.
+		const { reserver } = await serveur()
+		const r = await reserver(
+			{ debut: c[1].debut, membre: c[1].membre, prenom: 'A', email: 'a@b.fr' },
+			NOW
+		)
+		expect(r.status).toBe(400)
+		expect(posts()).toHaveLength(0)
 		// En-têtes Notion conservés.
 		const notion = b.appels.find((a) => a.url.includes('api.notion.com'))
 		expect(new Headers(notion?.init?.headers).get('Notion-Version')).toBe('2022-06-28')
 	})
 
-	it('aucun jeton : aucun créneau', async () => {
+	it('aucun jeton : créneaux Notion avec lien affichés en mode lien, ni jeton ni lien masqués', async () => {
 		delete env.CALENDLY_TOKENS
+		const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
 		const { creneauxDisponibles } = await serveur()
-		expect(await creneauxDisponibles(NOW)).toEqual([])
+		const c = await creneauxDisponibles(NOW)
+		expect(c.map((x) => [x.prenom, x.calendly])).toEqual([
+			['Clémence', 'https://calendly.com/clemence-pauseia/30min'],
+			['Clémence', 'https://calendly.com/clemence-pauseia/30min'],
+			['Romain', 'https://calendly.com/romain'],
+			['Clémence', 'https://calendly.com/clemence-pauseia/30min'],
+			['Clémence', 'https://calendly.com/clemence-pauseia/30min'],
+			['Romain', 'https://calendly.com/romain']
+		])
+		// Erin : ni jeton ni lien → masquée, comptée sans donnée personnelle.
+		expect(c.some((x) => x.prenom === 'Erin')).toBe(false)
+		expect(info).toHaveBeenCalledWith(expect.stringContaining('2 créneau(x) masqué(s)'))
+		expect(JSON.stringify(info.mock.calls)).not.toContain('@')
 		expect(b.appels.some((a) => a.url.startsWith(API))).toBe(false)
+		info.mockRestore()
+	})
+
+	it('jeton mais API Calendly en erreur : créneau Notion affiché quand même', async () => {
+		env.CALENDLY_TOKENS = JSON.stringify({ 'erin@pauseia.fr': 'tok-inconnu' })
+		const err = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+		const { creneauxDisponibles } = await serveur()
+		const c = await creneauxDisponibles(NOW)
+		expect(c.filter((x) => x.prenom === 'Erin').map((x) => [x.debut, x.calendly])).toEqual([
+			['2026-12-18T08:00:00.000Z', undefined],
+			['2026-12-25T08:00:00.000Z', undefined]
+		])
+		err.mockRestore()
+	})
+
+	it('lien Calendly : jour présélectionné, identité préremplie', async () => {
+		const { lienCalendly } = await import('../src/lib/onboarding/permanences')
+		const u = new URL(
+			lienCalendly(
+				{
+					debut: '2026-12-17T18:00:00.000Z',
+					telephone: true,
+					calendly: 'https://calendly.com/romain/30min'
+				},
+				{ prenom: 'Ana', nom: 'Lima', email: 'ana@x.fr', telephone: '0601020304' }
+			)
+		)
+		expect(u.origin + u.pathname).toBe('https://calendly.com/romain/30min')
+		expect(Object.fromEntries(u.searchParams)).toEqual({
+			month: '2026-12',
+			date: '2026-12-17',
+			name: 'Ana Lima',
+			email: 'ana@x.fr',
+			location: '0601020304'
+		})
 	})
 
 	it('réserve via POST /invitees (UTC, Europe/Paris, lieu du type) puis refuse le doublon', async () => {
@@ -348,7 +404,7 @@ describe('Calendly (fetch bouchonné)', () => {
 			status: 429,
 			error: expect.stringContaining('onboarding@pauseia.fr') as string
 		})
-		expect((await creneauxDisponibles(NOW)).map((x) => x.prenom)).toEqual(['Erin'])
+		expect((await creneauxDisponibles(NOW)).map((x) => x.prenom)).not.toContain('Clémence')
 		const demain = new Date('2026-12-17T23:30:00Z')
 		expect((await creneauxDisponibles(demain)).map((x) => x.prenom)).toContain('Clémence')
 	})
