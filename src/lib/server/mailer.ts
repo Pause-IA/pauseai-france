@@ -46,7 +46,8 @@ export async function sendMail(mail: Mail): Promise<void> {
 	   l’exécution une variable non définie vaut `undefined`. Retirer le `?.` et
 	   le `??` fait planter l’envoi dès qu’une variable manque : vérifié, deux
 	   tests de tests/mailer.test.ts tombent. La règle a tort ici. */
-	const equipe = /@pauseia\.fr$/i.test(mail.to.trim())
+	// Plusieurs destinataires : une seule adresse d’équipe suffit à rediriger tout le mail.
+	const equipe = mail.to.split(',').some((a) => /@pauseia\.fr$/i.test(a.trim()))
 	const redirect =
 		privateEnv.MAIL_REDIRECT_TO?.trim() ||
 		(equipe ? privateEnv.MAIL_REDIRECT_EQUIPES_TO?.trim() : '') ||

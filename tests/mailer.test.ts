@@ -92,5 +92,7 @@ describe('mailer (variables du bot de relance)', () => {
 			subject: '[TEST → bordeaux@pauseia.fr] Sujet',
 			replyTo: 'reponse@example.org'
 		})
+		await sendMail({ ...mail, to: 'lyon@example.org, initiatives@pauseia.fr' })
+		expect(h.sent[2]).toMatchObject({ to: 'test@example.org' })
 	})
 })

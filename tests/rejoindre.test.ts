@@ -381,4 +381,14 @@ describe('e-mails : routage de la fiche', () => {
 		await post({ ...etape1, ...precisions, referent: true, etape: 2, jeton })
 		expect(mail.sent[0].text).toContain('équipe Initiatives locales')
 	})
+
+	it('référent·e : la fiche part aussi à initiatives@, en plus du destinataire habituel', async () => {
+		let jeton = await inscrire()
+		await post({ ...etape1, ...precisions, referent: true, etape: 2, jeton })
+		expect(fiche().to).toBe('onboarding@pauseia.fr, initiatives@pauseia.fr')
+		mail.sent = []
+		jeton = await inscrire()
+		await post({ ...etape1, ...precisions, referent: false, etape: 2, jeton })
+		expect(fiche().to).toBe('onboarding@pauseia.fr')
+	})
 })

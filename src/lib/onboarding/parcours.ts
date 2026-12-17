@@ -45,6 +45,8 @@ export interface Inscription {
 export const PAGE_RENDEZ_VOUS = '/fr/rejoindre/rendez-vous'
 /** Adresse de l’équipe d’accueil. */
 export const ADRESSE_ACCUEIL = 'onboarding@pauseia.fr'
+/** Équipe Initiatives locales : reçoit aussi la fiche des futurs référent·es. */
+export const ADRESSE_INITIATIVES = 'initiatives@pauseia.fr'
 
 /** Groupes proposés en premier dans le sélecteur : actifs, puis en création. */
 export const groupesProposes: LocalGroup[] = localGroups

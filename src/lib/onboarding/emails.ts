@@ -14,6 +14,7 @@
 import {
 	ADHESION,
 	ADRESSE_ACCUEIL,
+	ADRESSE_INITIATIVES,
 	DISCORD,
 	PAGE_RENDEZ_VOUS,
 	groupeActif,
@@ -235,7 +236,11 @@ function contact(i: Inscription): string {
 // ── 3. La fiche : au groupe local actif à 35 km au plus, sinon à l’équipe d’accueil ──
 export function mailGroupe(i: Inscription): MailApercu {
 	const g = groupeActif(i.ville)
-	const adresse = g?.email ?? ADRESSE_ACCUEIL
+	// Groupe actif à 35 km ou moins, sinon l’accueil ; un·e futur·e référent·e
+	// est en plus signalé·e à l’équipe Initiatives locales.
+	const adresse = [g?.email ?? ADRESSE_ACCUEIL, ...(i.referent ? [ADRESSE_INITIATIVES] : [])].join(
+		', '
+	)
 	const ville = i.ville?.nom ?? ''
 	const subject = g
 		? `Nouvelle inscription au groupe local de ${g.name} : ${i.prenom} ${i.nom}`
