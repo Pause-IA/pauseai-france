@@ -75,4 +75,44 @@ describe('mailer (variables du bot de relance)', () => {
 			bcc: 'archive@pauseia.fr'
 		})
 	})
+
+	it('MAIL_REDIRECT_EQUIPES_TO : bienvenue vers x@pauseia.fr non redirigé', async () => {
+		h.env.MAIL_REDIRECT_EQUIPES_TO = 'test@example.org'
+		const { sendMail } = await import('../src/lib/server/mailer')
+		await sendMail({ ...mail, to: 'antonin@pauseia.fr' })
+		expect(h.sent[0]).toMatchObject({ to: 'antonin@pauseia.fr', subject: 'Sujet' })
+		expect(h.sent[0]).not.toHaveProperty('equipe')
+	})
+
+	it('MAIL_REDIRECT_EQUIPES_TO : fiche équipe redirigée, champ equipe non transmis', async () => {
+		h.env.MAIL_REDIRECT_EQUIPES_TO = 'test@example.org'
+		h.env.MAIL_REPLY_TO = 'reponse@example.org'
+		const { sendMail } = await import('../src/lib/server/mailer')
+		await sendMail(mail)
+		await sendMail({
+			...mail,
+			to: 'bordeaux@pauseia.fr',
+			replyTo: 'ada@example.org, bordeaux@pauseia.fr',
+			equipe: true
+		})
+		expect(h.sent[0]).toMatchObject({ to: 'ada@example.org', subject: 'Sujet' })
+		expect(h.sent[1]).toMatchObject({
+			to: 'test@example.org',
+			subject: '[TEST → bordeaux@pauseia.fr] Sujet',
+			replyTo: 'reponse@example.org'
+		})
+		expect(h.sent[1]).not.toHaveProperty('equipe')
+		await sendMail({ ...mail, to: 'lyon@example.org, initiatives@pauseia.fr', equipe: true })
+		expect(h.sent[2]).toMatchObject({ to: 'test@example.org' })
+	})
+
+	it('MAIL_REDIRECT_EQUIPES_TO=off : fiche équipe non envoyée, bienvenue envoyée à la personne', async () => {
+		h.env.MAIL_REDIRECT_EQUIPES_TO = ' OFF '
+		const { sendMail } = await import('../src/lib/server/mailer')
+		await sendMail({ ...mail, to: 'bordeaux@pauseia.fr', equipe: true })
+		expect(h.sent).toHaveLength(0)
+		await sendMail(mail)
+		expect(h.sent).toHaveLength(1)
+		expect(h.sent[0]).toMatchObject({ to: 'ada@example.org', subject: 'Sujet' })
+	})
 })

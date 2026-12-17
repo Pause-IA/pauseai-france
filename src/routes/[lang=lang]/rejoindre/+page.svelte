@@ -4,6 +4,8 @@
 	import UnderlinedTitle from '$components/UnderlinedTitle.svelte'
 	import Button from '$components/Button.svelte'
 	import Accordion from '$components/Accordion.svelte'
+	import Discord from '$components/icons/discord.svelte'
+	import OnboardingForm from '$components/onboarding/OnboardingForm.svelte'
 	import { MapPin, UserCheck, Users, Zap } from 'lucide-svelte'
 	import { getT } from '$lib/i18n'
 	import type { PageData } from './$types'
@@ -57,7 +59,9 @@
 					href="https://www.helloasso.com/associations/pause-ia/adhesions/formulaire-d-adhesion-a-pause-ia"
 					>Join the association</Button
 				>
-				<small class="engagement-note">Pay what you want, minimum €24/year.</small>
+				<small class="engagement-note"
+					>66% of the membership fee is tax-deductible for French taxpayers.</small
+				>
 			</div>
 
 			<div class="engagement-card">
@@ -128,7 +132,31 @@
 			</Accordion>
 		</section>
 	{:else}
-		<section class="engagement-options">
+		<!-- L’ordre dit la hiérarchie : le formulaire bénévole d’abord, puisque
+		     c’est ce que la page est venue chercher, puis les deux autres façons
+		     de soutenir, puis ce qui les départage. Les cartes ouvraient la page,
+		     si bien qu’on tombait sur une demande de cotisation avant d’avoir vu
+		     comment devenir bénévole. Le formulaire porte l’ancre #inscription :
+		     les bulles de la carte de /groupes-locaux y mènent, ville
+		     présélectionnée. -->
+		<p class="explication">
+			Chaque bénévole donne le temps qu’il peut, de quelques minutes à quelques heures par semaine.
+		</p>
+
+		<OnboardingForm titre="Vos coordonnées" {lang} />
+
+		<!-- Le formulaire demande un nom, une adresse et une ville. Qui veut
+		     seulement voir à quoi ressemble l’association n’a plus de porte :
+		     ce lien est la marche la plus basse de la page, il reste. -->
+		<p class="discord-direct">
+			<a href="https://discord.gg/vyXGd7AeGc">
+				<Discord />
+				Rejoindre le Discord directement
+			</a>
+		</p>
+
+		<section class="engagement-options" aria-labelledby="autres-soutiens">
+			<h2 class="titre-groupe" id="autres-soutiens">Autres façons de soutenir</h2>
 			<div class="engagement-card">
 				<h2 class="title-with-icon">
 					<span class="icon-and-text">
@@ -145,29 +173,30 @@
 					href="https://www.helloasso.com/associations/pause-ia/adhesions/formulaire-d-adhesion-a-pause-ia"
 					>Adhérer à l’association</Button
 				>
-				<small class="engagement-note">Prix libre, minimum 24 €/an.</small>
+				<small class="engagement-note">Prix libre, déductible d’impôts à 66&nbsp;%</small>
 			</div>
 
 			<div class="engagement-card">
 				<h2 class="title-with-icon">
 					<span class="icon-and-text">
-						<Users size="1em" />
-						<span class="title-text">Rejoindre la Communauté</span>
+						<Zap size="1em" />
+						<span class="title-text">Pause Action</span>
 					</span>
-					<Badge variant="neutral">Le cœur de l’action</Badge>
+					<Badge variant="neutral">En dix minutes</Badge>
 				</h2>
 				<p>
-					Rejoignez notre communauté sur Discord pour échanger, vous informer et, si vous le
-					souhaitez, passer à l’action.
+					Peu de temps mais l’envie d’agir ? Rejoignez notre groupe WhatsApp : quelques clics, une
+					action concrète, souvent en moins de dix minutes.
 				</p>
-				<Button href="https://discord.gg/vyXGd7AeGc">Rejoindre la communauté</Button>
-				<small class="engagement-note">Pour échanger ou devenir bénévole.</small>
+				<Button href="https://chat.whatsapp.com/LThhghXc0Hk3sTwQMyy1wU">
+					Rejoindre Pause Action
+				</Button>
 			</div>
 		</section>
 
 		<!-- Ce texte départageait membre et bénévole au fond d’un accordéon, tout
-		     en bas de page. Il répond à la question que posent les deux cartes
-		     ci-dessus : il est remonté juste après elles, et déplié. -->
+		     en bas de page. Il répond à la question que posent les deux
+		     cartes ci-dessus : il les suit, et il est déplié. -->
 		<section class="difference">
 			<h2>Quelle est la différence entre un membre et un bénévole ?</h2>
 			<p>
@@ -176,31 +205,9 @@
 			</p>
 		</section>
 
-		<!-- Deux engagements plus légers que l’adhésion et le bénévolat : cartes
-		     discrètes, après la question membre/bénévole, pour que la hiérarchie
-		     se voie sans l’écrire. -->
-		<section class="options-secondaires">
-			<h2>Deux autres façons de s’engager</h2>
-			<div class="secondaires-grille">
-				<div class="carte-secondaire">
-					<h3><Zap size="1em" /> Pause Action</h3>
-					<p>
-						Peu de temps mais l’envie d’agir ? Rejoignez notre groupe WhatsApp : quelques clics, une
-						action concrète, souvent en moins de dix minutes.
-					</p>
-					<Button alt href="https://chat.whatsapp.com/LThhghXc0Hk3sTwQMyy1wU">
-						Rejoindre Pause Action
-					</Button>
-				</div>
-				<div class="carte-secondaire">
-					<h3><MapPin size="1em" /> Groupes locaux</h3>
-					<p>
-						Agir près de chez vous : retrouvez d’autres bénévoles de votre ville pour des actions de
-						rue, des conférences et des stands.
-					</p>
-					<Button alt href="/{lang}/groupes-locaux">Voir les groupes locaux</Button>
-				</div>
-			</div>
+		<section class="autres">
+			<h2>Autres manières d’agir</h2>
+			<Button alt href="/{lang}/agir">{t.nav.toutes_facons_agir}&nbsp;&rarr;</Button>
 		</section>
 	{/if}
 </Page>
@@ -209,6 +216,11 @@
 	/* L'en-tête (étiquette, titre, chapô) était recopié à la main ici. Il
 	   vient maintenant de PageHero : une seule définition du modèle, au lieu
 	   d'une copie par page qui finit par diverger. */
+
+	.titre-groupe {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
 
 	.engagement-options {
 		display: grid;
@@ -233,6 +245,21 @@
 		display: flex;
 		flex-direction: column;
 		height: 100%;
+	}
+
+	/* « Autres façons de soutenir » : la note sous le bouton « Adhérer »
+	   décalait les deux boutons. Les cartes partagent les rangées de la
+	   grille (titre, texte, bouton, note) : les boutons sont sur la même ligne,
+	   en bas de leur rangée. Une seule colonne sur mobile : rien ne change. */
+	.engagement-options[aria-labelledby='autres-soutiens'] .engagement-card {
+		display: grid;
+		grid-row: span 4;
+		grid-template-rows: subgrid;
+		row-gap: 0;
+	}
+
+	.engagement-options[aria-labelledby='autres-soutiens'] .engagement-card :global(a) {
+		margin-top: auto;
 	}
 
 	.engagement-card:hover {
@@ -360,6 +387,46 @@
 
 	.faq-section {
 		margin-top: 3rem;
+	}
+
+	.explication {
+		margin: 0 0 1.5rem;
+		max-inline-size: var(--width-text);
+		line-height: 1.7;
+	}
+
+	.autres {
+		padding-top: 2rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.autres h2 {
+		margin: 0 0 1rem;
+		font-size: var(--pas-titre-carte-compact);
+	}
+
+	/* Lien Discord sous le formulaire : une ligne de texte, pas une carte. Il
+	   doit rester disponible sans concurrencer le formulaire, qui est l'action
+	   principale de la page. */
+	.discord-direct {
+		margin: 1.25rem 0 0;
+	}
+
+	.discord-direct a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: var(--accent);
+	}
+
+	/* Le logo est servi en SVG sans dimension : sans cette règle il prend la
+	   largeur du conteneur. */
+	.discord-direct a :global(svg) {
+		width: 1.15em;
+		height: 1.15em;
+		fill: currentColor;
 	}
 
 	.difference {

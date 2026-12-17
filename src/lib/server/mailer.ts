@@ -8,13 +8,20 @@ import { env as privateEnv } from '$env/dynamic/private'
 //   SMTP_USE_SSL (false : STARTTLS sur 587 ; true : TLS direct, port 465),
 //   MAIL_FROM (adresse), MAIL_FROM_NAME (« Pause IA »), MAIL_REPLY_TO,
 //   MAIL_BCC (copie cachée d'archivage),
-//   MAIL_REDIRECT_TO (mode test : tous les e-mails partent vers cette adresse).
+//   MAIL_REDIRECT_TO (mode test : tous les e-mails partent vers cette adresse),
+//   MAIL_REDIRECT_EQUIPES_TO (mode test : seuls les e-mails marqués `equipe`,
+//   les fiches aux équipes, partent vers cette adresse ; les autres partent ;
+//   « off » : fiches aux équipes non envoyées du tout, les autres partent).
+//   MAIL_REDIRECT_TO prime sur MAIL_REDIRECT_EQUIPES_TO.
 
 export interface Mail {
 	to: string
+	replyTo?: string
 	subject: string
 	text: string
 	html: string
+	/** Fiche destinée à une équipe : seule concernée par MAIL_REDIRECT_EQUIPES_TO. */
+	equipe?: boolean
 }
 
 const bool = (v: string | undefined) => /^(1|true|yes|oui|on)$/i.test((v ?? '').trim())
@@ -25,7 +32,7 @@ export function isMailConfigured(): boolean {
 	)
 }
 
-export async function sendMail(mail: Mail): Promise<void> {
+export async function sendMail({ equipe, ...mail }: Mail): Promise<void> {
 	if (!isMailConfigured()) throw new Error('SMTP non configuré')
 	const ssl = bool(privateEnv.SMTP_USE_SSL)
 	const transport = nodemailer.createTransport({
@@ -43,12 +50,23 @@ export async function sendMail(mail: Mail): Promise<void> {
 	   l’exécution une variable non définie vaut `undefined`. Retirer le `?.` et
 	   le `??` fait planter l’envoi dès qu’une variable manque : vérifié, deux
 	   tests de tests/mailer.test.ts tombent. La règle a tort ici. */
-	const redirect = privateEnv.MAIL_REDIRECT_TO?.trim()
+	// Selon la nature du mail, pas le domaine : un bénévole en @pauseia.fr reçoit sa bienvenue.
+	const equipesOff = privateEnv.MAIL_REDIRECT_EQUIPES_TO?.trim().toLowerCase() === 'off'
+	if (equipe && equipesOff && !privateEnv.MAIL_REDIRECT_TO?.trim()) {
+		console.info('Fiche équipe non envoyée (MAIL_REDIRECT_EQUIPES_TO=off)')
+		return
+	}
+	const redirect =
+		privateEnv.MAIL_REDIRECT_TO?.trim() ||
+		(equipe ? privateEnv.MAIL_REDIRECT_EQUIPES_TO?.trim() : '') ||
+		''
 	await transport.sendMail({
 		from: { name: privateEnv.MAIL_FROM_NAME || 'Pause IA', address: privateEnv.MAIL_FROM ?? '' },
 		replyTo: privateEnv.MAIL_REPLY_TO || undefined,
 		bcc: privateEnv.MAIL_BCC || undefined,
 		...mail,
+		// Redirigé : « Répondre à tous » ne doit pas atteindre la vraie équipe.
+		...(redirect && mail.replyTo ? { replyTo: privateEnv.MAIL_REPLY_TO || undefined } : {}),
 		to: redirect || mail.to,
 		subject: redirect ? `[TEST → ${mail.to}] ${mail.subject}` : mail.subject
 	})

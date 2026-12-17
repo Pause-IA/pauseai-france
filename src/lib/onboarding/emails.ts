@@ -1,0 +1,297 @@
+/**
+ * Les trois e-mails du parcours d’arrivée des bénévoles, envoyés à la fin du
+ * formulaire par /api/rejoindre (choix dans src/lib/server/rejoindre.ts). Le
+ * gabarit
+ * est celui de src/lib/server/declarationEmail.ts (lui-même calqué sur les
+ * e-mails CiviCRM de Pause IA) : logo, colonne de 700 px, Arial 15 px, gros
+ * bouton orange, tout en styles en ligne et en tableaux.
+ *
+ * 1. à la personne inscrite, non référente — texte PROPOSÉ ;
+ * 2. à la personne inscrite, intéressée pour être référente — texte PROPOSÉ ;
+ * 3. la fiche : au groupe local actif à 35 km au plus (ville@pauseia.fr),
+ *    sinon à l’équipe d’accueil (onboarding@pauseia.fr).
+ */
+import {
+	ADHESION,
+	ADRESSE_ACCUEIL,
+	ADRESSE_INITIATIVES,
+	DISCORD,
+	PAGE_RENDEZ_VOUS,
+	groupeActif,
+	suiteDe,
+	type Inscription
+} from './parcours'
+
+export interface MailApercu {
+	to: string
+	replyTo?: string
+	subject: string
+	text: string
+	html: string
+}
+
+/* « de Angers » se lit mal : on élide devant une voyelle, et devant le h des
+   villes où il est muet (Hyères, Honfleur). Les quelques villes à h aspiré
+   (Le Havre s'écrit « du Havre » de toute façon) ne passent pas par ici. */
+const deVille = (nom: string) => (/^[aeiouyàâäéèêëîïôöùûüh]/i.test(nom) ? `d’${nom}` : `de ${nom}`)
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+
+const P = 'margin:0 0 15px;line-height:1.6;color:#555555;font-size:15px;'
+const ORANGE = '#ff9416'
+
+function bouton(href: string, libelle: string): string {
+	return `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:30px 0;">
+			<tr><td align="center">
+				<a href="${esc(href)}" target="_top" style="display:inline-block;background-color:${ORANGE};color:#1a1a1a;padding:18px 44px;text-decoration:none;border-radius:6px;font-weight:bold;font-size:18px;">${esc(libelle)}</a>
+			</td></tr>
+		</table>`
+}
+
+/** Encadré crème à filet orange : la citation des e-mails de la déclaration. */
+function encadre(html: string): string {
+	return `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#fff5e8;border-left:4px solid ${ORANGE};margin:20px 0 30px;">
+			<tr><td style="padding:20px;">${html}</td></tr>
+		</table>`
+}
+
+function gabarit(subject: string, corps: string, pied: string): string {
+	return `<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tr><td align="center" style="padding:20px 0;">
+		<img alt="Pause IA" src="https://civicrm.pauseia.fr/public/media/images/Pause%20IA%20Fond%20Blanc.png" width="150" style="width:150px;max-width:100%;height:auto;border:0;" />
+	</td></tr>
+</table>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:700px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;">
+	<tr><td style="padding:15px;">
+		${corps}
+		<hr style="border:none;border-top:1px solid #ecf0f1;margin:30px 0;" />
+		<p style="font-size:11px;color:#7f8c8d;line-height:1.6;margin:0;"><strong>Pause IA</strong><br />Site web : <a href="https://pauseia.fr/" style="color:#a85400;">https://pauseia.fr/</a><br />${esc(pied)}</p>
+	</td></tr>
+</table>
+</body>
+</html>`
+}
+
+const p = (t: string) => `<p style="${P}">${esc(t)}</p>`
+const bonjour = (prenom: string) =>
+	`<p style="margin:0 0 10px;font-size:15px;color:#1a1a1a;">${esc(`Bonjour ${prenom},`)}</p>`
+const signature = `<p style="margin:30px 0 0;line-height:1.6;color:#555555;text-align:center;font-size:15px;">Merci pour votre engagement,<br /><strong>L’équipe Pause IA</strong></p>`
+
+const PIED_BENEVOLE =
+	'Vous recevez cet e-mail car cette adresse a été utilisée pour s’inscrire comme bénévole sur pauseia.fr. Pour ne plus rien recevoir, répondez simplement à ce message.'
+const PIED_INTERNE =
+	'E-mail interne envoyé automatiquement à la suite d’une inscription sur pauseia.fr. Ces coordonnées ne servent qu’à accueillir la personne : ne les transférez pas hors de l’association.'
+
+/** Page de prise de rendez-vous avec l’équipe d’accueil. */
+export const LIEN_RENDEZ_VOUS = `https://pauseia.fr${PAGE_RENDEZ_VOUS}`
+
+/** Ce que l’e-mail de bienvenue annonce, selon le groupe et le souhait d’en rejoindre un. */
+function phraseSuite(i: Inscription): string {
+	const g = groupeActif(i.ville)
+	if (g) {
+		return `Le groupe local ${deVille(g.name)} a reçu votre présentation : ses référents vont vous écrire dans les prochains jours pour vous proposer une première rencontre.`
+	}
+	if (suiteDe(i) === 'accueil') {
+		return `Il n’y a pas encore de groupe local actif près de ${i.ville?.nom ?? 'chez vous'} : l’équipe d’accueil vous propose un appel ou une courte visio de 30 minutes pour voir ensemble ce que vous pouvez faire. Choisissez le moment qui vous arrange avec le lien ci-dessous.`
+	}
+	return `Il n’y a pas encore de groupe local actif près de ${i.ville?.nom ?? 'chez vous'} : le serveur Discord est le meilleur endroit pour rencontrer les autres bénévoles et trouver une première action.`
+}
+
+/** Le lien de rendez-vous accompagne la phrase « accueil » de phraseSuite. */
+const rdvAProposer = (i: Inscription) => suiteDe(i) === 'accueil'
+
+// ── 1. À la personne inscrite, non référente (PROPOSITION) ──
+export function mailBienvenue(i: Inscription): MailApercu {
+	const subject = `Bienvenue chez Pause IA, ${i.prenom}`
+	const intro =
+		'Merci pour votre inscription comme bénévole. Nous sommes très heureux de vous compter parmi nous.'
+	const suite = phraseSuite(i)
+	const discord =
+		'En attendant, rejoignez le serveur Discord de l’association : c’est là que s’organisent les groupes locaux et les équipes. Présentez-vous dans le salon #présentations, quelqu’un vous répondra.'
+	const adhesion =
+		'Bénévole et membre, ce n’est pas la même chose : si vous souhaitez aussi soutenir formellement l’association, vous pouvez adhérer. 66 % de la cotisation est déductible de vos impôts (une adhésion de 30 € ne vous coûte réellement que 10,20 € si vous êtes imposable), et HelloAsso vous envoie votre reçu fiscal.'
+	const html = gabarit(
+		subject,
+		[
+			bonjour(i.prenom),
+			p(intro),
+			encadre(
+				`<p style="margin:0 0 6px;color:#2c3e50;font-size:15px;font-weight:bold;">Et maintenant ?</p><p style="margin:0;line-height:1.7;color:#2c3e50;font-size:15px;">${esc(suite)}</p>`
+			),
+			...(rdvAProposer(i)
+				? [bouton(LIEN_RENDEZ_VOUS, 'Prendre rendez-vous avec l’équipe d’accueil')]
+				: []),
+			p(discord),
+			bouton(DISCORD, 'Rejoindre le Discord'),
+			`<p style="${P}">${esc(adhesion)} <a href="${ADHESION}" style="color:#a85400;">Adhérer à l’association</a>.</p>`,
+			p(
+				'Une question, un empêchement ? Répondez simplement à cet e-mail : il arrive à l’équipe d’accueil.'
+			),
+			signature
+		].join('\n\t\t'),
+		PIED_BENEVOLE
+	)
+	const text = [
+		`Bonjour ${i.prenom},`,
+		'',
+		intro,
+		'',
+		`Et maintenant ? ${suite}`,
+		...(rdvAProposer(i)
+			? [`Prendre rendez-vous avec l’équipe d’accueil : ${LIEN_RENDEZ_VOUS}`]
+			: []),
+		'',
+		discord,
+		`Rejoindre le Discord : ${DISCORD}`,
+		'',
+		adhesion,
+		`Adhérer à l’association : ${ADHESION}`,
+		'',
+		'Une question, un empêchement ? Répondez simplement à cet e-mail : il arrive à l’équipe d’accueil.',
+		'',
+		'Merci pour votre engagement,',
+		'L’équipe Pause IA'
+	].join('\n')
+	return { to: i.email, replyTo: ADRESSE_ACCUEIL, subject, text, html }
+}
+
+// ── 2. À la personne inscrite, intéressée pour être référente (PROPOSITION) ──
+export function mailBienvenueReferent(i: Inscription): MailApercu {
+	/* Un groupe actif existe, ou pas : « référent·e du groupe local d'Angers »
+	   quand Angers n'a pas de groupe donnait à croire qu'il existait déjà,
+	   alors que la personne se propose justement d'en lancer un. */
+	const g = groupeActif(i.ville)
+	const ville = i.ville?.nom
+	const lieu = g
+		? `du groupe local ${deVille(g.name)}`
+		: ville
+			? `d’un groupe local à ${ville}`
+			: 'd’un groupe local près de chez vous'
+	const subject = g
+		? `Bienvenue chez Pause IA, ${i.prenom} : merci de vouloir animer votre groupe local`
+		: `Bienvenue chez Pause IA, ${i.prenom} : merci de vouloir lancer un groupe local`
+	const intro = `Merci pour votre inscription comme bénévole, et merci tout particulièrement d’être prêt·e à devenir référent·e ${lieu}.`
+	const role =
+		'Les référents sont le cœur des groupes locaux : ils accueillent les nouveaux bénévoles, proposent et organisent les actions, et font le lien avec l’équipe nationale. Personne ne le fait seul : les référents sont accompagnés, et se retrouvent entre eux sur Discord.'
+	const suite =
+		'Concrètement : un membre de l’équipe Initiatives locales va vous contacter pour un premier échange, sans engagement, pour vous présenter le rôle, le temps qu’il demande et l’accompagnement proposé.'
+	/* Le site propose un rendez-vous à qui n'a pas de groupe actif près de
+	   chez soi : l'e-mail doit porter le même lien, sinon la personne se voit
+	   offrir un créneau à l'écran et promettre un rappel par courriel. */
+	const rdv = rdvAProposer(i)
+	const sansAttendre =
+		'Vous pouvez aussi choisir vous-même un créneau, sans attendre qu’on vous écrive.'
+	const discord =
+		'D’ici là, rejoignez le serveur Discord et présentez-vous dans le salon #présentations en précisant votre ville.'
+	const html = gabarit(
+		subject,
+		[
+			bonjour(i.prenom),
+			p(intro),
+			p(role),
+			encadre(
+				`<p style="margin:0 0 6px;color:#2c3e50;font-size:15px;font-weight:bold;">Et maintenant ?</p><p style="margin:0;line-height:1.7;color:#2c3e50;font-size:15px;">${esc(suite)}</p>`
+			),
+			...(rdv
+				? [p(sansAttendre), bouton(LIEN_RENDEZ_VOUS, 'Prendre rendez-vous avec l’équipe d’accueil')]
+				: []),
+			p(discord),
+			bouton(DISCORD, 'Rejoindre le Discord'),
+			`<p style="${P}">Si ce n’est pas déjà fait, vous pouvez aussi soutenir formellement l’association en adhérant ; 66 % de la cotisation est déductible de vos impôts, reçu fiscal à l’appui : <a href="${ADHESION}" style="color:#a85400;">Adhérer à l’association</a>.</p>`,
+			p('Une question ? Répondez simplement à cet e-mail : il arrive à l’équipe d’accueil.'),
+			signature
+		].join('\n\t\t'),
+		PIED_BENEVOLE
+	)
+	const text = [
+		`Bonjour ${i.prenom},`,
+		'',
+		intro,
+		'',
+		role,
+		'',
+		`Et maintenant ? ${suite}`,
+		...(rdv ? ['', sansAttendre, `Prendre rendez-vous : ${LIEN_RENDEZ_VOUS}`] : []),
+		'',
+		discord,
+		`Rejoindre le Discord : ${DISCORD}`,
+		'',
+		`Adhérer à l’association (66 % de la cotisation déductible de vos impôts, reçu fiscal à l’appui) : ${ADHESION}`,
+		'',
+		'Merci pour votre engagement,',
+		'L’équipe Pause IA'
+	].join('\n')
+	return { to: i.email, replyTo: ADRESSE_ACCUEIL, subject, text, html }
+}
+
+/** Tableau des réponses de l’e-mail au groupe local. */
+function fiche(i: Inscription): { html: string; text: string[] } {
+	const lignes: [string, string][] = [
+		[
+			'Ville',
+			i.ville ? `${i.ville.nom}${i.ville.departement ? ` (${i.ville.departement})` : ''}` : '—'
+		],
+		['Discord', i.discordPseudo ? i.discordPseudo : 'non renseigné'],
+		['Intéressé·e pour être référent·e', i.referent ? 'oui' : 'non']
+	]
+	const html = `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">
+			${lignes
+				.map(
+					([k, v]) =>
+						`<tr><td width="38%" style="padding:6px 12px 6px 0;color:#7f8c8d;vertical-align:top;border-bottom:1px solid #ecf0f1;">${esc(k)}</td><td style="padding:6px 0;border-bottom:1px solid #ecf0f1;">${esc(v)}</td></tr>`
+				)
+				.join('\n\t\t\t')}
+		</table>`
+	return { html, text: lignes.map(([k, v]) => `${k} : ${v}`) }
+}
+
+function contact(i: Inscription): string {
+	return [i.email, i.telephone].filter(Boolean).join(' · ')
+}
+
+// ── 3. La fiche : au groupe local actif à 35 km au plus, sinon à l’équipe d’accueil ──
+export function mailGroupe(i: Inscription): MailApercu {
+	const g = groupeActif(i.ville)
+	// Groupe actif à 35 km ou moins, sinon l’accueil ; un·e futur·e référent·e
+	// est en plus signalé·e à l’équipe Initiatives locales.
+	const adresse = [g?.email ?? ADRESSE_ACCUEIL, ...(i.referent ? [ADRESSE_INITIATIVES] : [])].join(
+		', '
+	)
+	const ville = i.ville?.nom ?? ''
+	const subject = g
+		? `Nouvelle inscription au groupe local ${deVille(g.name)} : ${i.prenom} ${i.nom}`
+		: `Nouvelle inscription bénévole (${ville}, sans groupe local) : ${i.prenom} ${i.nom}`
+	const phrase = g
+		? `${i.prenom} ${i.nom} souhaite rejoindre le groupe local ${deVille(g.name)}.`
+		: `${i.prenom} ${i.nom} vient de s’inscrire comme bénévole (${ville}). Il n’y a pas de groupe local actif à 35 km ou moins.`
+	const f = fiche(i)
+	const html = gabarit(
+		subject,
+		[
+			`<p style="margin:0 0 15px;font-size:17px;color:#1a1a1a;line-height:1.5;"><strong>${esc(phrase)}</strong></p>`,
+			encadre(
+				`<p style="margin:0 0 6px;color:#2c3e50;font-size:15px;font-weight:bold;">Présentation</p><p style="margin:0;line-height:1.7;color:#2c3e50;font-size:15px;font-style:italic;">${esc(i.presentation || '(pas de présentation)')}</p>`
+			),
+			`<p style="${P}"><strong>Contact :</strong> ${esc(contact(i))}</p>`,
+			f.html,
+			p('Pour répondre, utilisez simplement « Répondre à tous ».')
+		].join('\n\t\t'),
+		PIED_INTERNE
+	)
+	const text = [
+		phrase,
+		'',
+		`Présentation : ${i.presentation || '(pas de présentation)'}`,
+		'',
+		`Contact : ${contact(i)}`,
+		'',
+		...f.text,
+		'',
+		'Pour répondre, utilisez simplement « Répondre à tous ».'
+	].join('\n')
+	return { to: adresse, replyTo: `${i.email}, ${adresse}`, subject, text, html }
+}
