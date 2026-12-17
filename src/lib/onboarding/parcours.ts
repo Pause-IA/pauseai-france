@@ -32,7 +32,7 @@ export interface Inscription {
 	telephone: string
 	ville: VilleChoisie | null
 	discordDeja: 'oui' | 'non' | ''
-	/** « Souhaitez-vous rejoindre un groupe local ? » (écran 2). */
+	/** « Souhaitez-vous rencontrer votre groupe local ? » (écran 2, « oui » par défaut). */
 	groupeLocal: 'oui' | 'non' | ''
 	referent: boolean
 	presentation: string

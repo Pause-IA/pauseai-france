@@ -1,12 +1,8 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { env as privateEnv } from '$env/dynamic/private'
 import { localGroups } from '$lib/data/local-groups'
-import {
-	mailBienvenue,
-	mailBienvenueReferent,
-	mailGroupe,
-	type MailApercu
-} from '$lib/onboarding/emails'
+import { mailBienvenue, mailBienvenueReferent, mailGroupe } from '$lib/onboarding/emails'
+import type { Mail } from './mailer'
 import { trouverDepartement } from '$lib/departements'
 import { telephoneInvalide, type Inscription, type VilleChoisie } from '$lib/onboarding/parcours'
 import { callApi4, setGroups } from './declarationCivi'
@@ -380,8 +376,12 @@ export async function ajouterTelephoneNotion(page: string, telephone: string): P
  * non), et la fiche au groupe local actif à DISTANCE_MAX_KM au plus, sinon à
  * l'équipe d'accueil (voir `mailGroupe`).
  */
-export function mailsDe(i: Inscription): MailApercu[] {
-	return [i.referent ? mailBienvenueReferent(i) : mailBienvenue(i), mailGroupe(i)]
+export function mailsDe(i: Inscription): Mail[] {
+	// La fiche (groupe, onboarding@ ou initiatives@) part à une équipe.
+	return [
+		i.referent ? mailBienvenueReferent(i) : mailBienvenue(i),
+		{ ...mailGroupe(i), equipe: true }
+	]
 }
 
 // ── Jeton de l'inscription (de l'étape 1 à l'envoi final) ──

@@ -9,8 +9,8 @@ import { env as privateEnv } from '$env/dynamic/private'
 //   MAIL_FROM (adresse), MAIL_FROM_NAME (« Pause IA »), MAIL_REPLY_TO,
 //   MAIL_BCC (copie cachée d'archivage),
 //   MAIL_REDIRECT_TO (mode test : tous les e-mails partent vers cette adresse),
-//   MAIL_REDIRECT_EQUIPES_TO (mode test : seuls les e-mails aux équipes,
-//   adresses @pauseia.fr, partent vers cette adresse ; les autres partent).
+//   MAIL_REDIRECT_EQUIPES_TO (mode test : seuls les e-mails marqués `equipe`,
+//   les fiches aux équipes, partent vers cette adresse ; les autres partent).
 
 export interface Mail {
 	to: string
@@ -18,6 +18,8 @@ export interface Mail {
 	subject: string
 	text: string
 	html: string
+	/** Fiche destinée à une équipe : seule concernée par MAIL_REDIRECT_EQUIPES_TO. */
+	equipe?: boolean
 }
 
 const bool = (v: string | undefined) => /^(1|true|yes|oui|on)$/i.test((v ?? '').trim())
@@ -28,7 +30,7 @@ export function isMailConfigured(): boolean {
 	)
 }
 
-export async function sendMail(mail: Mail): Promise<void> {
+export async function sendMail({ equipe, ...mail }: Mail): Promise<void> {
 	if (!isMailConfigured()) throw new Error('SMTP non configuré')
 	const ssl = bool(privateEnv.SMTP_USE_SSL)
 	const transport = nodemailer.createTransport({
@@ -46,8 +48,7 @@ export async function sendMail(mail: Mail): Promise<void> {
 	   l’exécution une variable non définie vaut `undefined`. Retirer le `?.` et
 	   le `??` fait planter l’envoi dès qu’une variable manque : vérifié, deux
 	   tests de tests/mailer.test.ts tombent. La règle a tort ici. */
-	// Plusieurs destinataires : une seule adresse d’équipe suffit à rediriger tout le mail.
-	const equipe = mail.to.split(',').some((a) => /@pauseia\.fr$/i.test(a.trim()))
+	// Selon la nature du mail, pas le domaine : un bénévole en @pauseia.fr reçoit sa bienvenue.
 	const redirect =
 		privateEnv.MAIL_REDIRECT_TO?.trim() ||
 		(equipe ? privateEnv.MAIL_REDIRECT_EQUIPES_TO?.trim() : '') ||

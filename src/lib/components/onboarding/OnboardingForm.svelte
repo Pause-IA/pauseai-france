@@ -51,7 +51,7 @@
 	let ville: VilleChoisie | null = null
 	let discordDeja: 'oui' | 'non' | '' = ''
 	// Hypothèse à valider par Armand : la question de l’écran 2.
-	let groupeLocal: 'oui' | 'non' | '' = ''
+	let groupeLocal: 'oui' | 'non' | '' = 'oui'
 	let referent = false
 	let aideReferent = false // infobulle du rôle de référent·e
 	let presentation = ''
@@ -407,7 +407,7 @@
 					</label>
 
 					<fieldset class="champ large">
-						<legend>Souhaitez-vous rejoindre un groupe local&nbsp;?</legend>
+						<legend>Souhaitez-vous rencontrer votre groupe local&nbsp;?</legend>
 						<div class="oui-non">
 							<label class="check">
 								<input type="radio" name="ob-groupe" value="oui" bind:group={groupeLocal} />
@@ -419,12 +419,9 @@
 							</label>
 						</div>
 					</fieldset>
-					<!-- Le bouton d’aide est hors du <label> : le toucher ne coche pas la case. -->
-					<div class="check-aide">
-						<label class="check large">
-							<input type="checkbox" bind:checked={referent} aria-describedby="ob-referent-aide" />
-							<span>Je veux bien être référent·e local·e</span>
-						</label>
+					<!-- Le bouton d’aide est hors du <label> : le toucher ne coche rien. -->
+					<fieldset class="champ large question-aide">
+						<legend>Souhaitez-vous devenir référent·e d’un groupe local&nbsp;?</legend>
 						<span class="infobulle">
 							<button
 								type="button"
@@ -445,7 +442,17 @@
 								Vous serez accompagné·e pour organiser des événements près de chez vous.
 							</span>
 						</span>
-					</div>
+						<div class="oui-non">
+							<label class="check">
+								<input type="radio" name="ob-referent" value={true} bind:group={referent} />
+								<span>Oui</span>
+							</label>
+							<label class="check">
+								<input type="radio" name="ob-referent" value={false} bind:group={referent} />
+								<span>Non</span>
+							</label>
+						</div>
+					</fieldset>
 				</div>
 
 				<div class="envoi">
@@ -788,11 +795,21 @@
 		accent-color: var(--brand);
 	}
 
-	/* Case + bouton d’aide sur la même ligne ; la bulle s’ouvre dessous. */
-	.check-aide {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.5rem;
+	/* Question + bouton d’aide sur la même ligne ; la bulle s’ouvre dessous. */
+	.question-aide {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		column-gap: 0.5rem;
+		align-items: start;
+	}
+
+	/* Légende flottante : rendue comme un élément de la grille, elle reste le nom du groupe. */
+	.question-aide > legend {
+		float: left;
+	}
+
+	.question-aide > .oui-non {
+		grid-column: 1 / -1;
 	}
 
 	.infobulle {
