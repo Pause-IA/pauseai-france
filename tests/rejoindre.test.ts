@@ -456,6 +456,7 @@ describe('colonne « Je souhaite devenir : »', () => {
 			ville: null,
 			discordDeja: '' as const,
 			appel: false,
+			groupeLocal: 'oui' as const,
 			presentation: ''
 		}
 		const membre = proprietesNotion(schema as never, await ficheDe({ ...base, referent: false }))
