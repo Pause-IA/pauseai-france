@@ -4,9 +4,9 @@
  * Source unique : la base Notion « BDD - Permanences onboarding PauseIA ».
  * Chaque ligne est un créneau hebdomadaire récurrent (jour + heure de Paris,
  * 30 minutes) tenu par une personne, rapprochée par e-mail de la base
- * « BDD - Contributeurs » (prénom, lien Calendly). Le serveur ne garde que
- * les créneaux libres dans le Calendly de la personne et y réserve
- * directement (API Calendly, POST /invitees).
+ * « BDD - Contributeurs » (prénom, lien Calendly). Avec un jeton, le serveur
+ * retire les créneaux déjà pris dans Calendly et y réserve directement
+ * (POST /invitees) ; sans jeton, la réservation se termine sur le lien Calendly.
  * Lecture Notion et Calendly : src/lib/server/permanences.ts. Ici, les règles pures.
  */
 
@@ -41,6 +41,8 @@ export interface Creneau {
 	telephone: boolean
 	/** Identifiant opaque de la personne (empreinte de l’e-mail), renvoyé à la réservation. */
 	membre: string
+	/** Lien Calendly public, seulement si la personne n’a pas de jeton : réservation sur Calendly. */
+	calendly?: string
 }
 
 /** Occurrence avant filtrage Calendly : avec l’e-mail, jamais envoyée au navigateur. */
@@ -144,4 +146,25 @@ export function libelleHeure(iso: string): string {
 	return p.minute
 		? `${p.heure.toString()}\u00a0h\u00a0${String(p.minute).padStart(2, '0')}`
 		: `${p.heure.toString()}\u00a0h`
+}
+
+/**
+ * Lien Calendly du créneau (mode sans jeton) : jour présélectionné et identité
+ * préremplie (paramètres documentés par Calendly : name, email, location).
+ * ponytail: Calendly ne documente pas de lien vers une heure précise ; on
+ * ouvre le bon jour, la personne y reclique l’heure.
+ */
+export function lienCalendly(
+	c: Pick<Creneau, 'debut' | 'telephone'> & { calendly: string },
+	qui: { prenom?: string; nom?: string; email?: string; telephone?: string } = {}
+): string {
+	const u = new URL(c.calendly)
+	const jour = jourParis(c.debut)
+	u.searchParams.set('month', jour.slice(0, 7))
+	u.searchParams.set('date', jour)
+	const nom = `${qui.prenom ?? ''} ${qui.nom ?? ''}`.trim()
+	if (nom) u.searchParams.set('name', nom)
+	if (qui.email?.trim()) u.searchParams.set('email', qui.email.trim())
+	if (c.telephone && qui.telephone?.trim()) u.searchParams.set('location', qui.telephone.trim())
+	return u.toString()
 }
