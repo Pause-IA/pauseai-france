@@ -161,10 +161,19 @@ export function mailBienvenue(i: Inscription): MailApercu {
 
 // ── 2. À la personne inscrite, intéressée pour être référente (PROPOSITION) ──
 export function mailBienvenueReferent(i: Inscription): MailApercu {
-	const lieu = i.ville?.groupe
-		? `du groupe local ${deVille(i.ville.groupe.name)}`
-		: 'de votre groupe local'
-	const subject = `Bienvenue chez Pause IA, ${i.prenom} : merci de vouloir animer votre groupe local`
+	/* Un groupe actif existe, ou pas : « référent·e du groupe local d'Angers »
+	   quand Angers n'a pas de groupe donnait à croire qu'il existait déjà,
+	   alors que la personne se propose justement d'en lancer un. */
+	const g = groupeActif(i.ville)
+	const ville = i.ville?.nom
+	const lieu = g
+		? `du groupe local ${deVille(g.name)}`
+		: ville
+			? `d’un groupe local à ${ville}`
+			: 'd’un groupe local près de chez vous'
+	const subject = g
+		? `Bienvenue chez Pause IA, ${i.prenom} : merci de vouloir animer votre groupe local`
+		: `Bienvenue chez Pause IA, ${i.prenom} : merci de vouloir lancer un groupe local`
 	const intro = `Merci pour votre inscription comme bénévole, et merci tout particulièrement d’être prêt·e à devenir référent·e ${lieu}.`
 	const role =
 		'Les référents sont le cœur des groupes locaux : ils accueillent les nouveaux bénévoles, proposent et organisent les actions, et font le lien avec l’équipe nationale. Personne ne le fait seul : les référents sont accompagnés, et se retrouvent entre eux sur Discord.'
