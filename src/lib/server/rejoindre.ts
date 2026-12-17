@@ -7,7 +7,8 @@ import {
 	mailGroupe,
 	type MailApercu
 } from '$lib/onboarding/emails'
-import { DISTANCE_MAX_KM, type Inscription, type VilleChoisie } from '$lib/onboarding/parcours'
+import { trouverDepartement } from '$lib/departements'
+import { type Inscription, type VilleChoisie } from '$lib/onboarding/parcours'
 import { callApi4, setGroups } from './declarationCivi'
 
 // Inscription des bénévoles (/api/rejoindre) : CiviCRM, Notion, e-mails.
@@ -60,8 +61,9 @@ export function lireInscription(body: Record<string, unknown>): Inscription | st
 	const telephone = texte(body.telephone, 30)
 	const presentation = texte(body.presentation, 1000)
 	if (telephone === null || presentation === null) return 'Précisions invalides.'
-	const discordDeja =
-		body.discordDeja === 'oui' || body.discordDeja === 'non' ? body.discordDeja : ''
+	const pseudo = texte(body.discordPseudo, 100)
+	if (pseudo === null) return 'Nom d’utilisateur Discord invalide.'
+	const ouiNon = (v: unknown) => (v === 'oui' || v === 'non' ? v : '')
 	return {
 		prenom,
 		nom,
@@ -69,9 +71,11 @@ export function lireInscription(body: Record<string, unknown>): Inscription | st
 		ville,
 		telephone,
 		presentation,
-		discordDeja,
-		appel: body.appel === true,
-		referent: body.referent === true
+		discordDeja: ouiNon(body.discordDeja),
+		groupeLocal: ouiNon(body.groupeLocal),
+		referent: body.referent === true,
+		// Pas de vérification sur le serveur Discord : le pseudo est écrit tel quel.
+		discordPseudo: pseudo.replace(/^@+/, '')
 	}
 }
 
@@ -152,82 +156,109 @@ export async function enregistrerCivi(i: Inscription): Promise<number> {
 	return id
 }
 
+/** Faux (et avertissement) si CiviCRM n'est pas configuré : le contact n'est pas enregistré. */
+export function civiConfigure(): boolean {
+	if (privateEnv.CIVICRM_BASE_URL && privateEnv.CIVICRM_API_KEY && privateEnv.CIVICRM_SITE_KEY)
+		return true
+	console.warn('[rejoindre] CiviCRM non configuré : contact non enregistré')
+	return false
+}
+
 // ── Notion : base des inscriptions ──
 
 type Valeur = string | boolean | undefined
 
+/** Colonnes de la base des inscriptions, par leur nom exact (apostrophes ’). */
+export const COLONNES = {
+	prenom: 'Prénom',
+	nom: 'Nom',
+	date: 'Date',
+	heure: 'Heure d’envoi',
+	ville: 'Ville',
+	departement: 'Numéro du département',
+	notes: 'Notes',
+	discordDeja: 'Êtes vous sur présent sur Discord «PauseIA»?',
+	discord: 'Sur discord, quel est votre nom d’utilisateur ?',
+	email: 'Email',
+	telephone: 'Téléphone'
+} as const
+
+export type Fiche = Partial<Record<keyof typeof COLONNES, Valeur>>
+
+/** Date et heure de Paris, au format AAAA-MM-JJ et HH:MM. */
+function maintenantParis(now: Date) {
+	const p = new Intl.DateTimeFormat('sv-SE', {
+		timeZone: 'Europe/Paris',
+		dateStyle: 'short',
+		timeStyle: 'short'
+	}).format(now)
+	const [date, heure] = p.split(' ')
+	return { date, heure }
+}
+
 /**
- * Champs écrits dans Notion, et les mots qui reconnaissent leur colonne (nom
- * sans accents, casse ni ponctuation). Le nom exact des colonnes n'a pas à être
- * deviné, comme dans scripts/groupes-locaux-notion.mjs ; le titre est toujours
- * la colonne de type `title`.
- * ponytail: première colonne qui contient le mot ; une colonne « Email du
- * groupe » placée avant « Email » serait prise à sa place. Passer à des noms
- * exacts si la base le demande.
+ * Code du département : celui de la commune de l’API Géo, sinon déduit du nom
+ * (trouverDepartement), sinon celui de la commune au point du groupe local.
  */
-const COLONNES: [string[], keyof Fiche][] = [
-	[['email', 'mail', 'courriel'], 'email'],
-	[['telephone', 'portable'], 'telephone'],
-	[['departement'], 'departement'],
-	[['ville', 'commune'], 'ville'],
-	[['groupe'], 'groupe'],
-	// Avant « discord » : la colonne de l'ID ne doit pas recevoir le pseudo.
-	[['iddiscord', 'discordid'], 'discordId'],
-	[['discord'], 'discord'],
-	[['appel', 'visio'], 'appel'],
-	[['referent'], 'referent'],
-	[['presentation', 'message'], 'presentation']
-]
-
-export interface Fiche {
-	titre: string
-	email: string
-	telephone?: string
-	ville?: string
-	departement?: string
-	groupe?: string
-	discord?: string
-	/** ID du compte Discord, quand le bot l'a trouvé sur le serveur (étape 3). */
-	discordId?: string
-	appel?: boolean
-	referent?: boolean
-	presentation?: string
+export async function departementDe(v: VilleChoisie | null): Promise<string | undefined> {
+	if (!v) return undefined
+	const code = v.departement || trouverDepartement(v.nom)?.code
+	if (code || !v.groupe) return code
+	try {
+		const res = await fetch(
+			`https://geo.api.gouv.fr/communes?lat=${v.groupe.lat.toString()}&lon=${v.groupe.lon.toString()}&fields=codeDepartement`,
+			{ signal: AbortSignal.timeout(3000) }
+		)
+		const c = (await res.json()) as { codeDepartement?: string }[]
+		return c[0]?.codeDepartement
+	} catch {
+		return undefined
+	}
 }
 
-/** Ce que Notion reçoit. `complet` = après l'étape 2 (précisions comprises). */
-export function ficheDe(i: Inscription, complet: boolean): Fiche {
-	const base: Fiche = {
-		titre: `${i.prenom} ${i.nom}`,
-		email: i.email,
-		ville: i.ville?.nom,
-		departement: i.ville?.departement,
-		groupe: i.ville?.groupe?.name
-	}
-	if (!complet) return base
+/** La ligne Notion complète de l’inscription (écrite une seule fois, à la fin). */
+export async function ficheDe(i: Inscription, now = new Date()): Promise<Fiche> {
+	const { date, heure } = maintenantParis(now)
 	return {
-		...base,
+		prenom: i.prenom,
+		nom: i.nom,
+		date,
+		heure,
+		email: i.email,
 		telephone: i.telephone,
+		ville: i.ville?.nom,
+		departement: await departementDe(i.ville),
+		discordDeja: i.discordDeja,
 		discord: i.discordPseudo,
-		appel: i.appel,
-		referent: i.referent,
-		presentation: i.presentation
+		notes: i.presentation
 	}
 }
 
-const cle = (s: string) =>
+const riche = (t: string) => [{ text: { content: t.slice(0, 2000) } }]
+const sansAccent = (s: string) =>
 	s
 		.normalize('NFD')
 		.replace(/[\u0300-\u036f]/g, '')
 		.toLowerCase()
-		.replace(/[^a-z0-9]/g, '')
+		.trim()
 
-const riche = (t: string) => [{ text: { content: t.slice(0, 2000) } }]
+interface Colonne {
+	type: string
+	select?: { options: { name: string }[] }
+	status?: { options: { name: string }[] }
+	multi_select?: { options: { name: string }[] }
+}
 
-/** Valeur au format de la colonne, ou undefined si elle est vide ou le type non géré. */
-function valeurNotion(type: string, v: Valeur): unknown {
+/**
+ * Valeur au format de la colonne, ou undefined si elle est vide ou ne peut pas
+ * y aller : un select n’accepte qu’une option qui existe déjà (aucune n’est créée).
+ */
+function valeurNotion(c: Colonne, v: Valeur): unknown {
 	if (v === undefined || v === '') return undefined
 	const t = typeof v === 'boolean' ? (v ? 'oui' : 'non') : v
-	switch (type) {
+	const option = () =>
+		c[c.type as 'select']?.options.find((o) => sansAccent(o.name) === sansAccent(t))?.name
+	switch (c.type) {
 		case 'title':
 			return { title: riche(t) }
 		case 'rich_text':
@@ -236,42 +267,52 @@ function valeurNotion(type: string, v: Valeur): unknown {
 			return { email: t }
 		case 'phone_number':
 			return { phone_number: t }
+		case 'url':
+			return { url: t }
+		case 'number':
+			return /^\d+$/.test(t) ? { number: Number(t) } : undefined
 		case 'checkbox':
-			return { checkbox: typeof v === 'boolean' ? v : true }
+			return { checkbox: v === true || t === 'oui' }
+		case 'date':
+			return /^\d{4}-\d{2}-\d{2}/.test(t) ? { date: { start: t } } : undefined
 		case 'select':
-			return { select: { name: t.replace(/,/g, ' ').slice(0, 100) } }
+		case 'status': {
+			const name = option()
+			return name ? { [c.type]: { name } } : undefined
+		}
+		case 'multi_select': {
+			const name = option()
+			return name ? { multi_select: [{ name }] } : undefined
+		}
 		default:
 			return undefined
 	}
 }
 
-/** Propriétés de la page, d'après le schéma de la base. */
+/** Propriétés de la page, d'après le schéma de la base (noms de colonnes exacts). */
 export function proprietesNotion(
-	schema: Record<string, { type: string }>,
+	schema: Record<string, Colonne>,
 	f: Fiche
 ): Record<string, unknown> {
 	const props: Record<string, unknown> = {}
-	const colonnes = Object.entries(schema)
-	const titre = colonnes.find(([, c]) => c.type === 'title')
-	if (titre) props[titre[0]] = valeurNotion('title', f.titre)
-	const sansColonne: string[] = []
-	for (const [mots, champ] of COLONNES) {
+	const nonEcrit: string[] = []
+	for (const [champ, nom] of Object.entries(COLONNES) as [keyof Fiche, string][]) {
 		if (f[champ] === undefined || f[champ] === '') continue
-		const col = colonnes.find(
-			([nom, c]) => c.type !== 'title' && !(nom in props) && mots.some((m) => cle(nom).includes(m))
-		)
-		const v = col && valeurNotion(col[1].type, f[champ])
-		if (col && v !== undefined) props[col[0]] = v
-		else sansColonne.push(champ)
+		const c = schema[nom] as Colonne | undefined
+		const v = c && valeurNotion(c, f[champ])
+		if (v !== undefined) props[nom] = v
+		else nonEcrit.push(nom)
 	}
-	// Noms de champs seulement : aucune donnée personnelle dans les journaux.
-	if (sansColonne.length)
-		console.warn(`[rejoindre] Notion : pas de colonne pour ${sansColonne.join(', ')}`)
+	// La colonne titre est obligatoire : si ce n'est aucune des nôtres, elle reçoit le nom complet.
+	const titre = Object.entries(schema).find(([, c]) => c.type === 'title')
+	if (titre && !(titre[0] in props)) {
+		props[titre[0]] = { title: riche(`${String(f.prenom ?? '')} ${String(f.nom ?? '')}`.trim()) }
+	}
+	// Noms de colonnes seulement : aucune donnée personnelle dans les journaux.
+	if (nonEcrit.length) console.warn(`[rejoindre] Notion : non écrit dans ${nonEcrit.join(', ')}`)
 	return props
 }
 
-// La base a sa propre intégration, en écriture, connectée à elle seule.
-// Jamais de repli sur NOTION_API_KEY : elle est en lecture seule.
 async function notion(
 	cleApi: string,
 	chemin: string,
@@ -291,26 +332,29 @@ async function notion(
 	return (await res.json()) as Record<string, unknown>
 }
 
-/** Crée la ligne (ou la met à jour si `pageId` est connu) ; renvoie l'ID de la page. */
-export async function ecrireNotion(f: Fiche, pageId?: string): Promise<string> {
-	const base = privateEnv.NOTION_INSCRIPTIONS_DATABASE_ID
-	if (!base) throw new Error('NOTION_INSCRIPTIONS_DATABASE_ID manquant')
-	const cle = privateEnv.NOTION_API_KEY_INSCRIPTIONS
-	if (!cle) {
-		console.warn(
-			'[rejoindre] NOTION_API_KEY_INSCRIPTIONS manquante : inscription non écrite dans Notion (pas de repli sur NOTION_API_KEY, en lecture seule)'
-		)
-		throw new Error('NOTION_API_KEY_INSCRIPTIONS manquante')
-	}
-	const schema = await notion(cle, `databases/${encodeURIComponent(base)}`)
-	const properties = proprietesNotion(
-		(schema.properties ?? {}) as Record<string, { type: string }>,
-		f
+/**
+ * Faux (et avertissement) si la base des inscriptions n'est pas configurée.
+ * Seules NOTION_API_KEY_INSCRIPTIONS et NOTION_INSCRIPTIONS_DATABASE_ID servent :
+ * jamais de repli sur NOTION_API_KEY, en lecture seule.
+ */
+export function notionConfigure(): boolean {
+	if (privateEnv.NOTION_API_KEY_INSCRIPTIONS && privateEnv.NOTION_INSCRIPTIONS_DATABASE_ID)
+		return true
+	console.warn(
+		'[rejoindre] NOTION_API_KEY_INSCRIPTIONS ou NOTION_INSCRIPTIONS_DATABASE_ID manquante : inscription non écrite dans Notion'
 	)
-	if (pageId) {
-		await notion(cle, `pages/${encodeURIComponent(pageId)}`, 'PATCH', { properties })
-		return pageId
-	}
+	return false
+}
+
+/**
+ * Crée la ligne, complète d'un coup : sa création déclenche l'automatisation
+ * Notion qui poste dans Discord #bienvenue. Renvoie l'ID de la page.
+ */
+export async function ecrireNotion(f: Fiche): Promise<string> {
+	const base = privateEnv.NOTION_INSCRIPTIONS_DATABASE_ID ?? ''
+	const cle = privateEnv.NOTION_API_KEY_INSCRIPTIONS ?? ''
+	const schema = await notion(cle, `databases/${encodeURIComponent(base)}`)
+	const properties = proprietesNotion((schema.properties ?? {}) as Record<string, Colonne>, f)
 	const page = await notion(cle, 'pages', 'POST', { parent: { database_id: base }, properties })
 	return String(page.id)
 }
@@ -318,25 +362,17 @@ export async function ecrireNotion(f: Fiche, pageId?: string): Promise<string> {
 // ── E-mails ──
 
 /**
- * E-mails de la fin de l'étape 2 : la bienvenue au bénévole (référent·e, ou
- * sinon appel / classique selon `mailBienvenue`), et la fiche au groupe local
- * s'il est actif et à DISTANCE_MAX_KM au plus. Hors groupe, l'équipe ne reçoit
- * rien.
+ * E-mails de la fin du formulaire : la bienvenue au bénévole (référent·e ou
+ * non), et la fiche au groupe local actif à DISTANCE_MAX_KM au plus, sinon à
+ * l'équipe d'accueil (voir `mailGroupe`).
  */
 export function mailsDe(i: Inscription): MailApercu[] {
-	const mails = [i.referent ? mailBienvenueReferent(i) : mailBienvenue(i)]
-	const g = i.ville?.groupe
-	if (g && !g.forming && !g.inactif && g.email && (i.ville?.distanceKm ?? 0) <= DISTANCE_MAX_KM) {
-		mails.push(mailGroupe(i))
-	}
-	return mails
+	return [i.referent ? mailBienvenueReferent(i) : mailBienvenue(i), mailGroupe(i)]
 }
 
-// ── Jeton de l'inscription (étape 2, lien de rendez-vous) ──
+// ── Jeton de l'inscription (de l'étape 1 à l'envoi final) ──
 
 export interface Jeton {
-	/** ID de la page Notion, si elle a été créée. */
-	n?: string
 	/** ID du contact CiviCRM, s'il a été enregistré. */
 	c?: number
 	/** Empreinte de l'e-mail : le jeton ne vaut que pour cette adresse. */
@@ -347,18 +383,18 @@ export interface Jeton {
 
 const VALIDITE_S = 30 * 24 * 3600
 
-// Seul DECLARATION_TOKEN_SECRET signe le jeton : jamais de repli sur une clé d'API.
+// Seul ONBOARDING_TOKEN_SECRET signe le jeton : jamais de repli sur une autre clé.
 function secret(): string {
-	const s = privateEnv.DECLARATION_TOKEN_SECRET
-	if (!s) throw new Error('DECLARATION_TOKEN_SECRET manquant')
+	const s = privateEnv.ONBOARDING_TOKEN_SECRET
+	if (!s) throw new Error('ONBOARDING_TOKEN_SECRET manquant')
 	return `rejoindre:${s}`
 }
 
-/** Faux (et erreur journalisée) si DECLARATION_TOKEN_SECRET manque : sans lui, pas de jeton. */
+/** Faux (et erreur journalisée) si ONBOARDING_TOKEN_SECRET manque : sans lui, pas de jeton (503). */
 export function secretConfigure(): boolean {
-	if (privateEnv.DECLARATION_TOKEN_SECRET) return true
+	if (privateEnv.ONBOARDING_TOKEN_SECRET) return true
 	console.error(
-		'[rejoindre] DECLARATION_TOKEN_SECRET manquant : inscription refusée, aucun jeton signable'
+		'[rejoindre] ONBOARDING_TOKEN_SECRET manquant : inscription refusée, aucun jeton signable'
 	)
 	return false
 }

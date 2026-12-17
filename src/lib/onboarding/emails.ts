@@ -1,6 +1,6 @@
 /**
- * Les trois e-mails du parcours d’arrivée des bénévoles, envoyés à la fin de
- * l’étape 2 par /api/rejoindre (choix dans src/lib/server/rejoindre.ts). Le
+ * Les trois e-mails du parcours d’arrivée des bénévoles, envoyés à la fin du
+ * formulaire par /api/rejoindre (choix dans src/lib/server/rejoindre.ts). Le
  * gabarit
  * est celui de src/lib/server/declarationEmail.ts (lui-même calqué sur les
  * e-mails CiviCRM de Pause IA) : logo, colonne de 700 px, Arial 15 px, gros
@@ -8,11 +8,18 @@
  *
  * 1. à la personne inscrite, non référente — texte PROPOSÉ ;
  * 2. à la personne inscrite, intéressée pour être référente — texte PROPOSÉ ;
- * 3. au groupe local (ville@pauseia.fr) — texte du cahier des charges.
- * Hors groupe local, l’équipe ne reçoit rien.
+ * 3. la fiche : au groupe local actif à 35 km au plus (ville@pauseia.fr),
+ *    sinon à l’équipe d’accueil (onboarding@pauseia.fr).
  */
-import { ADHESION, DISCORD, type Inscription } from './parcours'
-import { PAGE_RENDEZ_VOUS } from './rendezvous'
+import {
+	ADHESION,
+	ADRESSE_ACCUEIL,
+	DISCORD,
+	PAGE_RENDEZ_VOUS,
+	groupeActif,
+	suiteDe,
+	type Inscription
+} from './parcours'
 
 export interface MailApercu {
 	to: string
@@ -73,28 +80,23 @@ const PIED_BENEVOLE =
 const PIED_INTERNE =
 	'E-mail interne envoyé automatiquement à la suite d’une inscription sur pauseia.fr. Ces coordonnées ne servent qu’à accueillir la personne : ne les transférez pas hors de l’association.'
 
-/**
- * Page de prise de rendez-vous d’accueil, avec le jeton de l’inscription :
- * la personne n’y ressaisit ni son nom ni son e-mail.
- */
-export function lienRendezVous(i: Pick<Inscription, 'jeton'>): string {
-	return `https://pauseia.fr${PAGE_RENDEZ_VOUS}${i.jeton ? `?jeton=${encodeURIComponent(i.jeton)}` : ''}`
-}
+/** Page de prise de rendez-vous avec l’équipe d’accueil. */
+export const LIEN_RENDEZ_VOUS = `https://pauseia.fr${PAGE_RENDEZ_VOUS}`
 
-/** Ce que l’e-mail de bienvenue annonce, selon le groupe et la demande d’appel. */
+/** Ce que l’e-mail de bienvenue annonce, selon le groupe et le souhait d’en rejoindre un. */
 function phraseSuite(i: Inscription): string {
-	const g = i.ville?.groupe
-	if (g && !g.forming) {
+	const g = groupeActif(i.ville)
+	if (g) {
 		return `Le groupe local de ${g.name} a reçu votre présentation : ses référents vont vous écrire dans les prochains jours pour vous proposer une première rencontre.`
 	}
-	if (i.appel) {
-		return `Il n’y a pas encore de groupe local actif à ${i.ville?.nom ?? 'votre ville'} : l’équipe d’accueil vous propose un appel ou une courte visio de 30 minutes. Choisissez le moment qui vous arrange avec le lien ci-dessous.`
+	if (suiteDe(i) === 'accueil') {
+		return `Il n’y a pas encore de groupe local actif près de ${i.ville?.nom ?? 'chez vous'} : l’équipe d’accueil vous propose un appel ou une courte visio de 30 minutes pour voir ensemble ce que vous pouvez faire. Choisissez le moment qui vous arrange avec le lien ci-dessous.`
 	}
-	return `Il n’y a pas encore de groupe local actif à ${i.ville?.nom ?? 'votre ville'} : le serveur Discord est le meilleur endroit pour rencontrer les autres bénévoles et trouver une première action.`
+	return `Il n’y a pas encore de groupe local actif près de ${i.ville?.nom ?? 'chez vous'} : le serveur Discord est le meilleur endroit pour rencontrer les autres bénévoles et trouver une première action.`
 }
 
-/** Le lien de rendez-vous accompagne la phrase « appel » de phraseSuite. */
-const rdvAProposer = (i: Inscription) => i.appel && !(i.ville?.groupe && !i.ville.groupe.forming)
+/** Le lien de rendez-vous accompagne la phrase « accueil » de phraseSuite. */
+const rdvAProposer = (i: Inscription) => suiteDe(i) === 'accueil'
 
 // ── 1. À la personne inscrite, non référente (PROPOSITION) ──
 export function mailBienvenue(i: Inscription): MailApercu {
@@ -114,7 +116,9 @@ export function mailBienvenue(i: Inscription): MailApercu {
 			encadre(
 				`<p style="margin:0 0 6px;color:#2c3e50;font-size:15px;font-weight:bold;">Et maintenant ?</p><p style="margin:0;line-height:1.7;color:#2c3e50;font-size:15px;">${esc(suite)}</p>`
 			),
-			...(rdvAProposer(i) ? [bouton(lienRendezVous(i), 'Choisir mon créneau')] : []),
+			...(rdvAProposer(i)
+				? [bouton(LIEN_RENDEZ_VOUS, 'Prendre rendez-vous avec l’équipe d’accueil')]
+				: []),
 			p(discord),
 			bouton(DISCORD, 'Rejoindre le Discord'),
 			`<p style="${P}">${esc(adhesion)} <a href="${ADHESION}" style="color:#a85400;">Adhérer à l’association</a>.</p>`,
@@ -131,7 +135,9 @@ export function mailBienvenue(i: Inscription): MailApercu {
 		intro,
 		'',
 		`Et maintenant ? ${suite}`,
-		...(rdvAProposer(i) ? [`Choisir mon créneau : ${lienRendezVous(i)}`] : []),
+		...(rdvAProposer(i)
+			? [`Prendre rendez-vous avec l’équipe d’accueil : ${LIEN_RENDEZ_VOUS}`]
+			: []),
 		'',
 		discord,
 		`Rejoindre le Discord : ${DISCORD}`,
@@ -204,8 +210,11 @@ function fiche(i: Inscription): { html: string; text: string[] } {
 			'Ville',
 			i.ville ? `${i.ville.nom}${i.ville.departement ? ` (${i.ville.departement})` : ''}` : '—'
 		],
-		['Discord', i.discordPseudo ? i.discordPseudo : 'pas encore donné'],
-		['Visio ou appel souhaité', i.appel ? 'oui' : 'non'],
+		['Discord', i.discordPseudo ? i.discordPseudo : 'non renseigné'],
+		[
+			'Souhaite rejoindre un groupe local',
+			i.groupeLocal === 'oui' ? 'oui' : i.groupeLocal === 'non' ? 'non' : '—'
+		],
 		['Intéressé·e pour être référent·e', i.referent ? 'oui' : 'non']
 	]
 	const html = `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">
@@ -223,13 +232,17 @@ function contact(i: Inscription): string {
 	return [i.email, i.telephone].filter(Boolean).join(' · ')
 }
 
-// ── 3. Au groupe local (texte du cahier des charges) ──
+// ── 3. La fiche : au groupe local actif à 35 km au plus, sinon à l’équipe d’accueil ──
 export function mailGroupe(i: Inscription): MailApercu {
-	const g = i.ville?.groupe
-	const adresse = g?.email ?? 'ville@pauseia.fr'
-	const gl = g?.name ?? i.ville?.nom ?? ''
-	const subject = `Nouvelle inscription au groupe local de ${gl} : ${i.prenom} ${i.nom}`
-	const phrase = `${i.prenom} ${i.nom} souhaite rejoindre le groupe local de ${gl}.`
+	const g = groupeActif(i.ville)
+	const adresse = g?.email ?? ADRESSE_ACCUEIL
+	const ville = i.ville?.nom ?? ''
+	const subject = g
+		? `Nouvelle inscription au groupe local de ${g.name} : ${i.prenom} ${i.nom}`
+		: `Nouvelle inscription bénévole (${ville}, sans groupe local) : ${i.prenom} ${i.nom}`
+	const phrase = g
+		? `${i.prenom} ${i.nom} souhaite rejoindre le groupe local de ${g.name}.`
+		: `${i.prenom} ${i.nom} vient de s’inscrire comme bénévole (${ville}). Il n’y a pas de groupe local actif à 35 km ou moins.`
 	const f = fiche(i)
 	const html = gabarit(
 		subject,

@@ -75,4 +75,22 @@ describe('mailer (variables du bot de relance)', () => {
 			bcc: 'archive@pauseia.fr'
 		})
 	})
+
+	it('MAIL_REDIRECT_EQUIPES_TO : seuls les e-mails @pauseia.fr sont redirigés', async () => {
+		h.env.MAIL_REDIRECT_EQUIPES_TO = 'test@example.org'
+		h.env.MAIL_REPLY_TO = 'reponse@example.org'
+		const { sendMail } = await import('../src/lib/server/mailer')
+		await sendMail(mail)
+		await sendMail({
+			...mail,
+			to: 'bordeaux@pauseia.fr',
+			replyTo: 'ada@example.org, bordeaux@pauseia.fr'
+		})
+		expect(h.sent[0]).toMatchObject({ to: 'ada@example.org', subject: 'Sujet' })
+		expect(h.sent[1]).toMatchObject({
+			to: 'test@example.org',
+			subject: '[TEST → bordeaux@pauseia.fr] Sujet',
+			replyTo: 'reponse@example.org'
+		})
+	})
 })

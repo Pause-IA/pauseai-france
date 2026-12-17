@@ -83,7 +83,7 @@ describe('groupe actif voisin (≤ 35 km)', () => {
 		})
 		expect(ville.groupe?.name).toBe('Marseille')
 		expect(ville.distanceKm).toBeLessThanOrEqual(DISTANCE_MAX_KM)
-		expect(suiteDe({ ville, appel: false })).toBe('groupe')
+		expect(suiteDe({ ville, groupeLocal: '' })).toBe('groupe')
 	})
 
 	it('laisse sans groupe une commune loin de tout (Aurillac)', () => {

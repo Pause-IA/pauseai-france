@@ -24,7 +24,9 @@ const EXCLUDED = [
 	// qui la liste et la rend donc constructible. Si elle en disparaît, la
 	// construction échoue sur « handleUnseenRoutes » : il faut alors l'ajouter
 	// à `prerender.entries` dans svelte.config.js, comme /declaration/confirmer.
-	'/ressources-decideurs'
+	'/ressources-decideurs',
+	// Rendez-vous avec l’équipe d’accueil : non listée, on y arrive par le formulaire d’arrivée.
+	'/rejoindre/rendez-vous'
 ]
 
 /**

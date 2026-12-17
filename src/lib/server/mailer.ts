@@ -8,10 +8,13 @@ import { env as privateEnv } from '$env/dynamic/private'
 //   SMTP_USE_SSL (false : STARTTLS sur 587 ; true : TLS direct, port 465),
 //   MAIL_FROM (adresse), MAIL_FROM_NAME (« Pause IA »), MAIL_REPLY_TO,
 //   MAIL_BCC (copie cachée d'archivage),
-//   MAIL_REDIRECT_TO (mode test : tous les e-mails partent vers cette adresse).
+//   MAIL_REDIRECT_TO (mode test : tous les e-mails partent vers cette adresse),
+//   MAIL_REDIRECT_EQUIPES_TO (mode test : seuls les e-mails aux équipes,
+//   adresses @pauseia.fr, partent vers cette adresse ; les autres partent).
 
 export interface Mail {
 	to: string
+	replyTo?: string
 	subject: string
 	text: string
 	html: string
@@ -43,12 +46,18 @@ export async function sendMail(mail: Mail): Promise<void> {
 	   l’exécution une variable non définie vaut `undefined`. Retirer le `?.` et
 	   le `??` fait planter l’envoi dès qu’une variable manque : vérifié, deux
 	   tests de tests/mailer.test.ts tombent. La règle a tort ici. */
-	const redirect = privateEnv.MAIL_REDIRECT_TO?.trim()
+	const equipe = /@pauseia\.fr$/i.test(mail.to.trim())
+	const redirect =
+		privateEnv.MAIL_REDIRECT_TO?.trim() ||
+		(equipe ? privateEnv.MAIL_REDIRECT_EQUIPES_TO?.trim() : '') ||
+		''
 	await transport.sendMail({
 		from: { name: privateEnv.MAIL_FROM_NAME || 'Pause IA', address: privateEnv.MAIL_FROM ?? '' },
 		replyTo: privateEnv.MAIL_REPLY_TO || undefined,
 		bcc: privateEnv.MAIL_BCC || undefined,
 		...mail,
+		// Redirigé : « Répondre à tous » ne doit pas atteindre la vraie équipe.
+		...(redirect && mail.replyTo ? { replyTo: privateEnv.MAIL_REPLY_TO || undefined } : {}),
 		to: redirect || mail.to,
 		subject: redirect ? `[TEST → ${mail.to}] ${mail.subject}` : mail.subject
 	})

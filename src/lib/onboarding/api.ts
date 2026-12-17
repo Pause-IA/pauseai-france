@@ -23,12 +23,10 @@ async function envoyer(corps: Record<string, unknown>): Promise<Record<string, u
 }
 
 /**
- * Étape 1 : enregistre l’inscription (prénom, nom, e-mail, ville) dans
- * CiviCRM et Notion. `piege` est le champ anti-robots : rempli, le serveur
- * ignore l’envoi en silence, pour qu’un robot n’apprenne pas qu’il a été repéré.
- * Renvoie le jeton de l’inscription : il identifie la personne à l’étape 2,
- * pour la prise de rendez-vous (./rendezvous.ts) et dans le lien de l’e-mail
- * de bienvenue, sans redemander son nom ni son e-mail.
+ * Étape 1 : enregistre le contact (prénom, nom, e-mail, ville) dans CiviCRM.
+ * `piege` est le champ anti-robots : rempli, le serveur ignore l’envoi en
+ * silence, pour qu’un robot n’apprenne pas qu’il a été repéré. Renvoie le
+ * jeton de l’inscription, qui l’identifie à l’envoi final.
  */
 export async function inscrire(donnees: Inscription, piege = ''): Promise<string> {
 	const data = await envoyer({ ...donnees, etape: 1, website: piege })
@@ -36,26 +34,10 @@ export async function inscrire(donnees: Inscription, piege = ''): Promise<string
 }
 
 /**
- * Étape 2 : ajoute les précisions facultatives (téléphone, présentation…) à
- * l’inscription identifiée par `donnees.jeton`, puis le serveur envoie les
- * e-mails (bienvenue, et fiche au groupe local proche s’il y en a un).
+ * Envoi final, une fois le pseudo Discord donné ou sauté : le serveur écrit la
+ * ligne Notion complète (identifiée par `donnees.jeton`), puis envoie les
+ * e-mails (bienvenue, et fiche au groupe local ou à l’équipe d’accueil).
  */
-export async function enregistrerPrecisions(donnees: Inscription): Promise<void> {
+export async function terminer(donnees: Inscription): Promise<void> {
 	await envoyer({ ...donnees, etape: 2 })
-}
-
-export type ResultatDiscord = 'trouve' | 'introuvable'
-
-/**
- * Étape 3 : le serveur demande au bot Discord si le compte a rejoint le
- * serveur Pause IA (404 = introuvable), puis lui envoie un message privé.
- */
-export async function verifierDiscord(pseudo: string, jeton = ''): Promise<ResultatDiscord> {
-	try {
-		await envoyer({ etape: 3, jeton, discord: pseudo })
-		return 'trouve'
-	} catch (e) {
-		if ((e as { status?: number }).status === 404) return 'introuvable'
-		throw e
-	}
 }

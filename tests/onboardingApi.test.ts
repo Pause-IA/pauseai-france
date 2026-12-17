@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { enregistrerPrecisions, inscrire, verifierDiscord } from '../src/lib/onboarding/api'
+import { inscrire, terminer } from '../src/lib/onboarding/api'
 import type { Inscription } from '../src/lib/onboarding/parcours'
 
 // Le formulaire parle à /api/rejoindre, et affiche une erreur si rien n'est enregistré.
@@ -10,7 +10,7 @@ const ada: Inscription = {
 	telephone: '',
 	ville: { nom: 'Quimper' },
 	discordDeja: '',
-	appel: false,
+	groupeLocal: '',
 	referent: false,
 	presentation: ''
 }
@@ -36,33 +36,19 @@ describe('api.ts → /api/rejoindre', () => {
 		})
 	})
 
-	it('enregistrerPrecisions envoie l’étape 2 avec le jeton', async () => {
+	it('terminer envoie tout, pseudo Discord compris, à l’étape 2 avec le jeton', async () => {
 		const f = repondre(200, { ok: true })
-		await enregistrerPrecisions({ ...ada, jeton: 'j1' })
+		await terminer({ ...ada, discordPseudo: 'ada_l', jeton: 'j1' })
 		const [, init] = f.mock.calls[0] as unknown as [string, RequestInit]
-		expect(JSON.parse(String(init.body))).toMatchObject({ etape: 2, jeton: 'j1' })
+		expect(JSON.parse(String(init.body))).toMatchObject({
+			etape: 2,
+			jeton: 'j1',
+			discordPseudo: 'ada_l'
+		})
 	})
 
 	it('rien d’enregistré : l’erreur du serveur remonte au formulaire', async () => {
 		repondre(503, { ok: false, error: 'Merci de réessayer.' })
 		await expect(inscrire(ada)).rejects.toThrow('Merci de réessayer.')
-	})
-
-	it('verifierDiscord envoie l’étape 3 avec le jeton : trouvé', async () => {
-		const f = repondre(200, { ok: true, verifie: true })
-		expect(await verifierDiscord('camille_m', 'j1')).toBe('trouve')
-		const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit]
-		expect(url).toBe('/api/rejoindre')
-		expect(JSON.parse(String(init.body))).toEqual({ etape: 3, jeton: 'j1', discord: 'camille_m' })
-	})
-
-	it('verifierDiscord : 404 du serveur = introuvable', async () => {
-		repondre(404, { ok: false, error: 'Pseudo introuvable' })
-		expect(await verifierDiscord('inconnu', 'j1')).toBe('introuvable')
-	})
-
-	it('verifierDiscord : autre erreur du serveur = exception', async () => {
-		repondre(503, { ok: false, error: 'Merci de réessayer.' })
-		await expect(verifierDiscord('camille_m', 'j1')).rejects.toThrow('Merci de réessayer.')
 	})
 })

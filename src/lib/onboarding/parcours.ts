@@ -32,13 +32,19 @@ export interface Inscription {
 	telephone: string
 	ville: VilleChoisie | null
 	discordDeja: 'oui' | 'non' | ''
-	appel: boolean
+	/** « Souhaitez-vous rejoindre un groupe local ? » (écran 2). */
+	groupeLocal: 'oui' | 'non' | ''
 	referent: boolean
 	presentation: string
 	discordPseudo?: string
-	/** Renvoyé par l’inscription : identifie la personne (rendez-vous, liens des e-mails). */
+	/** Renvoyé par l’étape 1 : identifie l’inscription à l’envoi final. */
 	jeton?: string
 }
+
+/** Page de prise de rendez-vous avec l’équipe d’accueil (non listée). */
+export const PAGE_RENDEZ_VOUS = '/fr/rejoindre/rendez-vous'
+/** Adresse de l’équipe d’accueil. */
+export const ADRESSE_ACCUEIL = 'onboarding@pauseia.fr'
 
 /** Groupes proposés en premier dans le sélecteur : actifs, puis en création. */
 export const groupesProposes: LocalGroup[] = localGroups
@@ -83,11 +89,23 @@ export function normaliser(s: string): string {
 /** Ce qui va se passer ensuite, selon le cas (écran 3 et e-mail de bienvenue). */
 export type Suite = 'groupe' | 'accueil' | 'generique'
 
-export function suiteDe(i: Pick<Inscription, 'ville' | 'appel'>): Suite {
-	const g = i.ville?.groupe
-	if (g && !g.forming && g.email) return 'groupe'
-	if (i.appel) return 'accueil'
+/**
+ * `accueil` : la personne veut rejoindre un groupe local et il n’y a aucun
+ * groupe actif à DISTANCE_MAX_KM au plus ; l’écran 4 et l’e-mail proposent
+ * alors un rendez-vous avec l’équipe d’accueil.
+ */
+export function suiteDe(i: Pick<Inscription, 'ville' | 'groupeLocal'>): Suite {
+	if (groupeActif(i.ville)) return 'groupe'
+	if (i.groupeLocal === 'oui') return 'accueil'
 	return 'generique'
+}
+
+/** Le groupe actif (adresse connue) de la ville, ou voisin à DISTANCE_MAX_KM au plus. */
+export function groupeActif(v: VilleChoisie | null | undefined): LocalGroup | undefined {
+	const g = v?.groupe
+	return g && !g.forming && !g.inactif && g.email && (v.distanceKm ?? 0) <= DISTANCE_MAX_KM
+		? g
+		: undefined
 }
 
 /**

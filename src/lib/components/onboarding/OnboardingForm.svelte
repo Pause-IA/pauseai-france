@@ -6,7 +6,9 @@
 	 *   1. l’essentiel en trois lignes (prénom, nom, e-mail, ville) : à ce
 	 *      stade, l’inscription est enregistrée ;
 	 *   2. des précisions facultatives pour mieux accueillir la personne ;
-	 *   3. rejoindre le Discord et donner son nom d’utilisateur ;
+	 *   3. rejoindre le Discord et donner son nom d’utilisateur (non vérifié) ;
+	 *      l’envoi final part ici : une seule ligne Notion, complète, puis
+	 *      les e-mails ;
 	 *   4. bienvenue : ce qui va se passer ensuite, puis l’adhésion (facultative).
 	 *
 	 * Les échanges avec le serveur passent par $lib/onboarding/api.ts. Les
@@ -17,25 +19,19 @@
 	import { afterNavigate } from '$app/navigation'
 	import Button from '$components/Button.svelte'
 	import { Card, SectionTitle } from '$components/ui'
-	import PriseRendezVous from './PriseRendezVous.svelte'
 	import TutoVideo from './TutoVideo.svelte'
 	import VilleSelect from './VilleSelect.svelte'
-	import { enregistrerPrecisions, inscrire, verifierDiscord } from '$lib/onboarding/api'
+	import { inscrire, terminer } from '$lib/onboarding/api'
 	import {
 		ADHESION,
 		DISCORD,
+		PAGE_RENDEZ_VOUS,
 		PRESENTATION_MAX,
+		groupeActif,
 		groupeDe,
 		suiteDe,
 		type VilleChoisie
 	} from '$lib/onboarding/parcours'
-	import {
-		PAGE_RENDEZ_VOUS,
-		libelleHeure,
-		libelleJour,
-		type Mode,
-		type RendezVous
-	} from '$lib/onboarding/rendezvous'
 
 	/** Ancre du bloc : les liens « S’inscrire » de la page y mènent. */
 	export let id = 'inscription'
@@ -52,16 +48,12 @@
 	let telephone = ''
 	let ville: VilleChoisie | null = null
 	let discordDeja: 'oui' | 'non' | '' = ''
-	let appel = false
+	// Hypothèse à valider par Armand : la question de l’écran 2.
+	let groupeLocal: 'oui' | 'non' | '' = ''
 	let referent = false
 	let aideReferent = false // infobulle du rôle de référent·e
 	let presentation = ''
-	// Rendez-vous d’accueil, pris à l’étape 2 quand l’appel intéresse.
 	let jeton = ''
-	let modeRdv: Mode | null = null
-	let rdv: RendezVous | null = null
-	let rdvPlusTard = false
-	$: lienRdv = `${PAGE_RENDEZ_VOUS}${jeton ? `?jeton=${encodeURIComponent(jeton)}` : ''}`
 	let website = '' // champ piège anti-robots, comme sur /declaration
 
 	let etape: 1 | 2 | 3 | 4 = 1
@@ -141,7 +133,7 @@
 					telephone: '',
 					ville,
 					discordDeja: '',
-					appel: false,
+					groupeLocal: '',
 					referent: false,
 					presentation: ''
 				},
@@ -156,7 +148,7 @@
 		}
 	}
 
-	// ── Écran 2 : précisions facultatives ──
+	// ── Écran 2 : précisions facultatives (envoyées avec le pseudo, à l’écran 3) ──
 	async function completer() {
 		erreurGlobale = ''
 		erreurs = validerComplements()
@@ -165,21 +157,32 @@
 			racine?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
 			return
 		}
+		etape = 3
+		void montrer()
+	}
+
+	// ── Écran 3 : Discord, puis l’envoi final ──
+	let pseudo = ''
+
+	async function validerDiscord() {
+		erreurGlobale = ''
 		envoi = true
 		try {
-			await enregistrerPrecisions({
+			await terminer({
 				prenom,
 				nom,
 				email,
 				telephone,
 				ville,
 				discordDeja,
-				appel,
+				groupeLocal,
 				referent,
 				presentation,
+				// Facultatif et non vérifié : vide, l’étape est simplement sautée.
+				discordPseudo: pseudo.trim().replace(/^@+/, ''),
 				jeton
 			})
-			etape = 3
+			etape = 4
 			void montrer()
 		} catch {
 			erreurGlobale = 'Erreur de connexion, merci de réessayer.'
@@ -188,41 +191,10 @@
 		}
 	}
 
-	// ── Écran 3 : Discord ──
-	let pseudo = ''
-	let pseudoValide = ''
-	let verification = false
-	let erreurDiscord = ''
-
-	async function validerDiscord() {
-		erreurDiscord = ''
-		// Facultatif : sans nom, on passe à la suite sans vérification.
-		if (!pseudo.trim()) {
-			pseudoValide = ''
-			etape = 4
-			void montrer()
-			return
-		}
-		verification = true
-		try {
-			if ((await verifierDiscord(pseudo, jeton)) === 'trouve') {
-				pseudoValide = pseudo.trim().replace(/^@/, '')
-				etape = 4
-				void montrer()
-			} else {
-				erreurDiscord =
-					'Pseudo introuvable sur le serveur Discord Pause IA. Vérifiez l’orthographe ou rejoignez d’abord le serveur.'
-			}
-		} catch {
-			erreurDiscord = 'Erreur de connexion, merci de réessayer.'
-		} finally {
-			verification = false
-		}
-	}
-
 	// ── Écran 4 : la suite ──
-	$: suite = suiteDe({ ville, appel })
+	$: suite = suiteDe({ ville, groupeLocal })
 	$: groupe = ville?.groupe
+	$: actif = groupeActif(ville)
 
 	const ETAPES = ['Coordonnées', 'Précisions', 'Discord', 'Bienvenue']
 </script>
@@ -353,9 +325,7 @@
 
 			<form on:submit|preventDefault={completer} novalidate>
 				<div class="grille">
-					<!-- Pour un appel d’accueil, le numéro est demandé dans le bloc de
-					     rendez-vous (même valeur) : pas deux champs à l’écran. -->
-					<label hidden={appel && modeRdv === 'telephone' && !rdvPlusTard}>
+					<label>
 						<span>Téléphone</span>
 						<input
 							type="tel"
@@ -397,37 +367,19 @@
 						>
 					</label>
 
-					<label class="check large">
-						<input type="checkbox" bind:checked={appel} disabled={Boolean(rdv)} />
-						<span>Un appel ou une courte visio m’intéresse</span>
-					</label>
-					{#if appel || rdv}
-						<div class="large rendez-vous">
-							{#if rdvPlusTard && !rdv}
-								<p class="hint">
-									Le lien pour choisir votre créneau sera dans l’e-mail de bienvenue.
-									<button type="button" class="lien" on:click={() => (rdvPlusTard = false)}
-										>Choisir maintenant</button
-									>
-								</p>
-							{:else}
-								{#if !rdv}
-									<p class="intro-rdv">
-										30&nbsp;minutes avec un ou une bénévole de l’équipe d’accueil, pour faire
-										connaissance et voir ensemble par où commencer.
-									</p>
-								{/if}
-								<PriseRendezVous
-									{jeton}
-									bind:telephone
-									bind:mode={modeRdv}
-									bind:rdv
-									plusTard
-									on:plustard={() => (rdvPlusTard = true)}
-								/>
-							{/if}
+					<fieldset class="champ large">
+						<legend>Souhaitez-vous rejoindre un groupe local&nbsp;?</legend>
+						<div class="oui-non">
+							<label class="check">
+								<input type="radio" name="ob-groupe" value="oui" bind:group={groupeLocal} />
+								<span>Oui</span>
+							</label>
+							<label class="check">
+								<input type="radio" name="ob-groupe" value="non" bind:group={groupeLocal} />
+								<span>Non</span>
+							</label>
 						</div>
-					{/if}
+					</fieldset>
 					<!-- Le bouton d’aide est hors du <label> : le toucher ne coche pas la case. -->
 					<div class="check-aide">
 						<label class="check large">
@@ -457,12 +409,8 @@
 					</div>
 				</div>
 
-				{#if erreurGlobale}<p class="error" role="alert">{erreurGlobale}</p>{/if}
-
 				<div class="envoi">
-					<Button type="submit" disabled={envoi}>
-						{envoi ? 'Envoi…' : 'Continuer'}
-					</Button>
+					<Button type="submit">Continuer</Button>
 				</div>
 			</form>
 		{:else if etape === 3}
@@ -536,20 +484,17 @@
 								spellcheck="false"
 								maxlength="40"
 								placeholder="ex. : camille_m"
-								aria-invalid={Boolean(erreurDiscord)}
-								aria-describedby={erreurDiscord ? 'ob-err-discord' : 'ob-discord-aide'}
+								aria-describedby="ob-discord-aide"
 							/>
 							<small class="hint" id="ob-discord-aide">
 								Dans Discord, cliquez sur votre photo en bas à gauche. Votre nom d’utilisateur est
 								le petit texte sous votre nom.
 							</small>
 						</label>
-						{#if erreurDiscord}
-							<p class="error" id="ob-err-discord" role="alert">{erreurDiscord}</p>
-						{/if}
+						{#if erreurGlobale}<p class="error" role="alert">{erreurGlobale}</p>{/if}
 						<div class="envoi">
-							<Button type="submit" disabled={verification}>
-								{verification ? 'Vérification…' : 'Continuer'}
+							<Button type="submit" disabled={envoi}>
+								{envoi ? 'Envoi…' : pseudo.trim() ? 'Continuer' : 'Passer cette étape'}
 							</Button>
 						</div>
 					</form>
@@ -566,48 +511,35 @@
 			</p>
 
 			<div class="suite">
-				{#if suite === 'groupe' && groupe}
+				{#if suite === 'groupe' && actif}
 					<p>
-						<strong>Le groupe de {groupe.name} va vous écrire</strong> dans les prochains jours, à
+						<strong>Le groupe de {actif.name} va vous écrire</strong> dans les prochains jours, à
 						l’adresse {email.trim()}. Ses référents ont reçu votre présentation et vous proposeront
 						une première rencontre.
 					</p>
 				{:else if suite === 'accueil'}
 					<p>
-						{#if rdv}
-							<strong
-								>Votre appel d’accueil&nbsp;: {libelleJour(rdv.debut)} à {libelleHeure(rdv.debut)}
-								avec {rdv.membrePrenom}.</strong
-							>
-						{:else}
-							<strong>Choisissez le moment de votre appel d’accueil</strong>
-							<a href={lienRdv}>sur cette page</a>, ou plus tard grâce au lien de l’e-mail de
-							bienvenue.
-						{/if}
 						{#if groupe?.forming}
-							Un groupe est en création à {groupe.name}. Nous vous mettrons en contact avec ses
-							bénévoles.
+							Un groupe est en création à {groupe.name}, mais pas encore de groupe actif près de
+							chez vous.
 						{:else}
-							Il n’y a pas encore de groupe local à {ville?.nom}. Nous verrons ensemble ce que vous
-							pouvez faire près de chez vous.
+							Il n’y a pas encore de groupe local actif près de {ville?.nom}.
 						{/if}
+						Prenez 30&nbsp;minutes avec l’équipe d’accueil pour voir ensemble ce que vous pouvez faire
+						près de chez vous.
 					</p>
+					<div class="rdv">
+						<Button href={PAGE_RENDEZ_VOUS}>Prendre rendez-vous avec l’équipe d’accueil</Button>
+					</div>
 				{:else}
 					<p>
 						<strong>Vous allez recevoir un e-mail de bienvenue</strong> avec les premières étapes.
 						{#if groupe?.forming}
 							Un groupe est en création à {groupe.name}. Nous vous préviendrons quand il démarre.
-						{:else if !groupe}
-							Il n’y a pas encore de groupe local à {ville?.nom}. L’équipe d’accueil vous dira ce
-							que vous pouvez faire près de chez vous.
+						{:else if !actif}
+							Il n’y a pas encore de groupe local actif près de {ville?.nom}. Le Discord est le
+							meilleur endroit pour trouver une première action.
 						{/if}
-					</p>
-				{/if}
-				{#if suite !== 'accueil' && rdv}
-					<p>
-						Votre appel d’accueil&nbsp;: <strong
-							>{libelleJour(rdv.debut)} à {libelleHeure(rdv.debut)} avec {rdv.membrePrenom}</strong
-						>.
 					</p>
 				{/if}
 				{#if referent}
@@ -616,7 +548,7 @@
 					</p>
 				{/if}
 				<p>
-					{#if pseudoValide}
+					{#if pseudo.trim()}
 						En attendant, présentez-vous dans le salon <strong>#présentations</strong> du Discord.
 					{:else}
 						Pour nous donner votre nom Discord plus tard, répondez à l’e-mail de bienvenue.
@@ -963,39 +895,9 @@
 		font-weight: 600;
 	}
 
-	/* ── Écran 2 : rendez-vous d’accueil ── */
-	.rendez-vous {
-		display: grid;
-		gap: 0.6rem;
-		margin-block: -0.25rem 0.25rem;
-		min-inline-size: 0;
-	}
-
-	.intro-rdv,
-	.rendez-vous .hint {
-		margin: 0;
-	}
-
-	.intro-rdv {
-		color: var(--text-2);
-		font-size: 0.95rem;
-	}
-
-	.lien {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--text);
-		font: inherit;
-		font-weight: 600;
-		text-decoration: underline;
-		text-decoration-color: var(--brand);
-		text-underline-offset: 0.2em;
-		cursor: pointer;
-	}
-
-	label[hidden] {
-		display: none;
+	/* Écran 4 : le lien de rendez-vous, bien visible. */
+	.rdv {
+		margin: 1rem 0 1.25rem;
 	}
 
 	.depliable h3 {
