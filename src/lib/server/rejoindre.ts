@@ -8,7 +8,7 @@ import {
 	type MailApercu
 } from '$lib/onboarding/emails'
 import { trouverDepartement } from '$lib/departements'
-import { type Inscription, type VilleChoisie } from '$lib/onboarding/parcours'
+import { telephoneInvalide, type Inscription, type VilleChoisie } from '$lib/onboarding/parcours'
 import { callApi4, setGroups } from './declarationCivi'
 
 // Inscription des bénévoles (/api/rejoindre) : CiviCRM, Notion, e-mails.
@@ -61,6 +61,7 @@ export function lireInscription(body: Record<string, unknown>): Inscription | st
 	const telephone = texte(body.telephone, 30)
 	const presentation = texte(body.presentation, 1000)
 	if (telephone === null || presentation === null) return 'Précisions invalides.'
+	if (telephoneInvalide(telephone)) return 'Numéro de téléphone invalide.'
 	const pseudo = texte(body.discordPseudo, 100)
 	if (pseudo === null) return 'Nom d’utilisateur Discord invalide.'
 	const ouiNon = (v: unknown) => (v === 'oui' || v === 'non' ? v : '')
@@ -359,6 +360,19 @@ export async function ecrireNotion(f: Fiche): Promise<string> {
 	return String(page.id)
 }
 
+/** Complément de l'écran 4 : met à jour la seule colonne Téléphone de la ligne. */
+export async function ajouterTelephoneNotion(page: string, telephone: string): Promise<true> {
+	const base = privateEnv.NOTION_INSCRIPTIONS_DATABASE_ID ?? ''
+	const cle = privateEnv.NOTION_API_KEY_INSCRIPTIONS ?? ''
+	const schema = await notion(cle, `databases/${encodeURIComponent(base)}`)
+	const nom = COLONNES.telephone
+	const c = (schema.properties as Record<string, Colonne> | undefined)?.[nom]
+	const v = c && valeurNotion(c, telephone)
+	if (v === undefined) throw new Error(`colonne ${nom} absente ou d'un autre type`)
+	await notion(cle, `pages/${encodeURIComponent(page)}`, 'PATCH', { properties: { [nom]: v } })
+	return true
+}
+
 // ── E-mails ──
 
 /**
@@ -377,6 +391,8 @@ export interface Jeton {
 	c?: number
 	/** Empreinte de l'e-mail : le jeton ne vaut que pour cette adresse. */
 	h: string
+	/** ID de la ligne Notion, une fois créée (complément de l'écran 4). */
+	p?: string
 	/** Expiration (secondes depuis l'epoch). */
 	e: number
 }

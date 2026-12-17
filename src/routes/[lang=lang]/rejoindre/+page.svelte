@@ -173,7 +173,7 @@
 					href="https://www.helloasso.com/associations/pause-ia/adhesions/formulaire-d-adhesion-a-pause-ia"
 					>Adhérer à l’association</Button
 				>
-				<small class="engagement-note">Prix libre, minimum 24 €/an.</small>
+				<small class="engagement-note">Prix libre, déductible d'impôts à 66 %</small>
 			</div>
 
 			<div class="engagement-card">
@@ -245,6 +245,21 @@
 		display: flex;
 		flex-direction: column;
 		height: 100%;
+	}
+
+	/* « Autres façons de soutenir » : la note sous le bouton « Adhérer »
+	   décalait les deux boutons. Les cartes partagent les rangées de la
+	   grille (titre, texte, bouton, note) : les boutons sont sur la même ligne,
+	   en bas de leur rangée. Une seule colonne sur mobile : rien ne change. */
+	.engagement-options[aria-labelledby='autres-soutiens'] .engagement-card {
+		display: grid;
+		grid-row: span 4;
+		grid-template-rows: subgrid;
+		row-gap: 0;
+	}
+
+	.engagement-options[aria-labelledby='autres-soutiens'] .engagement-card :global(a) {
+		margin-top: auto;
 	}
 
 	.engagement-card:hover {

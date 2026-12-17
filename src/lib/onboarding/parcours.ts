@@ -41,6 +41,23 @@ export interface Inscription {
 	jeton?: string
 }
 
+/** Vrai si un numéro est saisi mais n’a pas 9 à 15 chiffres (vide : accepté). */
+export function telephoneInvalide(t: string): boolean {
+	const chiffres = t.replace(/\D/g, '')
+	return Boolean(t.trim()) && (chiffres.length < 9 || chiffres.length > 15)
+}
+
+/**
+ * Écran 4 : on redemande le téléphone (utile pour un rendez-vous par
+ * téléphone) seulement si le lien de rendez-vous s’affiche et qu’il n’a pas
+ * été donné à l’écran 2.
+ */
+export function demanderTelephone(
+	i: Pick<Inscription, 'ville' | 'groupeLocal' | 'telephone'>
+): boolean {
+	return suiteDe(i) === 'accueil' && !i.telephone.trim()
+}
+
 /** Page de prise de rendez-vous avec l’équipe d’accueil (non listée). */
 export const PAGE_RENDEZ_VOUS = '/fr/rejoindre/rendez-vous'
 /** Adresse de l’équipe d’accueil. */

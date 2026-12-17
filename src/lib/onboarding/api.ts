@@ -37,7 +37,17 @@ export async function inscrire(donnees: Inscription, piege = ''): Promise<string
  * Envoi final, une fois le pseudo Discord donné ou sauté : le serveur écrit la
  * ligne Notion complète (identifiée par `donnees.jeton`), puis envoie les
  * e-mails (bienvenue, et fiche au groupe local ou à l’équipe d’accueil).
+ * Renvoie le jeton qui désigne cette ligne, pour `ajouterTelephone`.
  */
-export async function terminer(donnees: Inscription): Promise<void> {
-	await envoyer({ ...donnees, etape: 2 })
+export async function terminer(donnees: Inscription): Promise<string> {
+	const data = await envoyer({ ...donnees, etape: 2 })
+	return typeof data.jeton === 'string' ? data.jeton : ''
+}
+
+/**
+ * Écran 4 : ajoute le téléphone à la ligne Notion de l’inscription (colonne
+ * Téléphone seule, aucun e-mail). Le numéro part dans le corps, jamais dans l’URL.
+ */
+export async function ajouterTelephone(jeton: string, telephone: string): Promise<void> {
+	await envoyer({ etape: 3, jeton, telephone })
 }

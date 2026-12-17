@@ -392,3 +392,46 @@ describe('e-mails : routage de la fiche', () => {
 		expect(fiche().to).toBe('onboarding@pauseia.fr')
 	})
 })
+
+describe('écran 4 : téléphone ajouté après coup', () => {
+	async function final(precisionsSansTel = { ...precisions, telephone: '' }) {
+		const jeton = await inscrire()
+		const r = await post({ ...etape1, ...precisionsSansTel, etape: 2, jeton })
+		expect(r.status).toBe(200)
+		return String(r.body.jeton)
+	}
+
+	it('met à jour la seule colonne Téléphone de la ligne créée, sans e-mail', async () => {
+		const jeton = await final()
+		notionCalls = []
+		mail.sent = []
+		const r = await post({ etape: 3, jeton, telephone: '06 98 76 54 32' })
+		expect(r.status).toBe(200)
+		const maj = notionCalls.filter((c) => c.method !== 'GET')
+		expect(maj).toHaveLength(1)
+		expect(maj[0]).toMatchObject({
+			method: 'PATCH',
+			path: 'pages/page-1',
+			auth: 'Bearer cle-inscriptions',
+			body: { properties: { Téléphone: { phone_number: '06 98 76 54 32' } } }
+		})
+		expect(mail.sent).toHaveLength(0)
+	})
+
+	it('numéro invalide refusé, vide accepté sans appel, jeton faux refusé', async () => {
+		const jeton = await final()
+		notionCalls = []
+		expect((await post({ etape: 3, jeton, telephone: '06 12' })).status).toBe(400)
+		expect((await post({ etape: 3, jeton, telephone: '' })).status).toBe(200)
+		expect((await post({ etape: 3, jeton: 'faux.jeton', telephone: '0612345678' })).status).toBe(
+			400
+		)
+		expect(notionCalls).toHaveLength(0)
+	})
+
+	it('le téléphone de l’écran 2 suit la même validation', async () => {
+		const jeton = await inscrire()
+		const r = await post({ ...etape1, ...precisions, telephone: '12', etape: 2, jeton })
+		expect(r.status).toBe(400)
+	})
+})

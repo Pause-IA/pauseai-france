@@ -21,15 +21,17 @@
 	import { Card, SectionTitle } from '$components/ui'
 	import TutoVideo from './TutoVideo.svelte'
 	import VilleSelect from './VilleSelect.svelte'
-	import { inscrire, terminer } from '$lib/onboarding/api'
+	import { ajouterTelephone, inscrire, terminer } from '$lib/onboarding/api'
 	import {
 		ADHESION,
 		DISCORD,
 		PAGE_RENDEZ_VOUS,
 		PRESENTATION_MAX,
+		demanderTelephone,
 		groupeActif,
 		groupeDe,
 		suiteDe,
+		telephoneInvalide,
 		type VilleChoisie
 	} from '$lib/onboarding/parcours'
 
@@ -85,9 +87,7 @@
 	/** Étape 2 : tout est facultatif, seul un numéro saisi doit être plausible. */
 	function validerComplements(): Record<string, string> {
 		const e: Record<string, string> = {}
-		const chiffres = telephone.replace(/\D/g, '')
-		if (telephone.trim() && (chiffres.length < 9 || chiffres.length > 15))
-			e.telephone = 'Ce numéro ne semble pas complet.'
+		if (telephoneInvalide(telephone)) e.telephone = 'Ce numéro ne semble pas complet.'
 		return e
 	}
 
@@ -168,7 +168,7 @@
 		erreurGlobale = ''
 		envoi = true
 		try {
-			await terminer({
+			jetonFinal = await terminer({
 				prenom,
 				nom,
 				email,
@@ -192,7 +192,30 @@
 	}
 
 	// ── Écran 4 : la suite ──
+	let jetonFinal = ''
+	// Téléphone facultatif, redemandé près du lien de rendez-vous s’il manque.
+	let telRdv = ''
+	let telRdvErreur = ''
+	let telRdvEnvoi = false
+	let telRdvFait = false
+
+	async function enregistrerTelephone() {
+		telRdvFait = false
+		telRdvErreur = telephoneInvalide(telRdv) ? 'Ce numéro ne semble pas complet.' : ''
+		if (telRdvErreur || !telRdv.trim()) return
+		telRdvEnvoi = true
+		try {
+			await ajouterTelephone(jetonFinal, telRdv)
+			telRdvFait = true
+		} catch {
+			telRdvErreur = 'Erreur de connexion, merci de réessayer.'
+		} finally {
+			telRdvEnvoi = false
+		}
+	}
+
 	$: suite = suiteDe({ ville, groupeLocal })
+	$: telADemander = demanderTelephone({ ville, groupeLocal, telephone })
 	$: groupe = ville?.groupe
 	$: actif = groupeActif(ville)
 
@@ -528,6 +551,30 @@
 						Prenez 30&nbsp;minutes avec l’équipe d’accueil pour voir ensemble ce que vous pouvez faire
 						près de chez vous.
 					</p>
+					{#if telADemander}
+						<form class="tel-rdv" on:submit|preventDefault={enregistrerTelephone} novalidate>
+							<label>
+								<span>Téléphone (facultatif)</span>
+								<input
+									type="tel"
+									bind:value={telRdv}
+									on:input={() => (telRdvFait = false)}
+									autocomplete="tel"
+									maxlength="20"
+									aria-invalid={Boolean(telRdvErreur)}
+									aria-describedby="ob-tel-rdv-aide{telRdvErreur ? ' ob-tel-rdv-err' : ''}"
+								/>
+								<small class="hint" id="ob-tel-rdv-aide">
+									Utile si l’appel se fait par téléphone.
+								</small>
+								{#if telRdvErreur}<small class="err" id="ob-tel-rdv-err">{telRdvErreur}</small>{/if}
+							</label>
+							<Button type="submit" alt disabled={telRdvEnvoi || !telRdv.trim()}>
+								{telRdvEnvoi ? 'Envoi…' : 'Enregistrer'}
+							</Button>
+							{#if telRdvFait}<p class="hint" role="status">Numéro enregistré.</p>{/if}
+						</form>
+					{/if}
 					<div class="rdv">
 						<Button href={PAGE_RENDEZ_VOUS}>Prendre rendez-vous avec l’équipe d’accueil</Button>
 					</div>
@@ -898,6 +945,24 @@
 	/* Écran 4 : le lien de rendez-vous, bien visible. */
 	.rdv {
 		margin: 1rem 0 1.25rem;
+	}
+
+	/* Écran 4 : téléphone facultatif, juste au-dessus du lien de rendez-vous. */
+	.tel-rdv {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 0.5rem 0.75rem;
+		margin: 1rem 0 0;
+	}
+
+	.tel-rdv label {
+		flex: 0 1 18rem;
+	}
+
+	.tel-rdv p {
+		flex-basis: 100%;
+		margin: 0;
 	}
 
 	.depliable h3 {

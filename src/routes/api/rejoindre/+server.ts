@@ -2,7 +2,9 @@ import { json, type RequestHandler } from '@sveltejs/kit'
 import { randomUUID } from 'node:crypto'
 
 import { isMailConfigured, sendMail } from '$lib/server/mailer'
+import { telephoneInvalide } from '$lib/onboarding/parcours'
 import {
+	ajouterTelephoneNotion,
 	civiConfigure,
 	creerJeton,
 	ecrireNotion,
@@ -25,6 +27,9 @@ import {
  * Discord donné ou sauté. Une seule écriture Notion, la ligne complète : sa
  * création déclenche l'automatisation qui poste dans Discord #bienvenue
  * (/api/bienvenue-groupe-local). Puis les e-mails. Le pseudo n'est pas vérifié.
+ * Renvoie un nouveau jeton qui porte l'ID de la ligne Notion.
+ * Étape 3 (`etape: 3`, avec ce jeton) : complément de l'écran 4, le téléphone
+ * seul, écrit dans la colonne Téléphone de la ligne. Aucun e-mail.
  *
  * Chaque service peut tomber seul : les autres sont tentés quand même et
  * l'échec est journalisé. Un service non configuré est sauté (avertissement).
@@ -64,6 +69,21 @@ export const POST: RequestHandler = async ({ request }) => {
 	// Pot de miel : succès apparent, pour qu'un robot n'apprenne pas qu'il est repéré.
 	if (body.etape === 1 && body.website) return json({ ok: true, jeton: randomUUID() })
 
+	if (body.etape === 3) {
+		const j = lireJeton(body.jeton)
+		if (!j) return json({ ok: false, error: JETON_INVALIDE }, { status: 400 })
+		const tel = typeof body.telephone === 'string' ? body.telephone.trim() : null
+		if (tel === null || tel.length > 30 || telephoneInvalide(tel)) {
+			return json({ ok: false, error: 'Numéro de téléphone invalide.' }, { status: 400 })
+		}
+		// Sans ligne Notion (base non configurée ou en échec à l'envoi final), rien à compléter.
+		if (!tel || !j.p || !notionConfigure()) return json({ ok: true })
+		const page = j.p
+		if (await tenter('Notion (téléphone)', () => ajouterTelephoneNotion(page, tel))) {
+			return json({ ok: true })
+		}
+		return json({ ok: false, error: ERREUR }, { status: 503 })
+	}
 	if (body.etape !== 1 && body.etape !== 2) {
 		return json({ ok: false, error: 'Requête invalide.' }, { status: 400 })
 	}
@@ -87,9 +107,11 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (!jeton) return json({ ok: true, jeton: creerJeton({ c, h: empreinte(i.email) }) })
 
 	// Envoi final : la ligne Notion complète, puis les e-mails.
+	let p: string | undefined
 	if (notionConfigure()) {
 		tentes++
-		if (await tenter('Notion', async () => ecrireNotion(await ficheDe(i)))) reussis++
+		p = await tenter('Notion', async () => ecrireNotion(await ficheDe(i)))
+		if (p) reussis++
 	}
 	if (!isMailConfigured()) {
 		console.error('[rejoindre] SMTP non configuré : e-mails non envoyés')
@@ -100,5 +122,5 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 	}
 	if (tentes && !reussis) return json({ ok: false, error: ERREUR }, { status: 503 })
-	return json({ ok: true })
+	return json({ ok: true, jeton: creerJeton({ c, h: jeton.h, ...(p ? { p } : {}) }) })
 }

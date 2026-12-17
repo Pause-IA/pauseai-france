@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { LocalGroup } from '../src/lib/data/local-groups'
 import {
 	DISTANCE_MAX_KM,
+	demanderTelephone,
 	distanceKm,
 	groupeDe,
 	groupeProche,
@@ -94,5 +95,20 @@ describe('groupe actif voisin (≤ 35 km)', () => {
 			centre: { coordinates: [2.4416, 44.9281] }
 		})
 		expect(ville).toEqual({ nom: 'Aurillac', departement: '15' })
+	})
+})
+
+describe('écran 4 : champ téléphone près du lien de rendez-vous', () => {
+	const aurillac = { nom: 'Aurillac' }
+	it('affiché seulement si le rendez-vous est proposé et le numéro manque', () => {
+		expect(demanderTelephone({ ville: aurillac, groupeLocal: 'oui', telephone: '' })).toBe(true)
+		expect(
+			demanderTelephone({ ville: aurillac, groupeLocal: 'oui', telephone: '0612345678' })
+		).toBe(false)
+		expect(demanderTelephone({ ville: aurillac, groupeLocal: 'non', telephone: '' })).toBe(false)
+		const lyon = groupeDe('Lyon')
+		expect(
+			demanderTelephone({ ville: { nom: 'Lyon', groupe: lyon }, groupeLocal: 'oui', telephone: '' })
+		).toBe(suiteDe({ ville: { nom: 'Lyon', groupe: lyon }, groupeLocal: 'oui' }) === 'accueil')
 	})
 })
