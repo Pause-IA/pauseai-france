@@ -278,10 +278,12 @@
 										{ ...choisi, calendly: choisi.calendly },
 										{ prenom, nom, email, telephone }
 									)}
-									target="_blank">Réserver avec {choisi.prenom}</Button
+									target="_blank">Réserver</Button
 								>
 							</p>
-							<p class="consigne">La réservation se termine sur Calendly.</p>
+							<p class="consigne">
+								La réservation avec {choisi.prenom} se termine sur Calendly.
+							</p>
 						{:else}
 							<form class="resa" on:submit|preventDefault={confirmer}>
 								{#if connu}
