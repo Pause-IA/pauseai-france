@@ -67,8 +67,8 @@ Je souhaiterais échanger avec vous au sujet du risque de perte de contrôle de 
 
 	<p>Les ressources sont classées par thème. Chaque entrée renvoie à sa source.</p>
 	<p class="note-langue">
-		Sauf mention contraire, ces ressources sont en anglais : c’est la langue de la quasi-totalité
-		des travaux de référence sur le sujet.
+		Chaque entrée dit ce qu’il faut en retenir : de quoi décider lesquelles valent votre temps sans
+		les ouvrir. Les ressources en français apparaissent en premier, et la langue est indiquée.
 	</p>
 
 	{#each references as groupe (groupe.id)}
@@ -77,10 +77,13 @@ Je souhaiterais échanger avec vous au sujet du risque de perte de contrôle de 
 			<LinkGrid min="20rem">
 				{#each groupe.references as r (r.url)}
 					<LinkCard href={r.url} title={r.titre}>
-						{r.meta}
-						{#if r.francais}
-							<span class="langue"><Badge variant="outline" size="sm">En français</Badge></span>
-						{/if}
+						<span class="meta">{r.meta}</span>
+						<span class="resume">{r.resume}</span>
+						<span class="langue">
+							<Badge variant={r.francais ? 'outline' : 'neutral'} size="sm">
+								{r.francais ? 'En français' : 'En anglais'}
+							</Badge>
+						</span>
 					</LinkCard>
 				{/each}
 			</LinkGrid>
@@ -133,7 +136,21 @@ Je souhaiterais échanger avec vous au sujet du risque de perte de contrôle de 
 		color: var(--text-2);
 	}
 
-	/* La pastille est posée sous la phrase de la carte, pas à côté du titre :
+	/* Le résumé d'abord, la provenance ensuite : un élu qui survole lit ce
+	   qu'il y a à retenir, et ne vérifie l'auteur et la date que si le sujet
+	   l'arrête. */
+	.meta {
+		display: block;
+		margin-bottom: 0.4rem;
+		font-size: 0.8rem;
+		color: var(--text-2);
+	}
+
+	.resume {
+		display: block;
+	}
+
+	/* La pastille est posée sous le texte de la carte, pas à côté du titre :
 	   un titre de référence tient souvent sur deux lignes, et la pastille
 	   collée à sa fin se retrouvait seule sur la troisième. */
 	.langue {
