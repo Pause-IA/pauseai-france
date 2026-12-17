@@ -30,6 +30,11 @@ export interface MailApercu {
 	html: string
 }
 
+/* « de Angers » se lit mal : on élide devant une voyelle, et devant le h des
+   villes où il est muet (Hyères, Honfleur). Les quelques villes à h aspiré
+   (Le Havre s'écrit « du Havre » de toute façon) ne passent pas par ici. */
+const deVille = (nom: string) => (/^[aeiouyàâäéèêëîïôöùûüh]/i.test(nom) ? `d’${nom}` : `de ${nom}`)
+
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 const P = 'margin:0 0 15px;line-height:1.6;color:#555555;font-size:15px;'
@@ -88,7 +93,7 @@ export const LIEN_RENDEZ_VOUS = `https://pauseia.fr${PAGE_RENDEZ_VOUS}`
 function phraseSuite(i: Inscription): string {
 	const g = groupeActif(i.ville)
 	if (g) {
-		return `Le groupe local de ${g.name} a reçu votre présentation : ses référents vont vous écrire dans les prochains jours pour vous proposer une première rencontre.`
+		return `Le groupe local ${deVille(g.name)} a reçu votre présentation : ses référents vont vous écrire dans les prochains jours pour vous proposer une première rencontre.`
 	}
 	if (suiteDe(i) === 'accueil') {
 		return `Il n’y a pas encore de groupe local actif près de ${i.ville?.nom ?? 'chez vous'} : l’équipe d’accueil vous propose un appel ou une courte visio de 30 minutes pour voir ensemble ce que vous pouvez faire. Choisissez le moment qui vous arrange avec le lien ci-dessous.`
@@ -157,7 +162,7 @@ export function mailBienvenue(i: Inscription): MailApercu {
 // ── 2. À la personne inscrite, intéressée pour être référente (PROPOSITION) ──
 export function mailBienvenueReferent(i: Inscription): MailApercu {
 	const lieu = i.ville?.groupe
-		? `du groupe local de ${i.ville.groupe.name}`
+		? `du groupe local ${deVille(i.ville.groupe.name)}`
 		: 'de votre groupe local'
 	const subject = `Bienvenue chez Pause IA, ${i.prenom} : merci de vouloir animer votre groupe local`
 	const intro = `Merci pour votre inscription comme bénévole, et merci tout particulièrement d’être prêt·e à devenir référent·e ${lieu}.`
@@ -212,10 +217,6 @@ function fiche(i: Inscription): { html: string; text: string[] } {
 			i.ville ? `${i.ville.nom}${i.ville.departement ? ` (${i.ville.departement})` : ''}` : '—'
 		],
 		['Discord', i.discordPseudo ? i.discordPseudo : 'non renseigné'],
-		[
-			'Souhaite rejoindre un groupe local',
-			i.groupeLocal === 'oui' ? 'oui' : i.groupeLocal === 'non' ? 'non' : '—'
-		],
 		['Intéressé·e pour être référent·e', i.referent ? 'oui' : 'non']
 	]
 	const html = `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">
@@ -243,10 +244,10 @@ export function mailGroupe(i: Inscription): MailApercu {
 	)
 	const ville = i.ville?.nom ?? ''
 	const subject = g
-		? `Nouvelle inscription au groupe local de ${g.name} : ${i.prenom} ${i.nom}`
+		? `Nouvelle inscription au groupe local ${deVille(g.name)} : ${i.prenom} ${i.nom}`
 		: `Nouvelle inscription bénévole (${ville}, sans groupe local) : ${i.prenom} ${i.nom}`
 	const phrase = g
-		? `${i.prenom} ${i.nom} souhaite rejoindre le groupe local de ${g.name}.`
+		? `${i.prenom} ${i.nom} souhaite rejoindre le groupe local ${deVille(g.name)}.`
 		: `${i.prenom} ${i.nom} vient de s’inscrire comme bénévole (${ville}). Il n’y a pas de groupe local actif à 35 km ou moins.`
 	const f = fiche(i)
 	const html = gabarit(

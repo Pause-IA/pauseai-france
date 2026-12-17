@@ -51,7 +51,11 @@
 	let ville: VilleChoisie | null = null
 	let discordDeja: 'oui' | 'non' | '' = ''
 	// Hypothèse à valider par Armand : la question de l’écran 2.
-	let groupeLocal: 'oui' | 'non' | '' = 'oui'
+	/* La question « voulez-vous rencontrer votre groupe local ? » a été retirée :
+	   quelqu'un qui donne son nom, sa ville et une présentation veut être
+	   contacté, et chaque question de plus fait perdre des gens. L'écran 2 dit
+	   maintenant ce qui va se passer au lieu de le demander. */
+	const groupeLocal = 'oui' as const
 	let referent = false
 	let aideReferent = false // infobulle du rôle de référent·e
 	let presentation = ''
@@ -419,25 +423,11 @@
 						>
 					</label>
 
-					<fieldset class="champ large">
-						<legend>
-							Souhaitez-vous être mis en relation avec les bénévoles près de chez vous&nbsp;?
-						</legend>
-						<p class="hint">
-							Nous transmettons vos coordonnées au groupe local de votre ville, qui vous écrit. S'il
-							n'y en a pas encore, l'équipe d'accueil vous recontacte.
-						</p>
-						<div class="oui-non">
-							<label class="check">
-								<input type="radio" name="ob-groupe" value="oui" bind:group={groupeLocal} />
-								<span>Oui</span>
-							</label>
-							<label class="check">
-								<input type="radio" name="ob-groupe" value="non" bind:group={groupeLocal} />
-								<span>Non</span>
-							</label>
-						</div>
-					</fieldset>
+					<p class="champ large hint suite-contact">
+						Vos coordonnées sont transmises aux bénévoles de votre ville, qui vous écrivent. S'il
+						n'y a pas encore de groupe chez vous, c'est l'équipe d'accueil qui vous recontacte.
+					</p>
+
 					<!-- Le bouton d’aide est hors du <label> : le toucher ne coche rien. -->
 					<fieldset class="champ large question-aide">
 						<legend>Souhaitez-vous devenir référent·e d’un groupe local&nbsp;?</legend>
