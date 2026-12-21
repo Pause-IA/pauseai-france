@@ -14,3 +14,5 @@ vite.config.ts.timestamp-*
 .typographyChanges.json
 # Token du job de mise à jour des élus (serveur)
 .elus.env
+# Verrous de rendez-vous hors Netlify (src/lib/server/verrous.ts)
+/.rendez-vous

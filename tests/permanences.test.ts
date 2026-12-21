@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const env = vi.hoisted(() => ({}) as Record<string, string | undefined>)
@@ -241,6 +244,8 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		})
 		mail.sent = []
 		mail.echoue.clear()
+		// Verrous de créneaux : repli fichier, un dossier neuf par test.
+		env.RDV_VERROUS_DIR = mkdtempSync(join(tmpdir(), 'rdv-test-'))
 		installerFetch()
 		vi.spyOn(console, 'info').mockImplementation(() => undefined)
 	})
@@ -248,6 +253,7 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		vi.unstubAllGlobals()
 		vi.restoreAllMocks()
 		delete env.CALENDLY_TOKENS
+		rmSync(env.RDV_VERROUS_DIR ?? '', { recursive: true, force: true })
 	})
 
 	async function creneaux() {
@@ -359,7 +365,7 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		expect(apres.filter((x) => x.prenom === 'Clémence').length).toBeGreaterThan(0)
 	})
 
-	it('doublons : même personne refusée (mécanisme existant) ; Calendly dit « pris » : 409 sans e-mail', async () => {
+	it('doublons : même créneau refusé (verrou) ; Calendly dit « pris » : 409 sans e-mail', async () => {
 		const { c, reserver } = await creneaux()
 		expect(await reserver(demandeDe(c[0]), NOW)).toMatchObject({ ok: true })
 		expect(await reserver(demandeDe(c[0], { email: 'ADA@example.org' }), NOW)).toMatchObject({
@@ -378,6 +384,41 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 			ok: false,
 			status: 409
 		})
+		expect(mail.sent).toHaveLength(2)
+	})
+
+	it('sans jeton : créneau pris par un visiteur → 409 sans e-mail pour le second, et retiré de la liste', async () => {
+		delete env.CALENDLY_TOKENS
+		const { c, reserver, creneauxDisponibles } = await creneaux()
+		const [r1, r2] = c.filter((x) => x.prenom === 'Romain')
+		expect(await reserver(demandeDe(r1), NOW)).toMatchObject({ ok: true })
+		expect(await reserver(demandeDe(r1, { email: 'bob@example.org' }), NOW)).toMatchObject({
+			ok: false,
+			status: 409
+		})
+		expect(mail.sent).toHaveLength(2)
+		// Autre instance (modules rechargés) : le verrou tient toujours.
+		const autre = await serveur()
+		const apres = (await autre.creneauxDisponibles(NOW)).creneaux
+		expect(apres.some((x) => x.debut === r1.debut && x.membre === r1.membre)).toBe(false)
+		expect(apres.some((x) => x.debut === r2.debut && x.membre === r2.membre)).toBe(true)
+		expect(await creneauxDisponibles(NOW)).toEqual({ creneaux: apres })
+		// Créneau différent : accepté.
+		expect(await autre.reserver(demandeDe(r2, { email: 'bob@example.org' }), NOW)).toMatchObject({
+			ok: true
+		})
+		expect(mail.sent).toHaveLength(4)
+	})
+
+	it('verrou : deux réservations simultanées du même créneau, une seule passe', async () => {
+		delete env.CALENDLY_TOKENS
+		const { c, reserver } = await creneaux()
+		const r = de(c, 'Romain')
+		const res = await Promise.all([
+			reserver(demandeDe(r), NOW),
+			reserver(demandeDe(r, { email: 'bob@example.org' }), NOW)
+		])
+		expect(res.map((x) => x.status).sort()).toEqual([200, 409])
 		expect(mail.sent).toHaveLength(2)
 	})
 
@@ -407,6 +448,9 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 			status: 502
 		})
 		expect(mail.sent).toHaveLength(0)
+		// Réservation ratée : le créneau est rendu.
+		mail.echoue.clear()
+		expect(await reserver(demandeDe(de(c, 'Romain')), NOW)).toMatchObject({ ok: true })
 	})
 
 	it('pot de miel ou entrée invalide : ni e-mail ni réservation', async () => {

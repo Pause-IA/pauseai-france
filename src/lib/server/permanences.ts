@@ -20,6 +20,7 @@ import {
 	type Permanence
 } from '$lib/onboarding/permanences'
 import { sendMail } from '$lib/server/mailer'
+import { liberer, prendre, prises } from '$lib/server/verrous'
 
 // Lecture des bases Notion « BDD - Permanences onboarding PauseIA » et
 // « BDD - Contributeurs » pour la page de rendez-vous. Lecture seule, avec la
@@ -31,6 +32,8 @@ import { sendMail } from '$lib/server/mailer'
 // qui est un contributeur actif avec un « Email ». Réserver = un e-mail au
 // membre (fiche équipe, réponse au visiteur) et un au visiteur (réponse au
 // membre, invitation .ics).
+// Un créneau réservé est verrouillé (verrous.ts, Netlify Blobs) : retiré de la
+// liste, et toute autre réservation du même créneau reçoit 409.
 //
 // Calendly, facultatif : un membre peut mettre son jeton personnel (Personal
 // Access Token) dans CALENDLY_TOKENS, JSON {"email": "jeton"}. Le site
@@ -180,12 +183,6 @@ interface Agenda {
 const agendas = new Map<string, Agenda>()
 /** Membres ayant atteint la limite Calendly du jour → fin du jour de Paris. */
 const satures = new Map<string, number>()
-// ponytail: mémoire du processus (perdue au redémarrage, non partagée entre
-// fonctions Netlify) : n'arrête que le double envoi d'une même personne sur
-// une même instance. Avec un jeton, Calendly refuse en plus un 2e invité sur
-// un créneau 1:1 ; sans jeton, rien n'empêche deux personnes de prendre le
-// même créneau (le membre le voit à ses deux e-mails).
-const reservees = new Set<string>()
 
 /** Le type de rendez-vous du membre : slug de son lien Contributeurs, sinon 30 min, sinon le premier. */
 async function typeRdv(jeton: string, lien: string): Promise<TypeRdv> {
@@ -307,7 +304,12 @@ export async function creneauxDisponibles(
 ): Promise<{ creneaux: Creneau[]; vide?: Vide }> {
 	try {
 		const e = await preparer(now)
-		const libres = await filtrer(e, now)
+		// Store illisible : liste complète ; la réservation revérifie le verrou.
+		const pris = await prises().catch((err: unknown) => {
+			console.error('[rendez-vous] verrous illisibles :', err instanceof Error ? err.message : err)
+			return new Set<string>()
+		})
+		const libres = (await filtrer(e, now)).filter(({ o }) => !pris.has(cleDe(o)))
 		const creneaux = libres.map(({ o }) => ({
 			debut: o.debut,
 			prenom: o.prenom,
@@ -348,6 +350,9 @@ function choisirLieu(lieux: Lieu[] | null | undefined, parTelephone: boolean, te
 	}
 	return { kind: l.kind, location: l.location ?? '' } // physical, custom : fixé par l'hôte
 }
+
+/** Clé du verrou d'un créneau (voir verrous.ts). */
+const cleDe = (o: Occurrence) => `${o.email}|${o.debut}`
 
 export type Reservation =
 	| { status: number; ok: true; prenom: string; debut: string }
@@ -446,16 +451,17 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 	) {
 		return echec(400, 'Merci de vérifier votre prénom, votre e-mail et votre numéro.')
 	}
+	let verrou = ''
 	try {
 		const e = await preparer(now)
 		const iso = new Date(debut).toISOString()
 		const cible = e.occ.find((o) => o.debut === iso && empreinte(o.email) === membre)
 		if (!cible) return PRIS
 		if (cible.telephone && !telephone) return TELEPHONE
-		const cle = `${email.toLowerCase()}|${cible.debut}`
-		if (reservees.has(cle)) {
-			return echec(409, 'Vous avez déjà réservé ce créneau : vérifiez vos e-mails.')
-		}
+		// Verrou partagé AVANT Calendly et les e-mails : un seul visiteur par créneau.
+		// Gardé si Calendly dit « pris » (le créneau l'est bien), rendu si on échoue.
+		if (!(await prendre(cleDe(cible), { prenom, le: now.toISOString() }))) return PRIS
+		verrou = cleDe(cible)
 		const jeton = jetonActif(e, cible.email, now)
 		const cal = jeton
 			? await reserverCalendly(e, cible, jeton, { prenom, nom, email, telephone }, now)
@@ -488,13 +494,13 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 				err instanceof Error ? err.message : err
 			)
 		}
-		reservees.add(cle)
 		return { status: 200, ok: true, prenom: cible.prenom, debut: cible.debut }
 	} catch (err) {
 		console.error(
 			'[rendez-vous] réservation impossible :',
 			err instanceof Error ? err.message : err
 		)
+		if (verrou) await liberer(verrou).catch(() => undefined)
 	}
 	return echec(
 		502,
