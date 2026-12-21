@@ -238,7 +238,13 @@
 		try {
 			sessionStorage.setItem(
 				'pauseia-rdv',
-				JSON.stringify({ prenom, nom, email, telephone: telephone || telRdv })
+				JSON.stringify({
+					prenom,
+					nom,
+					email,
+					telephone: telephone || telRdv,
+					ville: ville?.nom ?? ''
+				})
 			)
 		} catch {
 			// Stockage indisponible : la page de rendez-vous demandera les informations.

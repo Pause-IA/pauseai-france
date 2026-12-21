@@ -2,13 +2,13 @@ import { json, type RequestHandler } from '@sveltejs/kit'
 import { autoriser } from '$lib/server/debit'
 import { reserver } from '$lib/server/permanences'
 
-/* Chaque réservation écrit dans le Calendly d'un bénévole et lui envoie une
-   invitation : cinq tentatives par quart d'heure suffisent largement. */
+/* Chaque réservation envoie deux e-mails (et écrit dans le Calendly du
+   bénévole s'il a un jeton) : cinq tentatives par quart d'heure suffisent largement. */
 const LIMITE = { max: 5, fenetreMs: 15 * 60 * 1000 }
 
 /**
- * Réservation d'un créneau de /fr/rejoindre/rendez-vous dans le Calendly du
- * membre (voir reserver) : { debut, membre, prenom, nom, email, telephone, website }.
+ * Réservation d'un créneau de /fr/rejoindre/rendez-vous (voir reserver) :
+ * { debut, membre, prenom, nom, email, telephone, ville, website }.
  */
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	/* SvelteKit fournit toujours l'adresse en service ; elle manque seulement

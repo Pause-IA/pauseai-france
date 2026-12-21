@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto'
 import { env as privateEnv } from '$env/dynamic/private'
+import {
+	invitationRdv,
+	mailRdvMembre,
+	mailRdvVisiteur,
+	type RendezVous
+} from '$lib/onboarding/emails'
 import { ADRESSE_ACCUEIL, telephoneInvalide } from '$lib/onboarding/parcours'
 import {
 	depuisHeureParis,
@@ -7,11 +13,13 @@ import {
 	HORIZON_JOURS,
 	jourParis,
 	occurrences,
+	parEmail,
 	type Contributeur,
 	type Creneau,
 	type Occurrence,
 	type Permanence
 } from '$lib/onboarding/permanences'
+import { sendMail } from '$lib/server/mailer'
 
 // Lecture des bases Notion « BDD - Permanences onboarding PauseIA » et
 // « BDD - Contributeurs » pour la page de rendez-vous. Lecture seule, avec la
@@ -19,14 +27,17 @@ import {
 // Les lignes sont gardées CACHE_MS en mémoire ; les occurrences sont
 // recalculées à chaque visite.
 //
-// Calendly : chaque membre a son jeton personnel (Personal Access Token)
-// dans CALENDLY_TOKENS, JSON {"email": "jeton"} (e-mail de Permanences /
-// Contributeurs). Les créneaux viennent de Notion seul ; le jeton sert à
-// réserver ici (POST /invitees) et à retirer les créneaux déjà pris dans
-// Calendly (cache DISPO_MS ; API en erreur : créneau gardé). Sans jeton mais
-// avec « Lien calendly », le créneau est proposé et la réservation se termine
-// sur Calendly ; sans l'un ni l'autre, il est masqué. Jetons jamais
-// journalisés ni envoyés au navigateur.
+// Un créneau est proposé dès que la permanence a une « Personne » (e-mail)
+// qui est un contributeur actif avec un « Email ». Réserver = un e-mail au
+// membre (fiche équipe, réponse au visiteur) et un au visiteur (réponse au
+// membre, invitation .ics).
+//
+// Calendly, facultatif : un membre peut mettre son jeton personnel (Personal
+// Access Token) dans CALENDLY_TOKENS, JSON {"email": "jeton"}. Le site
+// réserve alors aussi dans son Calendly (POST /invitees) et retire les
+// créneaux déjà pris (cache DISPO_MS ; API en erreur : créneau gardé). Une
+// panne Calendly n'empêche pas la réservation : les e-mails partent. Jetons
+// jamais journalisés ni envoyés au navigateur.
 //
 // Un jeton personnel Calendly donne accès au compte entier de la personne,
 // pas seulement à ses créneaux : quand quelqu'un quitte l'équipe d'accueil,
@@ -170,7 +181,10 @@ const agendas = new Map<string, Agenda>()
 /** Membres ayant atteint la limite Calendly du jour → fin du jour de Paris. */
 const satures = new Map<string, number>()
 // ponytail: mémoire du processus (perdue au redémarrage, non partagée entre
-// fonctions Netlify) ; Calendly refuse de toute façon un 2e invité sur un créneau 1:1.
+// fonctions Netlify) : n'arrête que le double envoi d'une même personne sur
+// une même instance. Avec un jeton, Calendly refuse en plus un 2e invité sur
+// un créneau 1:1 ; sans jeton, rien n'empêche deux personnes de prendre le
+// même créneau (le membre le voit à ses deux e-mails).
 const reservees = new Set<string>()
 
 /** Le type de rendez-vous du membre : slug de son lien Contributeurs, sinon 30 min, sinon le premier. */
@@ -219,32 +233,30 @@ interface Etat {
 	liens: Map<string, string>
 }
 
-/** Occurrences Notion des membres réservables : jeton (hors limite du jour) ou lien Calendly. */
+/** Jeton Calendly du membre, sauf s'il a atteint la limite Calendly du jour. */
+function jetonActif(e: Etat, email: string, now: Date): string | undefined {
+	return (satures.get(email) ?? 0) <= now.getTime() ? e.jetons.get(email) : undefined
+}
+
+/** Occurrences Notion des membres joignables (contributeur actif avec un e-mail). */
 async function preparer(now: Date): Promise<Etat> {
 	if (!cache || now.getTime() - cache.t > CACHE_MS) {
 		cache = { t: now.getTime(), donnees: await lire() }
 	}
-	const j = jetons()
-	const liens = new Map(
-		cache.donnees.contributeurs.map((c: Contributeur) => [
-			c.email.trim().toLowerCase(),
-			// Seul un lien https://calendly.com/… est gardé (il finit en href côté navigateur).
-			/^https:\/\/calendly\.com\/[^\s]+$/.test(c.calendly.trim()) ? c.calendly.trim() : ''
-		])
-	)
-	const tous = occurrences(cache.donnees.permanences, cache.donnees.contributeurs, now)
-	const masques = tous.filter((o) => !j.has(o.email) && !liens.get(o.email)).length
+	const { permanences, contributeurs } = cache.donnees
+	const connus = parEmail(contributeurs.filter((c) => c.email.trim()))
+	const masques = permanences.filter((p) => !connus.has(p.email.toLowerCase())).length
 	if (masques) {
 		console.info(
-			`[rendez-vous] ${masques.toString()} créneau(x) masqué(s) : ni jeton ni lien Calendly`
+			`[rendez-vous] ${masques.toString()} permanence(s) masquée(s) : personne absente des contributeurs actifs avec e-mail`
 		)
 	}
 	return {
-		occ: tous.filter((o) =>
-			j.has(o.email) ? (satures.get(o.email) ?? 0) <= now.getTime() : Boolean(liens.get(o.email))
-		),
-		jetons: j,
-		liens
+		occ: occurrences(permanences, contributeurs, now),
+		jetons: jetons(),
+		liens: new Map(
+			contributeurs.map((c: Contributeur) => [c.email.trim().toLowerCase(), c.calendly])
+		)
 	}
 }
 
@@ -254,12 +266,12 @@ async function preparer(now: Date): Promise<Etat> {
  * occurrence gardée, sans type.
  */
 async function filtrer(e: Etat, now: Date, frais = '') {
-	const emails = [...new Set(e.occ.map((o) => o.email))].filter((x) => e.jetons.has(x))
+	const emails = [...new Set(e.occ.map((o) => o.email))].filter((x) => jetonActif(e, x, now))
 	const ag = new Map(
 		await Promise.all(
 			emails.map(async (email) => {
 				try {
-					const jeton = e.jetons.get(email) ?? ''
+					const jeton = jetonActif(e, email, now) ?? ''
 					const a = await agenda(email, jeton, e.liens.get(email) ?? '', now, email === frais)
 					return [email, a] as const
 				} catch (err) {
@@ -283,7 +295,7 @@ async function filtrer(e: Etat, now: Date, frais = '') {
  * Pourquoi la liste est vide : la page ne doit pas annoncer « tout est pris »
  * quand rien n'a jamais été proposé.
  * `aucune` : aucune permanence tenue par quelqu'un de joignable (base vide,
- * personne d'actif, aucun jeton Calendly). `complet` : des permanences
+ * personne d'actif, ou sans e-mail). `complet` : des permanences
  * existent, mais aucun créneau n'est libre. `panne` : Notion ou Calendly
  * n'a pas répondu.
  */
@@ -300,9 +312,7 @@ export async function creneauxDisponibles(
 			debut: o.debut,
 			prenom: o.prenom,
 			telephone: o.telephone,
-			membre: empreinte(o.email),
-			// Sans jeton : réservation sur la page Calendly publique du membre.
-			...(e.jetons.has(o.email) ? {} : { calendly: e.liens.get(o.email) })
+			membre: empreinte(o.email)
 		}))
 		if (creneaux.length) return { creneaux }
 		return { creneaux, vide: e.occ.length ? 'complet' : 'aucune' }
@@ -350,18 +360,76 @@ const PRIS = echec(
 )
 const TELEPHONE = echec(400, 'Ce rendez-vous se fait par téléphone : indiquez votre numéro.')
 
-/** Réserve le créneau dans le Calendly du membre (POST /invitees), après revérification. */
+/**
+ * Réservation dans le Calendly du membre (POST /invitees), après
+ * revérification : `pris` si Calendly dit le créneau occupé, `echec` pour
+ * toute autre erreur (journalisée ; les e-mails partent quand même).
+ */
+async function reserverCalendly(
+	e: Etat,
+	cible: Occurrence,
+	jeton: string,
+	v: { prenom: string; nom: string; email: string; telephone: string },
+	now: Date
+): Promise<'ok' | 'pris' | 'echec'> {
+	try {
+		const libre = (await filtrer({ ...e, occ: [cible] }, now, cible.email)).at(0)
+		if (!libre) return 'pris'
+		if (!libre.type) throw new Error('Calendly illisible')
+		const lieu = choisirLieu(libre.type.locations, cible.telephone, v.telephone)
+		if (lieu === null) throw new Error('numéro de téléphone exigé par le type Calendly')
+		const res = await calendly(jeton, '/invitees', {
+			method: 'POST',
+			body: JSON.stringify({
+				event_type: libre.type.uri,
+				start_time: cible.debut.replace('.000Z', 'Z'),
+				invitee: { name: `${v.prenom} ${v.nom}`.trim(), email: v.email, timezone: FUSEAU },
+				...(lieu ? { location: lieu } : {})
+			})
+		})
+		agendas.delete(cible.email)
+		if (res.ok) return 'ok'
+		const corps = await res.text().catch(() => '')
+		if (res.status === 429 || (res.status === 403 && /limit/i.test(corps))) {
+			// Limite Calendly (5 réservations par membre et par jour) : plus d'appel Calendly jusqu'à minuit.
+			const j = jourParis(now)
+			const minuit = depuisHeureParis(
+				Number(j.slice(0, 4)),
+				Number(j.slice(5, 7)),
+				Number(j.slice(8)) + 1,
+				0
+			)
+			satures.set(cible.email, minuit.getTime())
+		} else if ([400, 404, 409].includes(res.status)) {
+			return 'pris'
+		}
+		console.error('[rendez-vous] réservation Calendly refusée :', res.status)
+	} catch (err) {
+		console.error(
+			'[rendez-vous] réservation Calendly impossible :',
+			err instanceof Error ? err.message : err
+		)
+	}
+	return 'echec'
+}
+
+/**
+ * Réserve le créneau : e-mail au membre puis au visiteur ; en plus, dans le
+ * Calendly du membre s'il a un jeton (bonus : une panne Calendly n'empêche
+ * pas la réservation).
+ */
 export async function reserver(brut: unknown, now = new Date()): Promise<Reservation> {
 	if (!brut || typeof brut !== 'object') return echec(400, 'Requête invalide.')
 	const d = brut as Record<string, unknown>
 	const champ = (k: string) => (typeof d[k] === 'string' ? d[k].trim() : '')
-	const [debut, membre, prenom, nom, email, telephone] = [
+	const [debut, membre, prenom, nom, email, telephone, ville] = [
 		'debut',
 		'membre',
 		'prenom',
 		'nom',
 		'email',
-		'telephone'
+		'telephone',
+		'ville'
 	].map(champ)
 	// Pot de miel : succès apparent, pour qu'un robot n'apprenne pas qu'il est repéré.
 	if (champ('website')) return { status: 200, ok: true, prenom: '', debut }
@@ -373,6 +441,7 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 		!EMAIL.test(email) ||
 		telephone.length > 30 ||
 		telephoneInvalide(telephone) ||
+		ville.length > 120 ||
 		Number.isNaN(Date.parse(debut))
 	) {
 		return echec(400, 'Merci de vérifier votre prénom, votre e-mail et votre numéro.')
@@ -382,49 +451,45 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 		const iso = new Date(debut).toISOString()
 		const cible = e.occ.find((o) => o.debut === iso && empreinte(o.email) === membre)
 		if (!cible) return PRIS
-		if (!e.jetons.has(cible.email)) return echec(400, 'Ce créneau se réserve sur Calendly.')
 		if (cible.telephone && !telephone) return TELEPHONE
 		const cle = `${email.toLowerCase()}|${cible.debut}`
 		if (reservees.has(cle)) {
 			return echec(409, 'Vous avez déjà réservé ce créneau : vérifiez vos e-mails.')
 		}
-		const libre = (await filtrer({ ...e, occ: [cible] }, now, cible.email)).at(0)
-		if (!libre) return PRIS
-		if (!libre.type) throw new Error('Calendly illisible')
-		const lieu = choisirLieu(libre.type.locations, cible.telephone, telephone)
-		if (lieu === null) return TELEPHONE
-		const res = await calendly(e.jetons.get(cible.email) ?? '', '/invitees', {
-			method: 'POST',
-			body: JSON.stringify({
-				event_type: libre.type.uri,
-				start_time: cible.debut.replace('.000Z', 'Z'),
-				invitee: { name: `${prenom} ${nom}`.trim(), email, timezone: FUSEAU },
-				...(lieu ? { location: lieu } : {})
+		const jeton = jetonActif(e, cible.email, now)
+		const cal = jeton
+			? await reserverCalendly(e, cible, jeton, { prenom, nom, email, telephone }, now)
+			: 'sans'
+		if (cal === 'pris') return PRIS
+		const rdv: RendezVous = {
+			debut: cible.debut,
+			membre: { prenom: cible.prenom, email: cible.email },
+			parTelephone: cible.telephone,
+			visiteur: { prenom, nom, email, telephone, ville }
+		}
+		try {
+			await sendMail({ ...mailRdvMembre(rdv), equipe: true })
+		} catch (err) {
+			console.error(
+				'[rendez-vous] e-mail au membre non envoyé :',
+				err instanceof Error ? err.message : err
+			)
+			// Sans e-mail ni Calendly, le membre ne saurait rien du rendez-vous.
+			if (cal !== 'ok') throw err
+		}
+		try {
+			await sendMail({
+				...mailRdvVisiteur(rdv),
+				icalEvent: { method: 'PUBLISH', filename: 'rendez-vous.ics', content: invitationRdv(rdv) }
 			})
-		})
-		agendas.delete(cible.email)
-		if (res.ok) {
-			reservees.add(cle)
-			return { status: 200, ok: true, prenom: cible.prenom, debut: cible.debut }
-		}
-		const corps = await res.text().catch(() => '')
-		if (res.status === 429 || (res.status === 403 && /limit/i.test(corps))) {
-			// Limite Calendly (5 réservations par membre et par jour) : membre masqué jusqu'à minuit.
-			const j = jourParis(now)
-			const minuit = depuisHeureParis(
-				Number(j.slice(0, 4)),
-				Number(j.slice(5, 7)),
-				Number(j.slice(8)) + 1,
-				0
-			)
-			satures.set(cible.email, minuit.getTime())
-			return echec(
-				429,
-				`${cible.prenom || 'Ce ou cette bénévole'} ne peut plus prendre de rendez-vous en ligne aujourd’hui. Choisissez un créneau avec une autre personne, ou écrivez à ${ADRESSE_ACCUEIL}.`
+		} catch (err) {
+			console.error(
+				'[rendez-vous] e-mail au visiteur non envoyé :',
+				err instanceof Error ? err.message : err
 			)
 		}
-		if ([400, 404, 409].includes(res.status)) return PRIS
-		console.error('[rendez-vous] réservation Calendly refusée :', res.status)
+		reservees.add(cle)
+		return { status: 200, ok: true, prenom: cible.prenom, debut: cible.debut }
 	} catch (err) {
 		console.error(
 			'[rendez-vous] réservation impossible :',

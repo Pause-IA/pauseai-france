@@ -10,6 +10,8 @@
  * 2. à la personne inscrite, intéressée pour être référente — texte PROPOSÉ ;
  * 3. la fiche : au groupe local actif à 35 km au plus (ville@pauseia.fr),
  *    sinon à l’équipe d’accueil (onboarding@pauseia.fr).
+ * 4. le rendez-vous d’accueil réservé sur /fr/rejoindre/rendez-vous : au
+ *    membre de permanence et au visiteur (src/lib/server/permanences.ts).
  */
 import {
 	ADHESION,
@@ -21,6 +23,7 @@ import {
 	suiteDe,
 	type Inscription
 } from './parcours'
+import { libelleHeure, libelleJour } from './permanences'
 
 export interface MailApercu {
 	to: string
@@ -294,4 +297,106 @@ export function mailGroupe(i: Inscription): MailApercu {
 		'Pour répondre, utilisez simplement « Répondre à tous ».'
 	].join('\n')
 	return { to: adresse, replyTo: `${i.email}, ${adresse}`, subject, text, html }
+}
+
+// ── 4. Rendez-vous d’accueil réservé sur /fr/rejoindre/rendez-vous ──
+
+/** Un rendez-vous réservé sur le site (src/lib/server/permanences.ts, reserver). */
+export interface RendezVous {
+	debut: string
+	membre: { prenom: string; email: string }
+	/** « Visio impossible » : rendez-vous par téléphone. */
+	parTelephone: boolean
+	visiteur: { prenom: string; nom: string; email: string; telephone: string; ville: string }
+}
+
+const quand = (r: RendezVous) =>
+	`${libelleJour(r.debut)} à ${libelleHeure(r.debut)} (heure de Paris)`.replace(/\u00a0/g, ' ')
+const qui = (r: RendezVous) => r.membre.prenom || 'Un ou une bénévole de l’accueil'
+
+/** Au membre de permanence : fiche équipe (non envoyée en maquette, MAIL_REDIRECT_EQUIPES_TO=off). */
+export function mailRdvMembre(r: RendezVous): MailApercu {
+	const v = r.visiteur
+	const lignes: [string, string][] = [
+		['Date', quand(r)],
+		['Nom', `${v.prenom} ${v.nom}`.trim()],
+		['E-mail', v.email],
+		['Téléphone', v.telephone || 'non renseigné'],
+		['Ville', v.ville || 'non renseignée']
+	]
+	const subject = `Rendez-vous d’accueil : ${`${v.prenom} ${v.nom}`.trim()}, ${quand(r)}`
+	const consigne = r.parTelephone
+		? 'Le rendez-vous se fait par téléphone : appelez la personne à l’heure dite.'
+		: 'Envoyez-lui le lien de visio en répondant à cet e-mail.'
+	const tableau = lignes
+		.map(
+			([k, x]) =>
+				`<tr><td width="30%" style="padding:6px 12px 6px 0;color:#7f8c8d;border-bottom:1px solid #ecf0f1;">${esc(k)}</td><td style="padding:6px 0;border-bottom:1px solid #ecf0f1;">${esc(x)}</td></tr>`
+		)
+		.join('')
+	const html = gabarit(
+		subject,
+		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${p(consigne)}`,
+		PIED_INTERNE
+	)
+	const text = [
+		`Bonjour ${r.membre.prenom},`,
+		'',
+		'Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.',
+		'',
+		...lignes.map(([k, x]) => `${k} : ${x}`),
+		'',
+		consigne
+	].join('\n')
+	return { to: r.membre.email, replyTo: v.email, subject, text, html }
+}
+
+/** Au visiteur : confirmation, réponse au membre. */
+export function mailRdvVisiteur(r: RendezVous): MailApercu {
+	const subject = `Votre rendez-vous avec ${qui(r)}, ${quand(r)}`
+	const suite = r.parTelephone
+		? `${qui(r)} vous appellera à l’heure dite.`
+		: `${qui(r)} vous contactera pour vous envoyer le lien de la visio.`
+	const html = gabarit(
+		subject,
+		`${bonjour(r.visiteur.prenom)}${p(`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`)}${p(suite)}${p('Un empêchement ? Répondez simplement à cet e-mail.')}${signature}`,
+		PIED_BENEVOLE
+	)
+	const text = [
+		`Bonjour ${r.visiteur.prenom},`,
+		'',
+		`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`,
+		suite,
+		'Un empêchement ? Répondez simplement à cet e-mail.',
+		'',
+		'Merci pour votre engagement,',
+		'L’équipe Pause IA'
+	].join('\n')
+	return { to: r.visiteur.email, replyTo: r.membre.email, subject, text, html }
+}
+
+/** Invitation .ics (30 min) jointe au mail du visiteur. */
+export function invitationRdv(r: RendezVous): string {
+	const t = (d: Date) =>
+		d
+			.toISOString()
+			.replace(/[-:]/g, '')
+			.replace(/\.\d{3}/, '')
+	const txt = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n')
+	const debut = new Date(r.debut)
+	return [
+		'BEGIN:VCALENDAR',
+		'VERSION:2.0',
+		'PRODID:-//Pause IA//Rendez-vous d’accueil//FR',
+		'METHOD:PUBLISH',
+		'BEGIN:VEVENT',
+		`UID:${t(debut)}-${r.visiteur.email.replace(/[^a-z0-9]/gi, '')}@pauseia.fr`,
+		`DTSTAMP:${t(new Date())}`,
+		`DTSTART:${t(debut)}`,
+		`DTEND:${t(new Date(debut.getTime() + 30 * 60_000))}`,
+		`SUMMARY:${txt(`Rendez-vous d’accueil Pause IA avec ${qui(r)}`)}`,
+		`DESCRIPTION:${txt(r.parTelephone ? 'Par téléphone.' : 'En visio : le lien vous sera envoyé.')}`,
+		'END:VEVENT',
+		'END:VCALENDAR'
+	].join('\r\n')
 }

@@ -6,10 +6,8 @@
 	 * Les créneaux viennent de Notion (src/lib/server/permanences.ts) ; la
 	 * présentation reprend celle de Calendly (infos, calendrier du mois,
 	 * heures du jour) aux couleurs du site. Après le choix d’une heure, un
-	 * petit formulaire réserve le créneau dans le Calendly de la personne,
-	 * côté serveur (/api/rendez-vous) ; Calendly envoie la confirmation. Si la
-	 * personne n’a pas de jeton Calendly, un bouton ouvre son Calendly sur le
-	 * bon jour, identité préremplie.
+	 * petit formulaire réserve le créneau côté serveur (/api/rendez-vous) :
+	 * e-mail au membre et au visiteur, et Calendly si le membre a un jeton.
 	 */
 	import { onMount, tick } from 'svelte'
 	import { invalidateAll } from '$app/navigation'
@@ -17,13 +15,7 @@
 	import Button from '$components/Button.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { ADRESSE_ACCUEIL } from '$lib/onboarding/parcours'
-	import {
-		jourParis,
-		libelleHeure,
-		libelleJour,
-		lienCalendly,
-		type Creneau
-	} from '$lib/onboarding/permanences'
+	import { jourParis, libelleHeure, libelleJour, type Creneau } from '$lib/onboarding/permanences'
 	import type { PageData } from './$types'
 
 	export let data: PageData
@@ -44,6 +36,7 @@
 	let nom = ''
 	let email = ''
 	let telephone = ''
+	let ville = '' // ville choisie sur /rejoindre, pour le mail au membre
 	let website = '' // champ piège anti-robots, comme sur /rejoindre
 	let envoi = false
 	let erreur = ''
@@ -60,6 +53,7 @@
 			nom = lu('nom')
 			email = lu('email')
 			telephone = lu('telephone')
+			ville = lu('ville')
 			connu = Boolean(prenom.trim() && email.trim())
 		} catch {
 			// Rien de mémorisé : saisie simple.
@@ -108,7 +102,7 @@
 		choisi = c
 		erreur = ''
 		await tick()
-		if (!c.calendly) (connu ? champTel : premierChamp)?.focus()
+		;(connu ? champTel : premierChamp)?.focus()
 	}
 
 	async function confirmer() {
@@ -126,6 +120,7 @@
 					nom,
 					email,
 					telephone,
+					ville,
 					website
 				})
 			})
@@ -170,8 +165,8 @@
 			<p>
 				Vous avez rendez-vous avec <strong>{confirme.prenom}</strong> le {libelleJour(
 					confirme.debut
-				)} à {libelleHeure(confirme.debut)} (heure de Paris). Calendly vient de vous envoyer un e-mail
-				de confirmation&nbsp;: vérifiez votre boîte de réception (et vos indésirables).
+				)} à {libelleHeure(confirme.debut)} (heure de Paris). Nous venons de vous envoyer un e-mail de
+				confirmation&nbsp;: vérifiez votre boîte de réception (et vos indésirables).
 			</p>
 		</section>
 	{:else}
@@ -271,73 +266,56 @@
 						<p class="consigne">
 							Avec {choisi.prenom}, {choisi.telephone ? 'par téléphone' : 'en visio'}, 30&nbsp;min
 						</p>
-						{#if choisi.calendly}
-							<p class="resa">
-								<Button
-									href={lienCalendly(
-										{ ...choisi, calendly: choisi.calendly },
-										{ prenom, nom, email, telephone }
-									)}
-									target="_blank">Réserver</Button
-								>
-							</p>
-							<p class="consigne">
-								La réservation avec {choisi.prenom} se termine sur Calendly.
-							</p>
-						{:else}
-							<form class="resa" on:submit|preventDefault={confirmer}>
-								{#if connu}
-									<p class="au-nom">
-										Réservé au nom de {`${prenom} ${nom}`.trim()} ({email})
-									</p>
-								{:else}
-									<!-- Accès direct par lien : rien de mémorisé, saisie complète. -->
-									<label>
-										Prénom
-										<input
-											bind:this={premierChamp}
-											bind:value={prenom}
-											required
-											maxlength="80"
-											autocomplete="given-name"
-										/>
-									</label>
-									<label>
-										Nom
-										<input bind:value={nom} maxlength="80" autocomplete="family-name" />
-									</label>
-									<label>
-										E-mail
-										<input
-											type="email"
-											bind:value={email}
-											required
-											maxlength="200"
-											autocomplete="email"
-										/>
-									</label>
-								{/if}
+						<form class="resa" on:submit|preventDefault={confirmer}>
+							{#if connu}
+								<p class="au-nom">
+									Réservé au nom de {`${prenom} ${nom}`.trim()} ({email})
+								</p>
+							{:else}
+								<!-- Accès direct par lien : rien de mémorisé, saisie complète. -->
 								<label>
-									Téléphone{choisi.telephone ? '' : ' (facultatif)'}
+									Prénom
 									<input
-										bind:this={champTel}
-										type="tel"
-										bind:value={telephone}
-										required={choisi.telephone}
-										maxlength="20"
-										autocomplete="tel"
+										bind:this={premierChamp}
+										bind:value={prenom}
+										required
+										maxlength="80"
+										autocomplete="given-name"
 									/>
 								</label>
-								<!-- Champ piège : invisible pour les humains, rempli par les robots. -->
-								<label class="hp" aria-hidden="true">
-									Website <input bind:value={website} tabindex="-1" autocomplete="off" />
+								<label>
+									Nom
+									<input bind:value={nom} maxlength="80" autocomplete="family-name" />
 								</label>
-								{#if erreur}<p class="erreur" role="alert">{erreur}</p>{/if}
-								<Button type="submit" disabled={envoi}
-									>{envoi ? 'Réservation…' : 'Confirmer'}</Button
-								>
-							</form>
-						{/if}
+								<label>
+									E-mail
+									<input
+										type="email"
+										bind:value={email}
+										required
+										maxlength="200"
+										autocomplete="email"
+									/>
+								</label>
+							{/if}
+							<label>
+								Téléphone{choisi.telephone ? '' : ' (facultatif)'}
+								<input
+									bind:this={champTel}
+									type="tel"
+									bind:value={telephone}
+									required={choisi.telephone}
+									maxlength="20"
+									autocomplete="tel"
+								/>
+							</label>
+							<!-- Champ piège : invisible pour les humains, rempli par les robots. -->
+							<label class="hp" aria-hidden="true">
+								Website <input bind:value={website} tabindex="-1" autocomplete="off" />
+							</label>
+							{#if erreur}<p class="erreur" role="alert">{erreur}</p>{/if}
+							<Button type="submit" disabled={envoi}>{envoi ? 'Réservation…' : 'Confirmer'}</Button>
+						</form>
 					{:else if heuresDuJour.length}
 						<h3>{libelleDate(jourChoisi)}</h3>
 						<ul>

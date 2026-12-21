@@ -2,6 +2,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const env = vi.hoisted(() => ({}) as Record<string, string | undefined>)
 vi.mock('$env/dynamic/private', () => ({ env }))
+// Faux mailer : aucun e-mail réel. `echoue` : destinataires dont l'envoi lève.
+interface MailEnvoye {
+	to: string
+	replyTo?: string
+	subject: string
+	text: string
+	equipe?: boolean
+	icalEvent?: { content: string }
+}
+const mail = vi.hoisted(() => ({ sent: [] as MailEnvoye[], echoue: new Set<string>() }))
+vi.mock('$lib/server/mailer', () => ({
+	sendMail: (m: MailEnvoye) => {
+		if (mail.echoue.has(m.to)) return Promise.reject(new Error('SMTP en panne'))
+		mail.sent.push(m)
+		return Promise.resolve()
+	}
+}))
 import {
 	occurrences,
 	parEmail,
@@ -103,7 +120,8 @@ const PERMANENCES = [
 		Heure: num(9),
 		Personne: pers('erin@pauseia.fr'),
 		'Visio impossible': coche(true)
-	}
+	},
+	{ Jour: sel('Jeudi'), Heure: num(20), Personne: pers('antonin@pauseia.fr') }
 ].map((properties) => ({ properties }))
 const contributeur = (email: string, nom: string, lien = '') => ({
 	properties: {
@@ -120,7 +138,9 @@ const CONTRIBUTEURS = [
 		'https://calendly.com/clemence-pauseia/30min'
 	),
 	contributeur('romain@pauseia.fr', 'Romain X', 'https://calendly.com/romain'),
-	contributeur('erin@pauseia.fr', 'Erin Y')
+	contributeur('erin@pauseia.fr', 'Erin Y'),
+	// Actif, mais sans « Email » : ses permanences ne sont pas proposées.
+	contributeur('', 'Antonin Z')
 ]
 
 interface Bouchon {
@@ -202,125 +222,115 @@ async function serveur() {
 }
 const posts = () => b.appels.filter((a) => a.url.endsWith('/invitees'))
 
-describe('Calendly (fetch bouchonné)', () => {
+const ADA = { prenom: 'Ada', nom: 'Lovelace', email: 'ada@example.org', telephone: '' }
+const demandeDe = (c: { debut: string; membre: string }, en_plus: Record<string, string> = {}) => ({
+	debut: c.debut,
+	membre: c.membre,
+	...ADA,
+	ville: 'Aurillac',
+	website: '',
+	...en_plus
+})
+
+describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonnés)', () => {
 	beforeEach(() => {
 		env.NOTION_API_KEY_PERMANENCES = 'cle-notion-test'
 		env.CALENDLY_TOKENS = JSON.stringify({
 			'clemence@pauseia.fr': 'tok-cl',
 			'Erin@PauseIA.fr': 'tok-er'
 		})
+		mail.sent = []
+		mail.echoue.clear()
 		installerFetch()
+		vi.spyOn(console, 'info').mockImplementation(() => undefined)
 	})
 	afterEach(() => {
 		vi.unstubAllGlobals()
+		vi.restoreAllMocks()
 		delete env.CALENDLY_TOKENS
 	})
 
-	it('jeton : retire les créneaux pris dans Calendly ; sans jeton + lien : mode lien ; aucun secret exposé', async () => {
-		const { creneauxDisponibles } = await serveur()
-		const { creneaux: c } = await creneauxDisponibles(NOW)
-		expect(c.map((x) => [x.debut, x.prenom, x.telephone, x.calendly])).toEqual([
-			['2026-12-17T17:00:00.000Z', 'Clémence', false, undefined],
-			['2026-12-17T18:00:00.000Z', 'Romain', false, 'https://calendly.com/romain'],
-			['2026-12-18T08:00:00.000Z', 'Erin', true, undefined],
-			['2026-12-24T17:30:00.000Z', 'Clémence', false, undefined],
-			['2026-12-24T18:00:00.000Z', 'Romain', false, 'https://calendly.com/romain']
+	async function creneaux() {
+		const m = await serveur()
+		return { ...m, c: (await m.creneauxDisponibles(NOW)).creneaux }
+	}
+	const de = (c: { prenom: string }[], prenom: string) => {
+		const x = c.find((y) => y.prenom === prenom)
+		if (!x) throw new Error(`créneau de ${prenom} attendu`)
+		return x as { debut: string; membre: string; prenom: string }
+	}
+
+	it('créneau affiché dès que le membre a un e-mail ; sans e-mail : masqué ; aucun secret exposé', async () => {
+		const info = vi.mocked(console.info)
+		const { c } = await creneaux()
+		expect(c.map((x) => [x.debut, x.prenom, x.telephone])).toEqual([
+			// Clémence (jeton) : seulement ses heures libres dans Calendly.
+			['2026-12-17T17:00:00.000Z', 'Clémence', false],
+			// Romain : sans jeton, toutes ses permanences Notion.
+			['2026-12-17T18:00:00.000Z', 'Romain', false],
+			['2026-12-18T08:00:00.000Z', 'Erin', true],
+			['2026-12-24T17:30:00.000Z', 'Clémence', false],
+			['2026-12-24T18:00:00.000Z', 'Romain', false]
 		])
+		expect(c.some((x) => x.prenom === 'Antonin')).toBe(false)
+		expect(info).toHaveBeenCalledWith(expect.stringContaining('1 permanence(s) masquée(s)'))
+		expect(JSON.stringify(info.mock.calls)).not.toContain('@')
 		const texte = JSON.stringify(c)
 		expect(texte).not.toContain('tok-')
 		expect(texte).not.toContain('@')
-		// Type 30 min trouvé par le slug du lien Contributeurs.
-		const dispo = b.appels.filter((a) => a.url.includes('/event_type_available_times'))
-		expect(dispo.map((a) => new URL(a.url).searchParams.get('event_type')).sort()).toEqual([
-			ET_CL,
-			ET_ER
-		])
-		// Romain n'a pas de jeton : Calendly jamais interrogé pour lui, réservation serveur refusée.
-		const { reserver } = await serveur()
-		const r = await reserver(
-			{ debut: c[1].debut, membre: c[1].membre, prenom: 'A', email: 'a@b.fr' },
-			NOW
-		)
-		expect(r.status).toBe(400)
-		expect(posts()).toHaveLength(0)
-		// En-têtes Notion conservés.
+		expect(texte).not.toContain('calendly')
 		const notion = b.appels.find((a) => a.url.includes('api.notion.com'))
 		expect(new Headers(notion?.init?.headers).get('Notion-Version')).toBe('2022-06-28')
 	})
 
-	it('aucun jeton : créneaux Notion avec lien affichés en mode lien, ni jeton ni lien masqués', async () => {
-		delete env.CALENDLY_TOKENS
-		const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-		const { creneauxDisponibles } = await serveur()
-		const { creneaux: c } = await creneauxDisponibles(NOW)
-		expect(c.map((x) => [x.prenom, x.calendly])).toEqual([
-			['Clémence', 'https://calendly.com/clemence-pauseia/30min'],
-			['Clémence', 'https://calendly.com/clemence-pauseia/30min'],
-			['Romain', 'https://calendly.com/romain'],
-			['Clémence', 'https://calendly.com/clemence-pauseia/30min'],
-			['Clémence', 'https://calendly.com/clemence-pauseia/30min'],
-			['Romain', 'https://calendly.com/romain']
-		])
-		// Erin : ni jeton ni lien → masquée, comptée sans donnée personnelle.
-		expect(c.some((x) => x.prenom === 'Erin')).toBe(false)
-		expect(info).toHaveBeenCalledWith(expect.stringContaining('2 créneau(x) masqué(s)'))
-		expect(JSON.stringify(info.mock.calls)).not.toContain('@')
-		expect(b.appels.some((a) => a.url.startsWith(API))).toBe(false)
-		info.mockRestore()
-	})
-
 	it('jeton mais API Calendly en erreur : créneau Notion affiché quand même', async () => {
 		env.CALENDLY_TOKENS = JSON.stringify({ 'erin@pauseia.fr': 'tok-inconnu' })
-		const err = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-		const { creneauxDisponibles } = await serveur()
-		const { creneaux: c } = await creneauxDisponibles(NOW)
-		expect(c.filter((x) => x.prenom === 'Erin').map((x) => [x.debut, x.calendly])).toEqual([
-			['2026-12-18T08:00:00.000Z', undefined],
-			['2026-12-25T08:00:00.000Z', undefined]
+		vi.spyOn(console, 'error').mockImplementation(() => undefined)
+		const { c } = await creneaux()
+		expect(c.filter((x) => x.prenom === 'Erin').map((x) => x.debut)).toEqual([
+			'2026-12-18T08:00:00.000Z',
+			'2026-12-25T08:00:00.000Z'
 		])
-		err.mockRestore()
 	})
 
-	it('lien Calendly : jour présélectionné, identité préremplie', async () => {
-		const { lienCalendly } = await import('../src/lib/onboarding/permanences')
-		const u = new URL(
-			lienCalendly(
-				{
-					debut: '2026-12-17T18:00:00.000Z',
-					telephone: true,
-					calendly: 'https://calendly.com/romain/30min'
-				},
-				{ prenom: 'Ana', nom: 'Lima', email: 'ana@x.fr', telephone: '0601020304' }
-			)
-		)
-		expect(u.origin + u.pathname).toBe('https://calendly.com/romain/30min')
-		expect(Object.fromEntries(u.searchParams)).toEqual({
-			month: '2026-12',
-			date: '2026-12-17',
-			name: 'Ana Lima',
-			email: 'ana@x.fr',
-			location: '0601020304'
-		})
-	})
-
-	it('réserve via POST /invitees (UTC, Europe/Paris, lieu du type) puis refuse le doublon', async () => {
-		const { creneauxDisponibles, reserver } = await serveur()
-		const [c] = (await creneauxDisponibles(NOW)).creneaux
-		const demande = {
-			debut: c.debut,
-			membre: c.membre,
-			prenom: 'Ada',
-			nom: 'Lovelace',
-			email: 'ada@example.org',
-			telephone: '',
-			website: ''
-		}
-		expect(await reserver(demande, NOW)).toEqual({
+	it('sans jeton : 2 e-mails (membre puis visiteur), aucun appel Calendly', async () => {
+		delete env.CALENDLY_TOKENS
+		const { c, reserver } = await creneaux()
+		const romain = de(c, 'Romain')
+		expect(await reserver(demandeDe(romain, { telephone: '06 12 34 56 78' }), NOW)).toEqual({
 			status: 200,
 			ok: true,
-			prenom: 'Clémence',
-			debut: '2026-12-17T17:00:00.000Z'
+			prenom: 'Romain',
+			debut: '2026-12-17T18:00:00.000Z'
 		})
+		expect(b.appels.some((a) => a.url.startsWith(API))).toBe(false)
+		expect(mail.sent).toHaveLength(2)
+		const [membre, visiteur] = mail.sent
+		expect(membre).toMatchObject({
+			to: 'romain@pauseia.fr',
+			replyTo: 'ada@example.org',
+			equipe: true
+		})
+		for (const t of [
+			'jeudi 17 décembre à 19 h',
+			'Ada Lovelace',
+			'ada@example.org',
+			'06 12 34 56 78',
+			'Aurillac'
+		]) {
+			expect(membre.text).toContain(t)
+		}
+		expect(visiteur).toMatchObject({ to: 'ada@example.org', replyTo: 'romain@pauseia.fr' })
+		expect(visiteur.equipe).toBeUndefined()
+		expect(visiteur.text).toContain('rendez-vous avec Romain le jeudi 17 décembre à 19 h')
+		expect(visiteur.text).toContain('Romain vous contactera')
+		expect(visiteur.icalEvent?.content).toContain('DTSTART:20261217T180000Z')
+		expect(visiteur.icalEvent?.content).toContain('DTEND:20261217T183000Z')
+	})
+
+	it('avec jeton : 2 e-mails et un POST /invitees (UTC, Europe/Paris, lieu du type)', async () => {
+		const { c, reserver } = await creneaux()
+		expect(await reserver(demandeDe(c[0]), NOW)).toMatchObject({ ok: true, prenom: 'Clémence' })
 		expect(posts()).toHaveLength(1)
 		const init = posts()[0].init
 		expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer tok-cl')
@@ -330,29 +340,53 @@ describe('Calendly (fetch bouchonné)', () => {
 			invitee: { name: 'Ada Lovelace', email: 'ada@example.org', timezone: 'Europe/Paris' },
 			location: { kind: 'google_conference' }
 		})
-		const bis = await reserver({ ...demande, email: 'ADA@example.org' }, NOW)
-		expect(bis).toMatchObject({ ok: false, status: 409 })
-		expect(posts()).toHaveLength(1)
+		expect(mail.sent.map((m) => m.to)).toEqual(['clemence@pauseia.fr', 'ada@example.org'])
 	})
 
-	it('« Visio impossible » : appel sortant vers le numéro donné, numéro exigé', async () => {
-		const { creneauxDisponibles, reserver } = await serveur()
-		const erin = (await creneauxDisponibles(NOW)).creneaux.find((x) => x.prenom === 'Erin')
-		if (!erin) throw new Error('créneau d’Erin attendu')
-		const base = {
-			debut: erin.debut,
-			membre: erin.membre,
-			prenom: 'Ada',
-			nom: '',
-			email: 'ada@example.org',
-			website: ''
-		}
-		expect(await reserver({ ...base, telephone: '' }, NOW)).toMatchObject({
+	it('Calendly en erreur (500, limite du jour) : e-mails envoyés et confirmation', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => undefined)
+		const { c, reserver, creneauxDisponibles } = await creneaux()
+		b.invitee = { status: 500, body: {} }
+		expect(await reserver(demandeDe(c[0]), NOW)).toMatchObject({ ok: true, prenom: 'Clémence' })
+		expect(posts()).toHaveLength(1)
+		expect(mail.sent).toHaveLength(2)
+		// Limite Calendly : réservation confirmée, puis plus d'appel Calendly ce jour-là.
+		b.invitee = { status: 429, body: { title: 'Too Many Requests' } }
+		expect(await reserver(demandeDe(c[3]), NOW)).toMatchObject({ ok: true })
+		expect(posts()).toHaveLength(2)
+		expect(mail.sent).toHaveLength(4)
+		const apres = (await creneauxDisponibles(NOW)).creneaux
+		expect(apres.filter((x) => x.prenom === 'Clémence').length).toBeGreaterThan(0)
+	})
+
+	it('doublons : même personne refusée (mécanisme existant) ; Calendly dit « pris » : 409 sans e-mail', async () => {
+		const { c, reserver } = await creneaux()
+		expect(await reserver(demandeDe(c[0]), NOW)).toMatchObject({ ok: true })
+		expect(await reserver(demandeDe(c[0], { email: 'ADA@example.org' }), NOW)).toMatchObject({
 			ok: false,
-			status: 400
+			status: 409
 		})
+		expect(mail.sent).toHaveLength(2)
+		b.dispo[ET_CL] = ['2026-12-24T17:30:00Z']
+		expect(await reserver(demandeDe(c[0], { email: 'bob@example.org' }), NOW)).toMatchObject({
+			ok: false,
+			status: 409
+		})
+		b.dispo[ET_CL] = ['2026-12-24T17:30:00Z']
+		b.invitee = { status: 409, body: {} }
+		expect(await reserver(demandeDe(c[3], { email: 'bob@example.org' }), NOW)).toMatchObject({
+			ok: false,
+			status: 409
+		})
+		expect(mail.sent).toHaveLength(2)
+	})
+
+	it('« Visio impossible » : numéro exigé, appel sortant vers ce numéro', async () => {
+		const { c, reserver } = await creneaux()
+		const erin = de(c, 'Erin')
+		expect(await reserver(demandeDe(erin), NOW)).toMatchObject({ ok: false, status: 400 })
 		expect(posts()).toHaveLength(0)
-		expect(await reserver({ ...base, telephone: '06 12 34 56 78' }, NOW)).toMatchObject({
+		expect(await reserver(demandeDe(erin, { telephone: '06 12 34 56 78' }), NOW)).toMatchObject({
 			ok: true,
 			prenom: 'Erin'
 		})
@@ -360,67 +394,24 @@ describe('Calendly (fetch bouchonné)', () => {
 			kind: 'outbound_call',
 			location: '06 12 34 56 78'
 		})
+		expect(mail.sent[1].text).toContain('Erin vous appellera')
 	})
 
-	it('créneau pris entre-temps : 409 sans POST ; refus de Calendly : 409 aussi', async () => {
-		const { creneauxDisponibles, reserver } = await serveur()
-		const [c] = (await creneauxDisponibles(NOW)).creneaux
-		const demande = {
-			debut: c.debut,
-			membre: c.membre,
-			prenom: 'Ada',
-			nom: '',
-			email: 'ada@example.org',
-			telephone: '',
-			website: ''
-		}
-		b.dispo[ET_CL] = ['2026-12-24T17:30:00Z']
-		expect(await reserver(demande, NOW)).toMatchObject({ ok: false, status: 409 })
-		expect(posts()).toHaveLength(0)
-		b.dispo[ET_CL] = ['2026-12-17T17:00:00Z']
-		b.invitee = { status: 400, body: { title: 'Invalid Argument' } }
-		expect(await reserver(demande, NOW)).toMatchObject({ ok: false, status: 409 })
-		expect(posts()).toHaveLength(1)
-	})
-
-	it('limite de 5 réservations par jour (429) : message clair, membre masqué jusqu’à minuit', async () => {
-		const { creneauxDisponibles, reserver } = await serveur()
-		const [c] = (await creneauxDisponibles(NOW)).creneaux
-		b.invitee = { status: 429, body: { title: 'Too Many Requests' } }
-		const r = await reserver(
-			{
-				debut: c.debut,
-				membre: c.membre,
-				prenom: 'Ada',
-				nom: '',
-				email: 'ada@example.org',
-				telephone: '',
-				website: ''
-			},
-			NOW
-		)
-		expect(r).toMatchObject({
+	it('e-mail au membre en échec sans Calendly : 502, rien au visiteur', async () => {
+		delete env.CALENDLY_TOKENS
+		vi.spyOn(console, 'error').mockImplementation(() => undefined)
+		mail.echoue.add('romain@pauseia.fr')
+		const { c, reserver } = await creneaux()
+		expect(await reserver(demandeDe(de(c, 'Romain')), NOW)).toMatchObject({
 			ok: false,
-			status: 429,
-			error: expect.stringContaining('onboarding@pauseia.fr') as string
+			status: 502
 		})
-		expect((await creneauxDisponibles(NOW)).creneaux.map((x) => x.prenom)).not.toContain('Clémence')
-		const demain = new Date('2026-12-17T23:30:00Z')
-		expect((await creneauxDisponibles(demain)).creneaux.map((x) => x.prenom)).toContain('Clémence')
+		expect(mail.sent).toHaveLength(0)
 	})
 
-	it('pot de miel ou entrée invalide : aucune réservation', async () => {
-		const { creneauxDisponibles, reserver } = await serveur()
-		const [c] = (await creneauxDisponibles(NOW)).creneaux
-		const ok = {
-			debut: c.debut,
-			membre: c.membre,
-			prenom: 'Ada',
-			nom: '',
-			email: 'ada@example.org',
-			telephone: '',
-			website: ''
-		}
+	it('pot de miel ou entrée invalide : ni e-mail ni réservation', async () => {
+		const { c, reserver } = await creneaux()
+		const ok = demandeDe(c[0])
 		expect(await reserver({ ...ok, website: 'http://spam' }, NOW)).toMatchObject({ ok: true })
 		expect(await reserver({ ...ok, email: 'pas-un-mail' }, NOW)).toMatchObject({
 			ok: false,
@@ -433,5 +424,6 @@ describe('Calendly (fetch bouchonné)', () => {
 		})
 		expect(await reserver(null, NOW)).toMatchObject({ ok: false, status: 400 })
 		expect(posts()).toHaveLength(0)
+		expect(mail.sent).toHaveLength(0)
 	})
 })

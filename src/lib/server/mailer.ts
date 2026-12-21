@@ -22,6 +22,8 @@ export interface Mail {
 	html: string
 	/** Fiche destinée à une équipe : seule concernée par MAIL_REDIRECT_EQUIPES_TO. */
 	equipe?: boolean
+	/** Invitation calendrier (option icalEvent de nodemailer). */
+	icalEvent?: { method: string; filename?: string; content: string }
 }
 
 const bool = (v: string | undefined) => /^(1|true|yes|oui|on)$/i.test((v ?? '').trim())
