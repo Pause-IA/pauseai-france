@@ -12,6 +12,7 @@ import { rehypeWBWColorBoxes, rehypeWBWPopups2 } from './src/lib/rehypeWBWPlugin
 
 import { config as dotenv } from 'dotenv'
 import { fileURLToPath } from 'node:url'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 // mdsvex 0.12 résout les layouts depuis chaque fichier .md : chemins absolus obligatoires.
 const chemin = (/** @type {string} */ relatif) => fileURLToPath(new URL(relatif, import.meta.url))
@@ -35,14 +36,39 @@ const mdsvexOptions = {
 	rehypePlugins: [rehypeWBWColorBoxes, rehypeWBWPopups2, rehypeSlug, faqPlugin]
 }
 
+// adapter-netlify 4 produit des fonctions au format Lambda : Netlify n'y
+// configure Blobs (verrous de rendez-vous) que si l'on appelle
+// connectLambda(event). On enveloppe donc le handler généré.
+// ponytail: à retirer en passant à adapter-netlify 6 (fonctions v2, Blobs auto).
+/** @param {import('@sveltejs/kit').Adapter} base */
+const avecBlobs = (base) => ({
+	...base,
+	/** @param {import('@sveltejs/kit').Builder} builder */
+	async adapt(builder) {
+		await base.adapt(builder)
+		const dossier = '.netlify/functions-internal'
+		for (const f of readdirSync(dossier).filter((f) => /^sveltekit-.*\.mjs$/.test(f))) {
+			const code = readFileSync(`${dossier}/${f}`, 'utf8')
+			if (!code.includes('export const handler = init(')) {
+				throw new Error(`${f} : handler Lambda introuvable, revoir avecBlobs`)
+			}
+			writeFileSync(
+				`${dossier}/${f}`,
+				`import { connectLambda } from '@netlify/blobs'\n${code.replace(
+					'export const handler = init(',
+					'const rendre = init('
+				)}\nexport const handler = (event, context) => {\n\tif (event.blobs) connectLambda(event)\n\treturn rendre(event, context)\n}\n`
+			)
+		}
+	}
+})
+
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	extensions: ['.svelte', '.md'],
 	preprocess: [vitePreprocess({ script: true }), mdsvex(mdsvexOptions)],
 	kit: {
-		adapter: adapter({
-			edge: false
-		}),
+		adapter: avecBlobs(adapter({ edge: false })),
 		prerender: {
 			entries:
 				process.env.PUBLIC_UNDER_CONSTRUCTION === 'true'

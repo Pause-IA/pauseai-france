@@ -422,6 +422,30 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		expect(mail.sent).toHaveLength(2)
 	})
 
+	it('Netlify, store Blobs indisponible : liste complète et réservation acceptée (console.error)', async () => {
+		delete env.CALENDLY_TOKENS
+		vi.stubEnv('AWS_LAMBDA_FUNCTION_NAME', 'sveltekit-render')
+		vi.doMock('@netlify/blobs', () => ({
+			getStore: () => {
+				throw new Error('MissingBlobsEnvironmentError')
+			}
+		}))
+		const erreur = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+		try {
+			const { c, reserver } = await creneaux()
+			expect(c.length).toBeGreaterThan(0)
+			expect(await reserver(demandeDe(de(c, 'Romain')), NOW)).toMatchObject({ ok: true })
+			expect(mail.sent).toHaveLength(2)
+			expect(erreur.mock.calls.map((x) => String(x[0]))).toEqual([
+				'[rendez-vous] verrous illisibles :',
+				'[rendez-vous] verrou indisponible :'
+			])
+		} finally {
+			vi.unstubAllEnvs()
+			vi.doUnmock('@netlify/blobs')
+		}
+	})
+
 	it('« Visio impossible » : numéro exigé, appel sortant vers ce numéro', async () => {
 		const { c, reserver } = await creneaux()
 		const erin = de(c, 'Erin')

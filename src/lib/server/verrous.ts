@@ -11,10 +11,11 @@ import { env } from '$env/dynamic/private'
 // ponytail: les clés passées ne sont jamais effacées (quelques-unes par
 // semaine) ; un nettoyage par date suffira si la liste grossit un jour.
 
-/** Netlify (fonction v2) expose le global `Netlify` et le contexte Blobs. */
+/** Netlify : fonction Lambda (adapter-netlify 4, contexte Blobs posé par
+ * connectLambda dans svelte.config.js) ou v2 (global `Netlify`). */
 const surNetlify = () =>
+	Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME) ||
 	'Netlify' in globalThis ||
-	'netlifyBlobsContext' in globalThis ||
 	Boolean(process.env.NETLIFY_BLOBS_CONTEXT)
 
 // Import dynamique : la maquette n'a pas besoin de @netlify/blobs.
@@ -27,7 +28,13 @@ const code = (e: unknown) => (e as NodeJS.ErrnoException | undefined)?.code
 /** Prend le créneau ; false s'il l'était déjà. */
 export async function prendre(cle: string, valeur: { prenom: string; le: string }) {
 	if (surNetlify()) {
-		return (await (await store()).setJSON(cle, valeur, { onlyIfNew: true })).modified
+		try {
+			return (await (await store()).setJSON(cle, valeur, { onlyIfNew: true })).modified
+		} catch (e) {
+			// Store indisponible : on laisse passer plutôt que bloquer tout le monde.
+			console.error('[rendez-vous] verrou indisponible :', e instanceof Error ? e.message : e)
+			return true
+		}
 	}
 	await mkdir(dossier(), { recursive: true })
 	try {
