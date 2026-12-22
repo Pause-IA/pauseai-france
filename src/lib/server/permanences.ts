@@ -11,9 +11,11 @@ import {
 	depuisHeureParis,
 	FUSEAU,
 	HORIZON_JOURS,
+	JOURS,
 	jourParis,
 	lignesIncomprises,
 	occurrences,
+	plagesDuTexte,
 	parEmail,
 	type Contributeur,
 	type Creneau,
@@ -99,8 +101,17 @@ const clefNormale = (v: string) =>
 		.replace(/[^a-z0-9]/g, '')
 
 function colonne(x: Partial<Record<string, Prop>>, noms: string[]): Prop | undefined {
-	const voulues = noms.map(clefNormale)
-	for (const [k, v] of Object.entries(x)) if (v && voulues.includes(clefNormale(k))) return v
+	/* On parcourt les intitulés voulus dans l'ordre, et non les colonnes de la
+	   table : quand deux colonnes acceptées coexistent, par exemple « Jour » et
+	   « Jours » laissées côte à côte après une migration, c'est toujours la
+	   première de la liste qui l'emporte. Sinon le résultat dépendrait de
+	   l'ordre où Notion renvoie les propriétés, et une permanence pourrait
+	   changer de jour sans que personne n'ait rien touché. */
+	const table = Object.entries(x).filter(([, v]) => v) as [string, Prop][]
+	for (const voulu of noms.map(clefNormale)) {
+		const trouve = table.find(([k]) => clefNormale(k) === voulu)
+		if (trouve) return trouve[1]
+	}
 	return undefined
 }
 
@@ -212,26 +223,42 @@ async function lire(): Promise<{ permanences: Permanence[]; contributeurs: Contr
 	   reste lue comme avant, pour que les lignes existantes continuent de
 	   fonctionner. */
 	const parId = new Map(contributeurs.filter((x) => x.id).map((x) => [x.id, x]))
-	const permanences = p
-		.map(({ properties: x }) => {
-			const qui = colonne(x, ['Personne', 'Qui', 'Membre', 'Bénévole'])
-			const fin = heureProp(colonne(x, ['À', 'Fin', 'Heure de fin', "Jusqu'à", 'Fin de plage']))
-			const lie = relationProp(qui)
-				.map((r) => parId.get(sansTirets(r)))
-				.find(Boolean)
-			return {
+	const permanences: Permanence[] = p.flatMap(({ properties: x }): Permanence[] => {
+		const qui = colonne(x, ['Personne', 'Qui', 'Membre', 'Bénévole'])
+		const lie = relationProp(qui)
+			.map((r) => parId.get(sansTirets(r)))
+			.find(Boolean)
+		const base = {
+			email: (lie?.email || texteProp(qui)).trim(),
+			prenom: lie?.prenom || prenomProp(qui),
+			telephone: colonne(x, ['Visio impossible', 'Par téléphone'])?.checkbox === true,
+			pause: dateProp(colonne(x, ['Pause jusqu’au', "Pause jusqu'au", 'Pause', 'Absent jusqu’au']))
+		}
+		if (!base.email) return []
+		/* Une ligne par personne : sept colonnes, une par jour, chacune portant
+		   ses horaires (« 14-16 », « 14-16, 18-19 »). Une cellule vide ne dit
+		   rien. C'est la forme la plus lisible pour qui tient la table : la
+		   semaine d'une personne se lit sur une ligne. */
+		const parJour = JOURS.flatMap((j) => {
+			const cel = texteProp(colonne(x, [j])).trim()
+			if (!cel) return []
+			const plages = plagesDuTexte(cel)
+			// Cellule illisible : une entrée sans heure, que lignesIncomprises signale.
+			if (!plages.length) return [{ ...base, jour: `${j} ${cel}`, heure: NaN }]
+			return plages.map((pl) => ({ ...base, jour: j, heure: pl.heure, fin: pl.fin }))
+		})
+		if (parJour.length) return parJour
+		// Forme précédente : une ligne par plage, avec « Jours », « De » et « À ».
+		const fin = heureProp(colonne(x, ['À', 'Fin', 'Heure de fin', "Jusqu'à", 'Fin de plage']))
+		return [
+			{
+				...base,
 				jour: joursProp(colonne(x, ['Jour', 'Jours', 'Jour de la semaine'])),
 				heure: heureProp(colonne(x, ['Heure', 'De', 'Heure de début', 'Début'])),
-				...(Number.isFinite(fin) ? { fin } : {}),
-				email: (lie?.email || texteProp(qui)).trim(),
-				prenom: lie?.prenom || prenomProp(qui),
-				telephone: colonne(x, ['Visio impossible', 'Par téléphone'])?.checkbox === true,
-				pause: dateProp(
-					colonne(x, ['Pause jusqu’au', "Pause jusqu'au", 'Pause', 'Absent jusqu’au'])
-				)
+				...(Number.isFinite(fin) ? { fin } : {})
 			}
-		})
-		.filter((x) => x.email)
+		]
+	})
 	return { permanences, contributeurs }
 }
 
