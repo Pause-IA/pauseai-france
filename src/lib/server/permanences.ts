@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { env as privateEnv } from '$env/dynamic/private'
 import {
 	invitationRdv,
@@ -366,6 +366,38 @@ function jetonActif(e: Etat, email: string, now: Date): string | undefined {
 	return (satures.get(email) ?? 0) <= now.getTime() ? e.jetons.get(email) : undefined
 }
 
+/**
+ * La salle de visio d'un rendez-vous, fabriquée ici plutôt que demandée à un
+ * service : une salle Jitsi existe dès qu'on y entre, il n'y a rien à appeler.
+ * Le nom est tiré au hasard sur 128 bits, parce qu'une salle devinable est une
+ * salle où un inconnu peut s'asseoir au milieu d'un rendez-vous.
+ *
+ * Même convention que la Fresque des risques de l'IA (`VISIO_BASE`, repli sur
+ * meet.jit.si) : une seule variable à connaître pour les deux sites, et la même
+ * bascule le jour où l'on bascule. Par défaut l'instance publique, qui ne
+ * dépend d'aucun de nos serveurs : un lien envoyé doit encore marcher dans
+ * deux semaines. `visio.pauseia.fr` convient dès qu'on répond de sa
+ * disponibilité.
+ */
+function salleVisio(membre: string, visiteur: string): string {
+	const base = (privateEnv.VISIO_BASE || 'https://meet.jit.si').replace(/\/+$/, '')
+	return `${base}/PauseIA-Accueil-${motDeNom(membre)}-${motDeNom(visiteur)}-${randomUUID().replace(/-/g, '').slice(0, 16)}`
+}
+
+/**
+ * Un prénom réduit à ce qui passe dans une adresse de salon : sans accents,
+ * sans espaces, sans ponctuation. Vide ou illisible, on écrit « Invite »
+ * plutôt que de laisser un tiret orphelin.
+ */
+function motDeNom(v: string): string {
+	const m = v
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/[^A-Za-z0-9]/g, '')
+		.slice(0, 20)
+	return m || 'Invite'
+}
+
 /** Occurrences Notion des membres joignables (contributeur actif avec un e-mail). */
 async function preparer(now: Date): Promise<Etat> {
 	if (!cache || now.getTime() - cache.t > CACHE_MS) {
@@ -607,10 +639,19 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 			debut: cible.debut,
 			membre: { prenom: cible.prenom, email: cible.email },
 			parTelephone: cible.telephone,
+			...(cible.telephone ? {} : { visio: salleVisio(cible.prenom, prenom) }),
 			visiteur: { prenom, nom, email, telephone, ville }
 		}
 		try {
-			await sendMail({ ...mailRdvMembre(rdv), equipe: true })
+			await sendMail({
+				...mailRdvMembre(rdv),
+				equipe: true,
+				icalEvent: {
+					method: 'REQUEST',
+					filename: 'rendez-vous.ics',
+					content: invitationRdv(rdv, 'membre')
+				}
+			})
 		} catch (err) {
 			console.error(
 				'[rendez-vous] e-mail au membre non envoyé :',
@@ -622,7 +663,7 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 		try {
 			await sendMail({
 				...mailRdvVisiteur(rdv),
-				icalEvent: { method: 'PUBLISH', filename: 'rendez-vous.ics', content: invitationRdv(rdv) }
+				icalEvent: { method: 'REQUEST', filename: 'rendez-vous.ics', content: invitationRdv(rdv) }
 			})
 		} catch (err) {
 			console.error(

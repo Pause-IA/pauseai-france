@@ -554,9 +554,38 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		expect(visiteur).toMatchObject({ to: 'ada@example.org', replyTo: 'romain@pauseia.fr' })
 		expect(visiteur.equipe).toBeUndefined()
 		expect(visiteur.text).toContain('rendez-vous avec Romain le jeudi 17 décembre à 19 h')
-		expect(visiteur.text).toContain('Romain vous contactera')
+		/* La salle est fabriquée à la réservation et envoyée aux deux : personne
+		   n'a de lien à transmettre après coup. */
+		const salle = /https:\/\/meet\.jit\.si\/PauseIA-Accueil-Romain-Ada-[0-9a-f]{16}/.exec(
+			visiteur.text
+		)?.[0]
+		expect(salle).toBeTruthy()
+		expect(membre.text).toContain(salle)
+		expect(visiteur.icalEvent?.content).toContain(`LOCATION:${salle ?? ''}`)
+		expect(membre.text).not.toContain('Envoyez-lui le lien de visio')
+		expect(visiteur.text).not.toContain('vous contactera')
+		// Chacun voit le prénom de l'autre dans son agenda, pas le sien.
+		expect(membre.icalEvent?.content).toContain('SUMMARY:Rendez-vous d’accueil Pause IA avec Ada')
+		expect(visiteur.icalEvent?.content).toContain(
+			'SUMMARY:Rendez-vous d’accueil Pause IA avec Romain'
+		)
 		expect(visiteur.icalEvent?.content).toContain('DTSTART:20261217T180000Z')
 		expect(visiteur.icalEvent?.content).toContain('DTEND:20261217T183000Z')
+		/* Une invitation, pas une pièce jointe inerte : c'est METHOD:REQUEST,
+		   avec organisateur et invité, qui la fait entrer dans l'agenda. */
+		for (const m of [membre, visiteur]) {
+			expect(m.icalEvent?.content).toContain('METHOD:REQUEST')
+			expect(m.icalEvent?.content).toContain('ORGANIZER;CN=Romain:mailto:romain@pauseia.fr')
+			expect(m.icalEvent?.content).toContain('STATUS:CONFIRMED')
+		}
+		expect(membre.icalEvent?.content).toContain('ATTENDEE;CN=Romain')
+		expect(visiteur.icalEvent?.content).toContain('mailto:ada@example.org')
+		// Et un lien visible, pour les clients qui ignorent le fichier joint.
+		for (const m of [membre, visiteur]) {
+			expect(m.text).toContain('calendar.google.com/calendar/render')
+		}
+		// Le pied « bénévole » ne convient pas à une confirmation de rendez-vous.
+		expect(visiteur.text).not.toContain('Merci pour votre engagement')
 	})
 
 	it('avec jeton : 2 e-mails et un POST /invitees (UTC, Europe/Paris, lieu du type)', async () => {
