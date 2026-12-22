@@ -123,13 +123,20 @@ export const lienAnnulation = (jeton: string) =>
 	`${LIEN_RENDEZ_VOUS}/annuler?t=${encodeURIComponent(jeton)}`
 
 /** Ce que l’e-mail de bienvenue annonce, selon le groupe et le souhait d’en rejoindre un. */
+/*
+ * Le message de bienvenue part à la fin de l'inscription, donc AVANT que la
+ * personne ait pu réserver : l'écran suivant lui propose justement de le faire.
+ * Beaucoup réservent dans la minute et reçoivent alors deux messages à la
+ * suite, dont le premier demande ce que le second confirme. On ne peut pas
+ * retarder l'envoi sans file d'attente ; la phrase couvre donc les deux cas.
+ */
 function phraseSuite(i: Inscription): string {
 	const g = groupeActif(i.ville)
 	if (g) {
 		return `Le groupe local ${deVille(g.name)} a reçu votre présentation : ses référents vont vous écrire dans les prochains jours pour vous proposer une première rencontre.`
 	}
 	if (suiteDe(i) === 'accueil') {
-		return `Il n’y a pas encore de groupe local actif ${i.ville?.nom ? `près ${deVille(i.ville.nom)}` : 'près de chez vous'} : l’équipe d’accueil vous propose un appel ou une courte visio de 30 minutes pour voir ensemble ce que vous pouvez faire. Choisissez le moment qui vous arrange avec le lien ci-dessous.`
+		return `Il n’y a pas encore de groupe local actif ${i.ville?.nom ? `près ${deVille(i.ville.nom)}` : 'près de chez vous'} : l’équipe d’accueil vous propose un appel ou une courte visio de 30 minutes pour voir ensemble ce que vous pouvez faire. Si vous venez d’en réserver un en quittant le site, tout est déjà réglé et vous avez reçu la confirmation. Sinon, le lien ci-dessous reste ouvert.`
 	}
 	return `Il n’y a pas encore de groupe local actif ${i.ville?.nom ? `près ${deVille(i.ville.nom)}` : 'près de chez vous'} : le serveur Discord est le meilleur endroit pour rencontrer les autres bénévoles et trouver une première action.`
 }
