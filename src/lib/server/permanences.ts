@@ -540,7 +540,15 @@ const cleDe = (o: Occurrence) => `${o.email}|${o.debut}`
  * est libre, c'est ce qu'on voulait.
  */
 export async function annuler(jeton: unknown): Promise<{ status: number; ok: boolean }> {
-	const cle = lireJetonAnnulation(jeton)
+	/* Sans ONBOARDING_TOKEN_SECRET, lire un jeton lève : les liens déjà envoyés
+	   rendaient alors une erreur 500 et une page blanche. On répond comme à un
+	   lien périmé, et on le dit dans les journaux. */
+	let cle: string | null = null
+	try {
+		cle = lireJetonAnnulation(jeton)
+	} catch (err) {
+		console.error('[rendez-vous] annulation impossible :', err instanceof Error ? err.message : err)
+	}
 	if (!cle) return { status: 400, ok: false }
 	const info = await lireVerrou<{ rdv?: RendezVous }>(cle).catch(() => undefined)
 	await liberer(cle).catch((err: unknown) => {

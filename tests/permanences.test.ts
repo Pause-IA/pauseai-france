@@ -559,6 +559,13 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		expect(v?.rdv?.visiteur).toMatchObject({ nom: '', telephone: '', ville: '' })
 	})
 
+	it('annulation sans secret configuré : lien périmé, pas d’erreur 500', async () => {
+		delete env.ONBOARDING_TOKEN_SECRET
+		const mod = await serveur()
+		// Un jeton signé ailleurs, reçu par e-mail avant que le secret disparaisse.
+		expect(await mod.annuler('charge.signature')).toMatchObject({ ok: false, status: 400 })
+	})
+
 	it('annulation : un jeton inventé ne libère rien', async () => {
 		env.ONBOARDING_TOKEN_SECRET = 'secret-de-test'
 		const { c, reserver } = await creneaux()
@@ -608,7 +615,13 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		)?.[0]
 		expect(salle).toBeTruthy()
 		expect(membre.text).toContain(salle)
-		expect(visiteur.icalEvent?.content).toContain(`LOCATION:${salle ?? ''}`)
+		/* Les lignes d'un .ics sont pliées à 75 octets : on déplie avant de
+		   chercher, comme le fait un agenda. */
+		const ics = (visiteur.icalEvent?.content ?? '').replace(/\r\n /g, '')
+		expect(ics).toContain(`LOCATION:${salle ?? ''}`)
+		for (const ligne of (visiteur.icalEvent?.content ?? '').split('\r\n')) {
+			expect(Buffer.from(ligne, 'utf8').length, ligne).toBeLessThanOrEqual(75)
+		}
 		expect(membre.text).not.toContain('Envoyez-lui le lien de visio')
 		expect(visiteur.text).not.toContain('vous contactera')
 		// Chacun voit le prénom de l'autre dans son agenda, pas le sien.

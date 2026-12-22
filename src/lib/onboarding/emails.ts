@@ -157,9 +157,7 @@ export function mailBienvenue(i: Inscription): MailApercu {
 			p(discord),
 			bouton(DISCORD, 'Rejoindre le Discord', true),
 			`<p style="${P}">${esc(adhesion)} <a href="${ADHESION}" style="color:#a85400;">Adhérer à l’association</a>.</p>`,
-			p(
-				'Une question, un empêchement ? Répondez simplement à cet e-mail : il arrive à l’équipe d’accueil.'
-			),
+			p('Une question ? Répondez simplement à cet e-mail : il arrive à l’équipe d’accueil.'),
 			signature
 		].join('\n\t\t'),
 		PIED_BENEVOLE
@@ -180,7 +178,7 @@ export function mailBienvenue(i: Inscription): MailApercu {
 		adhesion,
 		`Adhérer à l’association : ${ADHESION}`,
 		'',
-		'Une question, un empêchement ? Répondez simplement à cet e-mail : il arrive à l’équipe d’accueil.',
+		'Une question ? Répondez simplement à cet e-mail : il arrive à l’équipe d’accueil.',
 		'',
 		'Merci pour votre engagement,',
 		'L’équipe Pause IA'
@@ -542,6 +540,30 @@ export function mailAnnulationVisiteur(r: RendezVous): MailApercu {
  * Google Agenda et le bandeau d'invitation dans Gmail. En PUBLISH, le fichier
  * est joint mais rien ne se passe, et il faut l'ouvrir à la main.
  */
+/**
+ * Une ligne de fichier .ics ne doit pas dépasser 75 octets : au-delà, la norme
+ * veut qu'on la poursuive sur la ligne suivante, précédée d'une espace. Nos
+ * adresses de visio et nos titres dépassent largement, et les agendas les plus
+ * stricts tronquent au lieu de deviner. On compte en octets, pas en
+ * caractères : un « é » en pèse deux, et couper au milieu le rendrait illisible.
+ */
+function plier(ligne: string): string[] {
+	const octets = Buffer.from(ligne, 'utf8')
+	if (octets.length <= 75) return [ligne]
+	const morceaux: string[] = []
+	let debut = 0
+	let max = 75
+	while (debut < octets.length) {
+		let fin = Math.min(debut + max, octets.length)
+		// Ne pas couper au milieu d'un caractère UTF-8.
+		while (fin > debut && fin < octets.length && (octets[fin] & 0xc0) === 0x80) fin--
+		morceaux.push((morceaux.length ? ' ' : '') + octets.subarray(debut, fin).toString('utf8'))
+		debut = fin
+		max = 74
+	}
+	return morceaux
+}
+
 const rappel = (avant: string, texte: string) => [
 	'BEGIN:VALARM',
 	`TRIGGER:${avant}`,
@@ -581,5 +603,7 @@ export function invitationRdv(r: RendezVous, pour: 'visiteur' | 'membre' = 'visi
 		...rappel('-PT15M', 'Rendez-vous d’accueil Pause IA dans 15 minutes'),
 		'END:VEVENT',
 		'END:VCALENDAR'
-	].join('\r\n')
+	]
+		.flatMap(plier)
+		.join('\r\n')
 }
