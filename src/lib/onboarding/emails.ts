@@ -343,7 +343,7 @@ export function mailRdvMembre(r: RendezVous): MailApercu {
 		.join('')
 	const html = gabarit(
 		subject,
-		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${r.visio ? bouton(r.visio, 'Rejoindre la visio') : ''}${bouton(lienAgenda(r), 'Ajouter à votre agenda')}${p(consigne)}`,
+		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${r.visio ? bouton(r.visio, 'Rejoindre la visio') : ''}${bouton(lienAgenda(r, 'membre'), 'Ajouter à votre agenda')}${p(consigne)}`,
 		PIED_INTERNE
 	)
 	const text = [
@@ -353,7 +353,7 @@ export function mailRdvMembre(r: RendezVous): MailApercu {
 		'',
 		...lignes.map(([k, x]) => `${k} : ${x}`),
 		'',
-		`Ajouter à votre agenda : ${lienAgenda(r)}`,
+		`Ajouter à votre agenda : ${lienAgenda(r, 'membre')}`,
 		'',
 		consigne
 	].join('\n')
@@ -396,6 +396,13 @@ export function mailRdvVisiteur(r: RendezVous): MailApercu {
  * Google Agenda sert de passerelle : la plupart des autres agendas acceptent
  * ensuite l'invitation reçue.
  */
+/**
+ * Le titre tel qu'il apparaît dans l'agenda : le prénom de l'autre, pas le
+ * sien. Le bénévole voit « avec Ada », la personne accueillie « avec Romain ».
+ */
+export const titreRdv = (r: RendezVous, pour: 'visiteur' | 'membre' = 'visiteur') =>
+	`Rendez-vous d’accueil Pause IA avec ${pour === 'membre' ? r.visiteur.prenom : qui(r)}`
+
 /** Ce que l'agenda affiche sous le rendez-vous. */
 export const descriptionRdv = (r: RendezVous) =>
 	r.parTelephone
@@ -404,7 +411,7 @@ export const descriptionRdv = (r: RendezVous) =>
 			? `En visio : ${r.visio}`
 			: 'En visio : le lien vous sera envoyé.'
 
-export function lienAgenda(r: RendezVous): string {
+export function lienAgenda(r: RendezVous, pour: 'visiteur' | 'membre' = 'visiteur'): string {
 	const t = (d: Date) =>
 		d
 			.toISOString()
@@ -413,7 +420,7 @@ export function lienAgenda(r: RendezVous): string {
 	const debut = new Date(r.debut)
 	const q = new URLSearchParams({
 		action: 'TEMPLATE',
-		text: `Rendez-vous d’accueil Pause IA avec ${qui(r)}`,
+		text: titreRdv(r, pour),
 		dates: `${t(debut)}/${t(new Date(debut.getTime() + 30 * 60_000))}`,
 		details: descriptionRdv(r),
 		...(r.visio ? { location: r.visio } : {})
@@ -445,7 +452,7 @@ export function invitationRdv(r: RendezVous, pour: 'visiteur' | 'membre' = 'visi
 		`DTSTAMP:${t(new Date())}`,
 		`DTSTART:${t(debut)}`,
 		`DTEND:${t(new Date(debut.getTime() + 30 * 60_000))}`,
-		`SUMMARY:${txt(`Rendez-vous d’accueil Pause IA avec ${qui(r)}`)}`,
+		`SUMMARY:${txt(titreRdv(r, pour))}`,
 		`DESCRIPTION:${txt(descriptionRdv(r))}`,
 		...(r.visio ? [`LOCATION:${txt(r.visio)}`, `URL:${txt(r.visio)}`] : []),
 		`ORGANIZER;CN=${txt(qui(r))}:mailto:${r.membre.email}`,

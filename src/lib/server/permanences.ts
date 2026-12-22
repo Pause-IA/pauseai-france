@@ -379,9 +379,23 @@ function jetonActif(e: Etat, email: string, now: Date): string | undefined {
  * deux semaines. `visio.pauseia.fr` convient dès qu'on répond de sa
  * disponibilité.
  */
-function salleVisio(): string {
+function salleVisio(membre: string, visiteur: string): string {
 	const base = (privateEnv.VISIO_BASE || 'https://meet.jit.si').replace(/\/+$/, '')
-	return `${base}/PauseIA-Accueil-${randomUUID().replace(/-/g, '')}`
+	return `${base}/PauseIA-Accueil-${motDeNom(membre)}-${motDeNom(visiteur)}-${randomUUID().replace(/-/g, '').slice(0, 16)}`
+}
+
+/**
+ * Un prénom réduit à ce qui passe dans une adresse de salon : sans accents,
+ * sans espaces, sans ponctuation. Vide ou illisible, on écrit « Invite »
+ * plutôt que de laisser un tiret orphelin.
+ */
+function motDeNom(v: string): string {
+	const m = v
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/[^A-Za-z0-9]/g, '')
+		.slice(0, 20)
+	return m || 'Invite'
 }
 
 /** Occurrences Notion des membres joignables (contributeur actif avec un e-mail). */
@@ -625,7 +639,7 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 			debut: cible.debut,
 			membre: { prenom: cible.prenom, email: cible.email },
 			parTelephone: cible.telephone,
-			...(cible.telephone ? {} : { visio: salleVisio() }),
+			...(cible.telephone ? {} : { visio: salleVisio(cible.prenom, prenom) }),
 			visiteur: { prenom, nom, email, telephone, ville }
 		}
 		try {

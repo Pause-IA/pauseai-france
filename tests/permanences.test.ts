@@ -556,12 +556,19 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		expect(visiteur.text).toContain('rendez-vous avec Romain le jeudi 17 décembre à 19 h')
 		/* La salle est fabriquée à la réservation et envoyée aux deux : personne
 		   n'a de lien à transmettre après coup. */
-		const salle = /https:\/\/meet\.jit\.si\/PauseIA-Accueil-[0-9a-f]{32}/.exec(visiteur.text)?.[0]
+		const salle = /https:\/\/meet\.jit\.si\/PauseIA-Accueil-Romain-Ada-[0-9a-f]{16}/.exec(
+			visiteur.text
+		)?.[0]
 		expect(salle).toBeTruthy()
 		expect(membre.text).toContain(salle)
 		expect(visiteur.icalEvent?.content).toContain(`LOCATION:${salle ?? ''}`)
 		expect(membre.text).not.toContain('Envoyez-lui le lien de visio')
 		expect(visiteur.text).not.toContain('vous contactera')
+		// Chacun voit le prénom de l'autre dans son agenda, pas le sien.
+		expect(membre.icalEvent?.content).toContain('SUMMARY:Rendez-vous d’accueil Pause IA avec Ada')
+		expect(visiteur.icalEvent?.content).toContain(
+			'SUMMARY:Rendez-vous d’accueil Pause IA avec Romain'
+		)
 		expect(visiteur.icalEvent?.content).toContain('DTSTART:20261217T180000Z')
 		expect(visiteur.icalEvent?.content).toContain('DTEND:20261217T183000Z')
 		/* Une invitation, pas une pièce jointe inerte : c'est METHOD:REQUEST,
