@@ -303,9 +303,20 @@
 	     l’ancre #inscription : les bulles « S’inscrire » de la carte y mènent,
 	     ville présélectionnée (?ville=…#inscription). -->
 	<section class="cta-section">
+		<!-- Les trois cas que le formulaire traite réellement : groupe actif à
+		     moins de 35 km, aucun groupe, et l'envie d'en lancer un. Annoncer
+		     « nous vous mettrons en contact » laissait imaginer une mise en
+		     relation à la main. -->
 		<p class="explication">
-			Indiquez votre ville, même s’il n’y a pas de groupe près de chez vous. Nous vous mettrons en
-			contact avec les bénévoles les plus proches, ou nous vous aiderons à lancer un groupe.
+			{#if isEn}
+				Sign up even if no group exists near you. If there is one, it will write to you directly.
+				Otherwise the welcome team offers you a thirty-minute call to work out together what you can
+				do, including starting a group in your town.
+			{:else}
+				Inscrivez-vous même si aucun groupe n’existe près de chez vous. S’il y en a un, il vous
+				écrit directement. Sinon, l’équipe d’accueil vous propose un rendez-vous de trente minutes
+				pour voir ensemble ce que vous pouvez faire, y compris lancer un groupe dans votre ville.
+			{/if}
 		</p>
 		<OnboardingForm titre="Rejoindre un groupe local" {lang} />
 
