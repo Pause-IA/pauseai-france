@@ -62,6 +62,20 @@ interface Ligne {
 }
 
 /** Texte d'une propriété Notion (titre, texte, e-mail, url, select, formule, personne). */
+/**
+ * Le prénom d'une propriété Notion de type personne. Notion y donne le nom
+ * complet à côté de l'e-mail : c'est ce qui permet de proposer un créneau sans
+ * fiche Contributeur. Vide si la colonne est un simple texte.
+ */
+export function prenomProp(p: Prop | undefined): string {
+	const v = p?.[p.type]
+	if (!Array.isArray(v)) return ''
+	for (const x of v as Record<string, unknown>[]) {
+		if (typeof x.name === 'string' && x.name.trim()) return x.name.trim().split(/\s+/)[0]
+	}
+	return ''
+}
+
 export function texteProp(p: Prop | undefined): string {
 	if (!p) return ''
 	const v = p[p.type]
@@ -123,16 +137,19 @@ async function lire(): Promise<{ permanences: Permanence[]; contributeurs: Contr
 			jour: texteProp(x.Jour),
 			heure: Number(x.Heure?.number ?? NaN),
 			email: texteProp(x.Personne).trim(),
+			prenom: prenomProp(x.Personne),
 			telephone: x['Visio impossible']?.checkbox === true
 		}))
 		.filter((x) => x.email)
-	const contributeurs = c
-		.filter(({ properties: x }) => x.Actif?.checkbox === true)
-		.map(({ properties: x }) => ({
-			email: texteProp(x.Email),
-			prenom: texteProp(x.Nom).trim().split(/\s+/)[0] ?? '',
-			calendly: texteProp(x['Lien calendly'])
-		}))
+	/* Plus de filtre sur « Actif » : la table des permanences décide seule
+	   qu'un créneau existe, et cette table-ci ne fait plus qu'apporter le
+	   lien Calendly. Pour retirer quelqu'un, on retire sa permanence, là où
+	   on se trouve déjà. */
+	const contributeurs = c.map(({ properties: x }) => ({
+		email: texteProp(x.Email),
+		prenom: texteProp(x.Nom).trim().split(/\s+/)[0] ?? '',
+		calendly: texteProp(x['Lien calendly'])
+	}))
 	return { permanences, contributeurs }
 }
 

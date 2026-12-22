@@ -30,7 +30,7 @@ import {
 	type Permanence
 } from '../src/lib/onboarding/permanences'
 import { suiteDe } from '../src/lib/onboarding/parcours'
-import { texteProp } from '../src/lib/server/permanences'
+import { prenomProp, texteProp } from '../src/lib/server/permanences'
 
 // Jeudi 17 décembre 2026, 10 h à Paris (UTC+1).
 const NOW = new Date('2026-12-17T09:00:00Z')
@@ -83,9 +83,24 @@ describe('créneaux de rendez-vous (Notion)', () => {
 		expect(ete[0].debut).toBe('2026-07-02T12:30:00.000Z')
 	})
 
-	it('sans personne ou personne inconnue des contributeurs : créneau non proposé', () => {
+	it('sans prénom nulle part : créneau non proposé', () => {
 		expect(occurrences([perm({ email: '' })], [CLEMENCE], NOW)).toEqual([])
 		expect(occurrences([perm({ email: 'erin@pauseia.fr' })], [CLEMENCE], NOW)).toEqual([])
+	})
+
+	it('prénom donné par Notion : créneau proposé sans fiche Contributeur', () => {
+		const c = occurrences([perm({ email: 'erin@pauseia.fr', prenom: 'Erin' })], [CLEMENCE], NOW)
+		expect(c).toHaveLength(2)
+		expect(c[0]).toMatchObject({ prenom: 'Erin', email: 'erin@pauseia.fr' })
+	})
+
+	it('aucun contributeur du tout : les permanences suffisent', () => {
+		expect(occurrences([perm({ prenom: 'Clémence' })], [], NOW)).toHaveLength(2)
+	})
+
+	it('prénom de Notion préféré, fiche Contributeur en repli', () => {
+		expect(occurrences([perm({ prenom: 'Clem' })], [CLEMENCE], NOW)[0].prenom).toBe('Clem')
+		expect(occurrences([perm({})], [CLEMENCE], NOW)[0].prenom).toBe('Clémence')
 	})
 
 	it('rapprochement par e-mail insensible à la casse', () => {
@@ -100,6 +115,19 @@ describe('créneaux de rendez-vous (Notion)', () => {
 		)
 		expect(texteProp({ type: 'title', title: [{ plain_text: 'Clémence D' }] })).toBe('Clémence D')
 		expect(texteProp({ type: 'email', email: 'x@y.fr' })).toBe('x@y.fr')
+	})
+
+	it('lit le prénom d’une colonne Notion de type personne', () => {
+		expect(
+			prenomProp({
+				type: 'people',
+				people: [{ name: 'Clémence Dupont', person: { email: 'c@d.fr' } }]
+			})
+		).toBe('Clémence')
+		// Colonne de texte libre : pas de nom à lire, la fiche Contributeur prendra le relais.
+		expect(prenomProp({ type: 'rich_text', rich_text: [{ plain_text: 'c@d.fr' }] })).toBe('')
+		expect(prenomProp({ type: 'people', people: [] })).toBe('')
+		expect(prenomProp(undefined)).toBe('')
 	})
 })
 

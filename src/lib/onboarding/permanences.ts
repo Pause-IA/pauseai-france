@@ -21,6 +21,8 @@ export interface Permanence {
 	heure: number
 	/** E-mail de la personne qui tient le créneau. */
 	email: string
+	/** Prénom lu dans la colonne « Personne » de Notion, quand elle le donne. */
+	prenom?: string
 	/** « Visio impossible » : le rendez-vous se fait par téléphone. */
 	telephone: boolean
 }
@@ -119,8 +121,8 @@ export function parEmail(c: Contributeur[]): Map<string, Contributeur> {
 
 /**
  * Les prochaines occurrences des permanences sur `jours` jours, créneaux
- * passés exclus, triées. Un créneau sans personne ou dont la personne n’est
- * pas dans `contributeurs` n’est pas proposé.
+ * passés exclus, triées. Un créneau dont on ne connaît le prénom de personne
+ * n’est pas proposé ; une fiche Contributeur n’est pas nécessaire.
  */
 export function occurrences(
 	permanences: Permanence[],
@@ -129,6 +131,9 @@ export function occurrences(
 	jours = HORIZON_JOURS
 ): Occurrence[] {
 	const liens = parEmail(contributeurs)
+	/* La table des permanences décide seule qu'un créneau existe : le prénom
+	   vient de sa colonne « Personne ». La fiche Contributeur n'apporte plus
+	   que le lien Calendly, et un prénom de repli si Notion n'en donne pas. */
 	const fin = now.getTime() + jours * 86_400_000
 	const aujourdhui = partiesParis(now)
 	const liste: Occurrence[] = []
@@ -138,7 +143,8 @@ export function occurrences(
 		const semaine = JOURS[jour.getUTCDay()]
 		for (const p of permanences) {
 			const c = liens.get(p.email.trim().toLowerCase())
-			if (!c || jourDe(p.jour) !== semaine || !Number.isFinite(p.heure)) continue
+			const prenom = p.prenom?.trim() || c?.prenom || ''
+			if (!prenom || jourDe(p.jour) !== semaine || !Number.isFinite(p.heure)) continue
 			const debut = depuisHeureParis(
 				jour.getUTCFullYear(),
 				jour.getUTCMonth() + 1,
@@ -148,9 +154,9 @@ export function occurrences(
 			if (debut.getTime() <= now.getTime() || debut.getTime() > fin) continue
 			liste.push({
 				debut: debut.toISOString(),
-				prenom: c.prenom,
+				prenom,
 				telephone: p.telephone,
-				email: c.email.trim().toLowerCase()
+				email: (c?.email || p.email).trim().toLowerCase()
 			})
 		}
 	}
