@@ -380,6 +380,40 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		delete env.NOTION_API_KEY
 	})
 
+	it('deux colonnes acceptées côte à côte : la première de la liste l’emporte', async () => {
+		/* « Jour » et « Jours » laissées ensemble après une migration, avec des
+		   valeurs différentes : le jour ne doit pas dépendre de l'ordre où
+		   Notion renvoie les propriétés. */
+		b.lignes = {
+			permanences: [
+				{
+					properties: {
+						Jours: { type: 'multi_select', multi_select: [{ name: 'Lundi' }] },
+						Jour: { type: 'select', select: { name: 'Jeudi' } },
+						De: { type: 'number', number: 18 },
+						Personne: { type: 'relation', relation: [{ id: 'fiche-clemence' }] }
+					}
+				}
+			],
+			contributeurs: [
+				{
+					id: 'fiche-clemence',
+					properties: {
+						Email: { type: 'email', email: 'clemence@pauseia.fr' },
+						Nom: { type: 'title', title: [{ plain_text: 'Clémence Dupont' }] }
+					}
+				}
+			]
+		}
+		const { creneauxDisponibles } = await serveur()
+		const { creneaux } = await creneauxDisponibles(NOW)
+		// Jeudi, celui de « Jour », et non lundi.
+		expect(creneaux.length).toBeGreaterThan(0)
+		expect(
+			creneaux.every((c) => c.debut.startsWith('2026-12-17') || c.debut.startsWith('2026-12-24'))
+		).toBe(true)
+	})
+
 	it('« Personne » en relation : l’adresse vient de la fiche liée, rien à retaper', async () => {
 		// Une ligne qui ne porte aucune adresse, seulement un lien vers la fiche.
 		b.lignes = {

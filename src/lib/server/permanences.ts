@@ -99,8 +99,17 @@ const clefNormale = (v: string) =>
 		.replace(/[^a-z0-9]/g, '')
 
 function colonne(x: Partial<Record<string, Prop>>, noms: string[]): Prop | undefined {
-	const voulues = noms.map(clefNormale)
-	for (const [k, v] of Object.entries(x)) if (v && voulues.includes(clefNormale(k))) return v
+	/* On parcourt les intitulés voulus dans l'ordre, et non les colonnes de la
+	   table : quand deux colonnes acceptées coexistent, par exemple « Jour » et
+	   « Jours » laissées côte à côte après une migration, c'est toujours la
+	   première de la liste qui l'emporte. Sinon le résultat dépendrait de
+	   l'ordre où Notion renvoie les propriétés, et une permanence pourrait
+	   changer de jour sans que personne n'ait rien touché. */
+	const table = Object.entries(x).filter(([, v]) => v) as [string, Prop][]
+	for (const voulu of noms.map(clefNormale)) {
+		const trouve = table.find(([k]) => clefNormale(k) === voulu)
+		if (trouve) return trouve[1]
+	}
 	return undefined
 }
 
