@@ -4,7 +4,7 @@
 	 *
 	 * L'offre de responsable communication (CDD 12 mois, clôturée le
 	 * 6 septembre) a été retirée. La ROUTE est conservée : le pied de page y
-	 * renvoie, `/directeur-france` y est redirigé en 301 depuis static/_redirects,
+	 * renvoie, `/directeur-france` y est redirigé en 301 depuis _redirects,
 	 * et l'adresse a pu être partagée. Une 404 à la place aurait cassé tout cela.
 	 *
 	 * La page est en `noindex` et retirée du sitemap (src/lib/routes.ts) : sans

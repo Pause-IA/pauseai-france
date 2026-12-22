@@ -205,7 +205,7 @@ The website is continuously deployed to Netlify.
 
 - The build command on Netlify is `pnpm build`.
 - Deployment status can be tracked [here](https://app.netlify.com/sites/pauseai-france/deploys).
-- Redirects are managed in `static/_redirects`.
+- Redirects are managed in `_redirects`.
 
 ## Attribution & License
 

@@ -37,7 +37,7 @@ const EXCLUDED = [
 const FR_SEULEMENT = ['/idees-recues']
 
 /**
- * Chemins sans préfixe de langue redirigés en 301 par static/_redirects : un
+ * Chemins sans préfixe de langue redirigés en 301 par _redirects : un
  * sitemap ne doit lister que des URL canoniques, pas des sources de
  * redirection. À tenir à jour avec ce fichier.
  */

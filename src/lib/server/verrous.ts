@@ -11,8 +11,8 @@ import { env } from '$env/dynamic/private'
 // Limite assumée : les clés passées ne sont jamais effacées (quelques-unes par
 // semaine) ; un nettoyage par date suffira si la liste grossit un jour.
 
-/** Netlify : fonction Lambda (adapter-netlify 4, contexte Blobs posé par
- * connectLambda dans svelte.config.js) ou v2 (global `Netlify`). */
+/** Netlify : fonction v2 (adapter-netlify 6, global `Netlify`, contexte Blobs
+ * posé par la plateforme) ou Lambda, si l'on repasse à l'adaptateur 4. */
 const surNetlify = () =>
 	Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME) ||
 	'Netlify' in globalThis ||
