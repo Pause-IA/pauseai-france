@@ -336,8 +336,8 @@
 						{:else}
 							<small class="hint" id="ob-ville-aide" aria-live="polite">
 								{#if !ville}
-									Pas de groupe près de chez vous ? Indiquez quand même votre ville : vous recevrez
-									un e-mail avec les premières étapes.
+									Pas de groupe près de chez vous ? Indiquez quand même votre ville : l’équipe
+									d’accueil vous proposera un rendez-vous.
 								{:else if groupe && ville.distanceKm !== undefined}
 									Il existe un groupe actif à {groupe.name} ({ville.distanceKm}&nbsp;km), nous vous
 									recontacterons.
@@ -346,7 +346,7 @@
 								{:else if groupe}
 									Un groupe est en création ici. L’équipe d’accueil vous mettra en contact.
 								{:else}
-									Pas encore de groupe ici. Vous recevrez un e-mail avec les premières étapes.
+									Pas encore de groupe ici : l’équipe d’accueil vous proposera un rendez-vous.
 								{/if}
 							</small>
 						{/if}
