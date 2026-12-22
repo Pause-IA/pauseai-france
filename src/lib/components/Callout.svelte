@@ -46,14 +46,10 @@
 		color: var(--text);
 	}
 
-	/* Ensure proper spacing for nested elements */
-	.callout-content > :first-child {
-		margin-top: 0;
-	}
-
-	.callout-content > :last-child {
-		margin-bottom: 0;
-	}
+	/* Le contenu arrive par un slot : il porte la portée du composant parent,
+	   donc une règle non globale ne l'atteint jamais. Les deux règles de marge
+	   qui étaient écrites ici ne s'appliquaient pas, et le build le signalait.
+	   Les marges sont tenues par les règles :global ci-dessous. */
 
 	/* Handle nested lists with brand-colored bullets */
 	.callout-content :global(ul) {

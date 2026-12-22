@@ -372,10 +372,6 @@
 			grid-template-columns: 1fr 1fr;
 			gap: 2rem;
 		}
-
-		.donation-options:has(.amount-form-card) {
-			grid-template-columns: 1fr;
-		}
 	}
 
 	.donation-card {
