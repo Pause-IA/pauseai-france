@@ -30,7 +30,7 @@ import {
 	type Permanence
 } from '../src/lib/onboarding/permanences'
 import { suiteDe } from '../src/lib/onboarding/parcours'
-import { texteProp } from '../src/lib/server/permanences'
+import { joursProp, prenomProp, texteProp } from '../src/lib/server/permanences'
 
 // Jeudi 17 décembre 2026, 10 h à Paris (UTC+1).
 const NOW = new Date('2026-12-17T09:00:00Z')
@@ -58,6 +58,58 @@ describe('créneaux de rendez-vous (Notion)', () => {
 		expect(c[0]).toMatchObject({ prenom: 'Clémence', telephone: false })
 	})
 
+	it('une ligne, une plage : découpée en créneaux de trente minutes', () => {
+		const c = occurrences([perm({ heure: 18, fin: 20 })], [CLEMENCE], NOW)
+		// 18 h → 20 h : quatre créneaux, sur chacun des deux jeudis de l'horizon.
+		expect(c.map((x) => x.debut)).toEqual([
+			'2026-12-17T17:00:00.000Z',
+			'2026-12-17T17:30:00.000Z',
+			'2026-12-17T18:00:00.000Z',
+			'2026-12-17T18:30:00.000Z',
+			'2026-12-24T17:00:00.000Z',
+			'2026-12-24T17:30:00.000Z',
+			'2026-12-24T18:00:00.000Z',
+			'2026-12-24T18:30:00.000Z'
+		])
+	})
+
+	it('« Pause jusqu’au » : plus de créneau jusqu’à cette date incluse', () => {
+		// NOW est le 16 décembre : les jeudis de l'horizon sont les 17 et 24.
+		expect(
+			occurrences([perm({ pause: '2026-12-17' })], [CLEMENCE], NOW).map((x) => x.debut)
+		).toEqual(['2026-12-24T17:00:00.000Z'])
+		expect(occurrences([perm({ pause: '2026-12-31' })], [CLEMENCE], NOW)).toEqual([])
+		// Pause passée : les créneaux sont revenus d'eux-mêmes.
+		expect(occurrences([perm({ pause: '2026-12-01' })], [CLEMENCE], NOW)).toHaveLength(2)
+	})
+
+	it('une ligne, plusieurs jours', () => {
+		const c = occurrences([perm({ jour: 'Jeudi, Vendredi', heure: 18, fin: 19 })], [CLEMENCE], NOW)
+		// Deux jeudis et deux vendredis dans l'horizon, deux créneaux chaque fois.
+		expect(c).toHaveLength(8)
+		expect(new Set(c.map((x) => x.debut.slice(0, 10))).size).toBe(4)
+		expect(occurrences([perm({ jour: 'mardi et jeudi' })], [CLEMENCE], NOW)).toHaveLength(4)
+	})
+
+	it('sans heure de fin : un seul créneau, comme avant', () => {
+		expect(occurrences([perm({})], [CLEMENCE], NOW)).toHaveLength(2)
+	})
+
+	it('plage incohérente : aucun créneau, et signalée', () => {
+		expect(occurrences([perm({ heure: 18, fin: 17 })], [CLEMENCE], NOW)).toEqual([])
+		expect(occurrences([perm({ heure: 2, fin: 23 })], [CLEMENCE], NOW)).toEqual([])
+		expect(lignesIncomprises([perm({ heure: 18, fin: 17 })])).toEqual([
+			'plage horaire incohérente, fin avant le début ou trop longue (Jeudi)'
+		])
+	})
+
+	it('jours d’une sélection multiple Notion', () => {
+		expect(
+			joursProp({ type: 'multi_select', multi_select: [{ name: 'Jeudi' }, { name: 'Vendredi' }] })
+		).toBe('Jeudi, Vendredi')
+		expect(joursProp({ type: 'select', select: { name: 'Mardi' } })).toBe('Mardi')
+	})
+
 	it('jour saisi librement : accents, casse et précisions acceptés', () => {
 		for (const jour of ['jeudi', 'JEUDI', 'Jeudi matin', 'Jeudi (visio)', ' Jeudi ']) {
 			expect(occurrences([perm({ jour })], [CLEMENCE], NOW).length, jour).toBe(2)
@@ -83,9 +135,24 @@ describe('créneaux de rendez-vous (Notion)', () => {
 		expect(ete[0].debut).toBe('2026-07-02T12:30:00.000Z')
 	})
 
-	it('sans personne ou personne inconnue des contributeurs : créneau non proposé', () => {
+	it('sans prénom nulle part : créneau non proposé', () => {
 		expect(occurrences([perm({ email: '' })], [CLEMENCE], NOW)).toEqual([])
 		expect(occurrences([perm({ email: 'erin@pauseia.fr' })], [CLEMENCE], NOW)).toEqual([])
+	})
+
+	it('prénom donné par Notion : créneau proposé sans fiche Contributeur', () => {
+		const c = occurrences([perm({ email: 'erin@pauseia.fr', prenom: 'Erin' })], [CLEMENCE], NOW)
+		expect(c).toHaveLength(2)
+		expect(c[0]).toMatchObject({ prenom: 'Erin', email: 'erin@pauseia.fr' })
+	})
+
+	it('aucun contributeur du tout : les permanences suffisent', () => {
+		expect(occurrences([perm({ prenom: 'Clémence' })], [], NOW)).toHaveLength(2)
+	})
+
+	it('prénom de Notion préféré, fiche Contributeur en repli', () => {
+		expect(occurrences([perm({ prenom: 'Clem' })], [CLEMENCE], NOW)[0].prenom).toBe('Clem')
+		expect(occurrences([perm({})], [CLEMENCE], NOW)[0].prenom).toBe('Clémence')
 	})
 
 	it('rapprochement par e-mail insensible à la casse', () => {
@@ -100,6 +167,19 @@ describe('créneaux de rendez-vous (Notion)', () => {
 		)
 		expect(texteProp({ type: 'title', title: [{ plain_text: 'Clémence D' }] })).toBe('Clémence D')
 		expect(texteProp({ type: 'email', email: 'x@y.fr' })).toBe('x@y.fr')
+	})
+
+	it('lit le prénom d’une colonne Notion de type personne', () => {
+		expect(
+			prenomProp({
+				type: 'people',
+				people: [{ name: 'Clémence Dupont', person: { email: 'c@d.fr' } }]
+			})
+		).toBe('Clémence')
+		// Colonne de texte libre : pas de nom à lire, la fiche Contributeur prendra le relais.
+		expect(prenomProp({ type: 'rich_text', rich_text: [{ plain_text: 'c@d.fr' }] })).toBe('')
+		expect(prenomProp({ type: 'people', people: [] })).toBe('')
+		expect(prenomProp(undefined)).toBe('')
 	})
 })
 
@@ -165,6 +245,8 @@ const CONTRIBUTEURS = [
 ]
 
 interface Bouchon {
+	/** Lignes Notion à servir, à la place des tables par défaut. */
+	lignes?: { permanences: unknown[]; contributeurs: unknown[] }
 	dispo: Record<string, string[]>
 	invitee: { status: number; body?: unknown }
 	appels: { url: string; init?: RequestInit }[]
@@ -188,8 +270,11 @@ function installerFetch() {
 			const jeton = new Headers(init?.headers).get('Authorization')
 			const r = (body: unknown, status = 200) => Promise.resolve(Response.json(body, { status }))
 			if (u.hostname === 'api.notion.com') {
+				const perm = url.includes('43328fc9')
 				return r({
-					results: url.includes('43328fc9') ? PERMANENCES : CONTRIBUTEURS,
+					results: perm
+						? (b.lignes?.permanences ?? PERMANENCES)
+						: (b.lignes?.contributeurs ?? CONTRIBUTEURS),
 					has_more: false
 				})
 			}
@@ -293,6 +378,36 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		const notion = b.appels.find((a) => a.url.includes('api.notion.com'))
 		expect(new Headers(notion?.init?.headers).get('Authorization')).toBe('Bearer cle-lecture-site')
 		delete env.NOTION_API_KEY
+	})
+
+	it('« Personne » en relation : l’adresse vient de la fiche liée, rien à retaper', async () => {
+		// Une ligne qui ne porte aucune adresse, seulement un lien vers la fiche.
+		b.lignes = {
+			permanences: [
+				{
+					properties: {
+						Jours: { type: 'multi_select', multi_select: [{ name: 'Jeudi' }] },
+						De: { type: 'number', number: 18 },
+						À: { type: 'number', number: 19 },
+						Personne: { type: 'relation', relation: [{ id: 'fiche-clemence' }] }
+					}
+				}
+			],
+			contributeurs: [
+				{
+					id: 'fiche-clemence',
+					properties: {
+						Email: { type: 'email', email: 'clemence@pauseia.fr' },
+						Nom: { type: 'title', title: [{ plain_text: 'Clémence Dupont' }] },
+						'Lien calendly': { type: 'url', url: 'https://calendly.com/clemence-pauseia/30min' }
+					}
+				}
+			]
+		}
+		const { creneauxDisponibles } = await serveur()
+		const { creneaux } = await creneauxDisponibles(NOW)
+		expect(creneaux.length).toBeGreaterThan(0)
+		expect(creneaux[0].prenom).toBe('Clémence')
 	})
 
 	it('créneau affiché dès que le membre a un e-mail ; sans e-mail : masqué ; aucun secret exposé', async () => {

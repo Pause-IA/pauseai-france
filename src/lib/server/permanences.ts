@@ -58,10 +58,85 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 type Prop = Record<string, unknown> & { type: string }
 interface Ligne {
+	id?: string
 	properties: Partial<Record<string, Prop>>
 }
 
+/** Les identifiants de fiches liées par une colonne de type relation. */
+function relationProp(p: Prop | undefined): string[] {
+	const v = p?.type === 'relation' ? p.relation : undefined
+	if (!Array.isArray(v)) return []
+	return (v as Record<string, unknown>[])
+		.map((x) => (typeof x.id === 'string' ? x.id : ''))
+		.filter(Boolean)
+}
+
+/** Notion écrit les identifiants avec ou sans tirets selon l'endroit. */
+const sansTirets = (id: string) => id.replace(/-/g, '')
+
+/** La date d'une colonne de type date, au format AAAA-MM-JJ. */
+function dateProp(p: Prop | undefined): string {
+	const v = p?.type === 'date' ? (p.date as { start?: string } | null) : undefined
+	const d = v?.start
+	return typeof d === 'string' ? d.slice(0, 10) : ''
+}
+
 /** Texte d'une propriété Notion (titre, texte, e-mail, url, select, formule, personne). */
+/**
+ * Le prénom d'une propriété Notion de type personne. Notion y donne le nom
+ * complet à côté de l'e-mail : c'est ce qui permet de proposer un créneau sans
+ * fiche Contributeur. Vide si la colonne est un simple texte.
+ */
+/* Les intitulés de colonnes ne sont pas devinés : on les rapproche sans
+   accents, sans casse et sans ponctuation, et plusieurs intitulés sont
+   acceptés, comme pour l'import des groupes locaux. Personne n'a à renommer
+   une colonne pour que le site la lise. */
+const clefNormale = (v: string) =>
+	v
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]/g, '')
+
+function colonne(x: Partial<Record<string, Prop>>, noms: string[]): Prop | undefined {
+	const voulues = noms.map(clefNormale)
+	for (const [k, v] of Object.entries(x)) if (v && voulues.includes(clefNormale(k))) return v
+	return undefined
+}
+
+/** Un nombre d'heures, quelle que soit la colonne qui le porte. */
+function heureProp(p: Prop | undefined): number {
+	if (!p) return NaN
+	if (typeof p.number === 'number') return p.number
+	/* « 18 h 30 », « 18:30 », « 18h » : écrit à la main dans une colonne de
+	   texte plutôt que dans une colonne de nombre. */
+	const m = /^\s*(\d{1,2})\s*[h:.]?\s*(\d{2})?/.exec(texteProp(p))
+	if (!m) return NaN
+	return Number(m[1]) + (m[2] ? Number(m[2]) / 60 : 0)
+}
+
+/** Les jours d'une colonne, sélection multiple comprise. */
+export function joursProp(p: Prop | undefined): string {
+	if (!p) return ''
+	const v = p[p.type]
+	if (Array.isArray(v)) {
+		const noms = (v as Record<string, unknown>[])
+			.map((x) => (typeof x.name === 'string' ? x.name : (x.plain_text as string | undefined)))
+			.filter((x): x is string => Boolean(x))
+		if (noms.length) return noms.join(', ')
+	}
+	return texteProp(p)
+}
+
+export function prenomProp(p: Prop | undefined): string {
+	const v = p?.[p.type]
+	if (!Array.isArray(v)) return ''
+	for (const x of v as Record<string, unknown>[]) {
+		if (typeof x.name === 'string' && x.name.trim()) return x.name.trim().split(/\s+/)[0]
+	}
+	return ''
+}
+
 export function texteProp(p: Prop | undefined): string {
 	if (!p) return ''
 	const v = p[p.type]
@@ -118,21 +193,45 @@ async function lire(): Promise<{ permanences: Permanence[]; contributeurs: Contr
 		lireBase(cle, privateEnv.NOTION_PERMANENCES_DATABASE_ID || PERMANENCES),
 		lireBase(cle, privateEnv.NOTION_CONTRIBUTEURS_DATABASE_ID || CONTRIBUTEURS)
 	])
+	/* Plus de filtre sur « Actif » : la table des permanences décide seule
+	   qu'un créneau existe, et cette table-ci ne fait plus qu'apporter le
+	   lien Calendly. Pour retirer quelqu'un, on retire sa permanence, là où
+	   on se trouve déjà. */
+	const contributeurs = c.map(({ id, properties: x }) => ({
+		email: texteProp(colonne(x, ['Email', 'E-mail', 'Adresse e-mail', 'Courriel'])),
+		prenom:
+			texteProp(colonne(x, ['Nom', 'Prénom', 'Nom complet']))
+				.trim()
+				.split(/\s+/)[0] ?? '',
+		calendly: texteProp(colonne(x, ['Lien calendly', 'Calendly', 'Lien de réservation'])),
+		...(id ? { id: sansTirets(id) } : {})
+	}))
+	/* Quand « Personne » est une relation vers les contributeurs, l'adresse
+	   n'est plus écrite nulle part : on la retrouve par la fiche liée. Rien à
+	   rapprocher, donc rien à mal taper. Une colonne de texte ou de personne
+	   reste lue comme avant, pour que les lignes existantes continuent de
+	   fonctionner. */
+	const parId = new Map(contributeurs.filter((x) => x.id).map((x) => [x.id, x]))
 	const permanences = p
-		.map(({ properties: x }) => ({
-			jour: texteProp(x.Jour),
-			heure: Number(x.Heure?.number ?? NaN),
-			email: texteProp(x.Personne).trim(),
-			telephone: x['Visio impossible']?.checkbox === true
-		}))
+		.map(({ properties: x }) => {
+			const qui = colonne(x, ['Personne', 'Qui', 'Membre', 'Bénévole'])
+			const fin = heureProp(colonne(x, ['À', 'Fin', 'Heure de fin', "Jusqu'à", 'Fin de plage']))
+			const lie = relationProp(qui)
+				.map((r) => parId.get(sansTirets(r)))
+				.find(Boolean)
+			return {
+				jour: joursProp(colonne(x, ['Jour', 'Jours', 'Jour de la semaine'])),
+				heure: heureProp(colonne(x, ['Heure', 'De', 'Heure de début', 'Début'])),
+				...(Number.isFinite(fin) ? { fin } : {}),
+				email: (lie?.email || texteProp(qui)).trim(),
+				prenom: lie?.prenom || prenomProp(qui),
+				telephone: colonne(x, ['Visio impossible', 'Par téléphone'])?.checkbox === true,
+				pause: dateProp(
+					colonne(x, ['Pause jusqu’au', "Pause jusqu'au", 'Pause', 'Absent jusqu’au'])
+				)
+			}
+		})
 		.filter((x) => x.email)
-	const contributeurs = c
-		.filter(({ properties: x }) => x.Actif?.checkbox === true)
-		.map(({ properties: x }) => ({
-			email: texteProp(x.Email),
-			prenom: texteProp(x.Nom).trim().split(/\s+/)[0] ?? '',
-			calendly: texteProp(x['Lien calendly'])
-		}))
 	return { permanences, contributeurs }
 }
 
