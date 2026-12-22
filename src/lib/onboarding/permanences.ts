@@ -48,6 +48,35 @@ export type Occurrence = Omit<Creneau, 'membre'> & { email: string }
 
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 
+/* Le jour est saisi à la main dans Notion. « Vendredi », « vendredi matin »,
+   « Vendredi (visio) » désignent le même jour : on compare sans accents, sans
+   casse et sans ponctuation, et on accepte ce qui commence par le nom du jour.
+   Un libellé qu'on ne reconnaît pas ne doit pas disparaître en silence : il
+   est signalé par `lignesIncomprises`, et le créneau n'est pas proposé — mieux
+   vaut un créneau manquant qu'un rendez-vous le mauvais jour. */
+const sansAccents = (v: string) =>
+	v
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z]/g, '')
+
+const jourDe = (v: string) => JOURS.find((j) => sansAccents(v).startsWith(j))
+
+/**
+ * Les lignes qu'`occurrences` écarte faute de pouvoir les lire : jour non
+ * reconnu, heure absente. Jamais de donnée personnelle, seulement ce qui a
+ * été saisi dans la colonne, pour que le journal de déploiement le dise.
+ */
+export function lignesIncomprises(permanences: Permanence[]): string[] {
+	const pb: string[] = []
+	for (const p of permanences) {
+		if (!jourDe(p.jour)) pb.push(`jour non reconnu : « ${p.jour.trim() || '(vide)'} »`)
+		else if (!Number.isFinite(p.heure)) pb.push(`heure absente ou illisible (${p.jour.trim()})`)
+	}
+	return pb
+}
+
 /** Date et heure au fuseau de Paris, en parties numériques. */
 function partiesParis(d: Date) {
 	const f = new Intl.DateTimeFormat('en-GB', {
@@ -109,7 +138,7 @@ export function occurrences(
 		const semaine = JOURS[jour.getUTCDay()]
 		for (const p of permanences) {
 			const c = liens.get(p.email.trim().toLowerCase())
-			if (!c || p.jour.trim().toLowerCase() !== semaine || !Number.isFinite(p.heure)) continue
+			if (!c || jourDe(p.jour) !== semaine || !Number.isFinite(p.heure)) continue
 			const debut = depuisHeureParis(
 				jour.getUTCFullYear(),
 				jour.getUTCMonth() + 1,

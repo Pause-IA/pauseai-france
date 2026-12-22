@@ -23,6 +23,7 @@ vi.mock('$lib/server/mailer', () => ({
 	}
 }))
 import {
+	lignesIncomprises,
 	occurrences,
 	parEmail,
 	type Contributeur,
@@ -55,6 +56,23 @@ describe('créneaux de rendez-vous (Notion)', () => {
 			// 31 décembre 18 h : au-delà des 14 jours.
 		])
 		expect(c[0]).toMatchObject({ prenom: 'Clémence', telephone: false })
+	})
+
+	it('jour saisi librement : accents, casse et précisions acceptés', () => {
+		for (const jour of ['jeudi', 'JEUDI', 'Jeudi matin', 'Jeudi (visio)', ' Jeudi ']) {
+			expect(occurrences([perm({ jour })], [CLEMENCE], NOW).length, jour).toBe(2)
+		}
+	})
+
+	it('jour non reconnu : créneau écarté, jamais placé un autre jour, et signalé', () => {
+		expect(occurrences([perm({ jour: 'Friday' })], [CLEMENCE], NOW)).toEqual([])
+		expect(occurrences([perm({ jour: '' })], [CLEMENCE], NOW)).toEqual([])
+		expect(lignesIncomprises([perm({ jour: 'Friday' })])).toEqual(['jour non reconnu : « Friday »'])
+		expect(lignesIncomprises([perm({ jour: '' })])).toEqual(['jour non reconnu : « (vide) »'])
+		expect(lignesIncomprises([perm({ heure: NaN })])).toEqual([
+			'heure absente ou illisible (Jeudi)'
+		])
+		expect(lignesIncomprises([perm({})])).toEqual([])
 	})
 
 	it('exclut les créneaux passés, garde « par téléphone », heure d’été comprise', () => {
