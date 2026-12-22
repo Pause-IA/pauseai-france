@@ -325,6 +325,10 @@
 						</form>
 					{:else if heuresDuJour.length}
 						<h3>{libelleDate(jourChoisi)}</h3>
+						<!-- Le compte avant la liste : une liste qui défile sur elle-même ne
+						     dit pas combien il reste en dessous, et une barre intérieure
+						     passe inaperçue. Le nombre le dit avant même de faire défiler. -->
+						<p class="compte">{nombre(heuresDuJour.length)}</p>
 						<ul>
 							{#each heuresDuJour as c (c.debut + c.membre)}
 								<li>
@@ -543,12 +547,31 @@
 		text-transform: uppercase;
 	}
 
+	.compte {
+		margin: 0 0 0.75rem;
+		font-size: 0.9rem;
+		color: var(--text-2);
+	}
+
 	.heures ul {
 		display: grid;
 		gap: 0.6rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	/* Sur grand écran, la liste reste en regard du calendrier : au-delà, elle
+	   défile sur elle-même plutôt que d'étirer la page d'un seul côté. Sur
+	   téléphone, les colonnes sont empilées et le défilement de page suffit,
+	   donc on ne borne rien. */
+	@media (min-width: 60rem) {
+		.heures ul {
+			max-height: 24rem;
+			overflow-y: auto;
+			padding-right: 0.35rem;
+			scrollbar-gutter: stable;
+		}
 	}
 
 	.heure {
