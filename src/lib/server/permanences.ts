@@ -67,6 +67,47 @@ interface Ligne {
  * complet à côté de l'e-mail : c'est ce qui permet de proposer un créneau sans
  * fiche Contributeur. Vide si la colonne est un simple texte.
  */
+/* Les intitulés de colonnes ne sont pas devinés : on les rapproche sans
+   accents, sans casse et sans ponctuation, et plusieurs intitulés sont
+   acceptés, comme pour l'import des groupes locaux. Personne n'a à renommer
+   une colonne pour que le site la lise. */
+const clefNormale = (v: string) =>
+	v
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]/g, '')
+
+function colonne(x: Partial<Record<string, Prop>>, noms: string[]): Prop | undefined {
+	const voulues = noms.map(clefNormale)
+	for (const [k, v] of Object.entries(x)) if (v && voulues.includes(clefNormale(k))) return v
+	return undefined
+}
+
+/** Un nombre d'heures, quelle que soit la colonne qui le porte. */
+function heureProp(p: Prop | undefined): number {
+	if (!p) return NaN
+	if (typeof p.number === 'number') return p.number
+	/* « 18 h 30 », « 18:30 », « 18h » : écrit à la main dans une colonne de
+	   texte plutôt que dans une colonne de nombre. */
+	const m = /^\s*(\d{1,2})\s*[h:.]?\s*(\d{2})?/.exec(texteProp(p))
+	if (!m) return NaN
+	return Number(m[1]) + (m[2] ? Number(m[2]) / 60 : 0)
+}
+
+/** Les jours d'une colonne, sélection multiple comprise. */
+export function joursProp(p: Prop | undefined): string {
+	if (!p) return ''
+	const v = p[p.type]
+	if (Array.isArray(v)) {
+		const noms = (v as Record<string, unknown>[])
+			.map((x) => (typeof x.name === 'string' ? x.name : (x.plain_text as string | undefined)))
+			.filter((x): x is string => Boolean(x))
+		if (noms.length) return noms.join(', ')
+	}
+	return texteProp(p)
+}
+
 export function prenomProp(p: Prop | undefined): string {
 	const v = p?.[p.type]
 	if (!Array.isArray(v)) return ''
@@ -133,22 +174,30 @@ async function lire(): Promise<{ permanences: Permanence[]; contributeurs: Contr
 		lireBase(cle, privateEnv.NOTION_CONTRIBUTEURS_DATABASE_ID || CONTRIBUTEURS)
 	])
 	const permanences = p
-		.map(({ properties: x }) => ({
-			jour: texteProp(x.Jour),
-			heure: Number(x.Heure?.number ?? NaN),
-			email: texteProp(x.Personne).trim(),
-			prenom: prenomProp(x.Personne),
-			telephone: x['Visio impossible']?.checkbox === true
-		}))
+		.map(({ properties: x }) => {
+			const qui = colonne(x, ['Personne', 'Qui', 'Membre', 'Bénévole'])
+			const fin = heureProp(colonne(x, ['À', 'Fin', 'Heure de fin', "Jusqu'à", 'Fin de plage']))
+			return {
+				jour: joursProp(colonne(x, ['Jour', 'Jours', 'Jour de la semaine'])),
+				heure: heureProp(colonne(x, ['Heure', 'De', 'Heure de début', 'Début'])),
+				...(Number.isFinite(fin) ? { fin } : {}),
+				email: texteProp(qui).trim(),
+				prenom: prenomProp(qui),
+				telephone: colonne(x, ['Visio impossible', 'Par téléphone'])?.checkbox === true
+			}
+		})
 		.filter((x) => x.email)
 	/* Plus de filtre sur « Actif » : la table des permanences décide seule
 	   qu'un créneau existe, et cette table-ci ne fait plus qu'apporter le
 	   lien Calendly. Pour retirer quelqu'un, on retire sa permanence, là où
 	   on se trouve déjà. */
 	const contributeurs = c.map(({ properties: x }) => ({
-		email: texteProp(x.Email),
-		prenom: texteProp(x.Nom).trim().split(/\s+/)[0] ?? '',
-		calendly: texteProp(x['Lien calendly'])
+		email: texteProp(colonne(x, ['Email', 'E-mail', 'Adresse e-mail', 'Courriel'])),
+		prenom:
+			texteProp(colonne(x, ['Nom', 'Prénom', 'Nom complet']))
+				.trim()
+				.split(/\s+/)[0] ?? '',
+		calendly: texteProp(colonne(x, ['Lien calendly', 'Calendly', 'Lien de réservation']))
 	}))
 	return { permanences, contributeurs }
 }

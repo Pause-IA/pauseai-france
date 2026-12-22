@@ -17,8 +17,11 @@ export const HORIZON_JOURS = 14
 export interface Permanence {
 	/** « Lundi » … « Dimanche ». */
 	jour: string
-	/** Heure de Paris (14 = 14 h ; 14.5 = 14 h 30). */
+	/** Heure de Paris du début (14 = 14 h ; 14.5 = 14 h 30). */
 	heure: number
+	/** Heure de fin : le créneau est découpé en demi-heures jusque-là. Absente,
+	 * la ligne vaut un seul créneau, comme avant les plages horaires. */
+	fin?: number
 	/** E-mail de la personne qui tient le créneau. */
 	email: string
 	/** Prénom lu dans la colonne « Personne » de Notion, quand elle le donne. */
@@ -65,6 +68,33 @@ const sansAccents = (v: string) =>
 
 const jourDe = (v: string) => JOURS.find((j) => sansAccents(v).startsWith(j))
 
+/** Une ligne peut couvrir plusieurs jours : « Jeudi, Vendredi », « mardi et
+ * jeudi », ou une sélection multiple Notion. */
+export const joursDe = (v: string) => {
+	const j = v
+		.split(/[,;/]| et /)
+		.map(jourDe)
+		.filter((x): x is string => Boolean(x))
+	return [...new Set(j)]
+}
+
+/** Durée d'un créneau : trente minutes, comme les liens Calendly de l'équipe. */
+const PAS = 0.5
+
+/** Une plage de plus de douze heures est une faute de frappe, pas une permanence. */
+const PLAGE_MAX = 12
+
+/** Les heures de début des créneaux d'une ligne, dans l'ordre. */
+export function heuresDe(p: Permanence): number[] {
+	if (!Number.isFinite(p.heure)) return []
+	const fin = p.fin
+	if (fin === undefined || !Number.isFinite(fin)) return [p.heure]
+	if (fin <= p.heure || fin - p.heure > PLAGE_MAX) return []
+	const h: number[] = []
+	for (let x = p.heure; x + PAS <= fin + 1e-9; x += PAS) h.push(x)
+	return h
+}
+
 /**
  * Les lignes qu'`occurrences` écarte faute de pouvoir les lire : jour non
  * reconnu, heure absente. Jamais de donnée personnelle, seulement ce qui a
@@ -73,8 +103,12 @@ const jourDe = (v: string) => JOURS.find((j) => sansAccents(v).startsWith(j))
 export function lignesIncomprises(permanences: Permanence[]): string[] {
 	const pb: string[] = []
 	for (const p of permanences) {
-		if (!jourDe(p.jour)) pb.push(`jour non reconnu : « ${p.jour.trim() || '(vide)'} »`)
-		else if (!Number.isFinite(p.heure)) pb.push(`heure absente ou illisible (${p.jour.trim()})`)
+		const ou = p.jour.trim() || '(vide)'
+		if (!joursDe(p.jour).length) pb.push(`jour non reconnu : « ${ou} »`)
+		else if (!Number.isFinite(p.heure)) pb.push(`heure absente ou illisible (${ou})`)
+		else if (!heuresDe(p).length) {
+			pb.push(`plage horaire incohérente, fin avant le début ou trop longue (${ou})`)
+		}
 	}
 	return pb
 }
@@ -144,20 +178,22 @@ export function occurrences(
 		for (const p of permanences) {
 			const c = liens.get(p.email.trim().toLowerCase())
 			const prenom = p.prenom?.trim() || c?.prenom || ''
-			if (!prenom || jourDe(p.jour) !== semaine || !Number.isFinite(p.heure)) continue
-			const debut = depuisHeureParis(
-				jour.getUTCFullYear(),
-				jour.getUTCMonth() + 1,
-				jour.getUTCDate(),
-				Math.round(p.heure * 60)
-			)
-			if (debut.getTime() <= now.getTime() || debut.getTime() > fin) continue
-			liste.push({
-				debut: debut.toISOString(),
-				prenom,
-				telephone: p.telephone,
-				email: (c?.email || p.email).trim().toLowerCase()
-			})
+			if (!prenom || !joursDe(p.jour).includes(semaine)) continue
+			for (const h of heuresDe(p)) {
+				const debut = depuisHeureParis(
+					jour.getUTCFullYear(),
+					jour.getUTCMonth() + 1,
+					jour.getUTCDate(),
+					Math.round(h * 60)
+				)
+				if (debut.getTime() <= now.getTime() || debut.getTime() > fin) continue
+				liste.push({
+					debut: debut.toISOString(),
+					prenom,
+					telephone: p.telephone,
+					email: (c?.email || p.email).trim().toLowerCase()
+				})
+			}
 		}
 	}
 	return liste.sort((a, b) => a.debut.localeCompare(b.debut))

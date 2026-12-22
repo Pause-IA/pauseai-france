@@ -30,7 +30,7 @@ import {
 	type Permanence
 } from '../src/lib/onboarding/permanences'
 import { suiteDe } from '../src/lib/onboarding/parcours'
-import { prenomProp, texteProp } from '../src/lib/server/permanences'
+import { joursProp, prenomProp, texteProp } from '../src/lib/server/permanences'
 
 // Jeudi 17 décembre 2026, 10 h à Paris (UTC+1).
 const NOW = new Date('2026-12-17T09:00:00Z')
@@ -56,6 +56,48 @@ describe('créneaux de rendez-vous (Notion)', () => {
 			// 31 décembre 18 h : au-delà des 14 jours.
 		])
 		expect(c[0]).toMatchObject({ prenom: 'Clémence', telephone: false })
+	})
+
+	it('une ligne, une plage : découpée en créneaux de trente minutes', () => {
+		const c = occurrences([perm({ heure: 18, fin: 20 })], [CLEMENCE], NOW)
+		// 18 h → 20 h : quatre créneaux, sur chacun des deux jeudis de l'horizon.
+		expect(c.map((x) => x.debut)).toEqual([
+			'2026-12-17T17:00:00.000Z',
+			'2026-12-17T17:30:00.000Z',
+			'2026-12-17T18:00:00.000Z',
+			'2026-12-17T18:30:00.000Z',
+			'2026-12-24T17:00:00.000Z',
+			'2026-12-24T17:30:00.000Z',
+			'2026-12-24T18:00:00.000Z',
+			'2026-12-24T18:30:00.000Z'
+		])
+	})
+
+	it('une ligne, plusieurs jours', () => {
+		const c = occurrences([perm({ jour: 'Jeudi, Vendredi', heure: 18, fin: 19 })], [CLEMENCE], NOW)
+		// Deux jeudis et deux vendredis dans l'horizon, deux créneaux chaque fois.
+		expect(c).toHaveLength(8)
+		expect(new Set(c.map((x) => x.debut.slice(0, 10))).size).toBe(4)
+		expect(occurrences([perm({ jour: 'mardi et jeudi' })], [CLEMENCE], NOW)).toHaveLength(4)
+	})
+
+	it('sans heure de fin : un seul créneau, comme avant', () => {
+		expect(occurrences([perm({})], [CLEMENCE], NOW)).toHaveLength(2)
+	})
+
+	it('plage incohérente : aucun créneau, et signalée', () => {
+		expect(occurrences([perm({ heure: 18, fin: 17 })], [CLEMENCE], NOW)).toEqual([])
+		expect(occurrences([perm({ heure: 2, fin: 23 })], [CLEMENCE], NOW)).toEqual([])
+		expect(lignesIncomprises([perm({ heure: 18, fin: 17 })])).toEqual([
+			'plage horaire incohérente, fin avant le début ou trop longue (Jeudi)'
+		])
+	})
+
+	it('jours d’une sélection multiple Notion', () => {
+		expect(
+			joursProp({ type: 'multi_select', multi_select: [{ name: 'Jeudi' }, { name: 'Vendredi' }] })
+		).toBe('Jeudi, Vendredi')
+		expect(joursProp({ type: 'select', select: { name: 'Mardi' } })).toBe('Mardi')
 	})
 
 	it('jour saisi librement : accents, casse et précisions acceptés', () => {
