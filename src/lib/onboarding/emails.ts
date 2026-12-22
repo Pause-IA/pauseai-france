@@ -147,7 +147,7 @@ export function mailBienvenue(i: Inscription): MailApercu {
 				`<p style="margin:0 0 6px;color:#2c3e50;font-size:15px;font-weight:bold;">Et maintenant ?</p><p style="margin:0;line-height:1.7;color:#2c3e50;font-size:15px;">${esc(suite)}</p>`
 			),
 			...(rdvAProposer(i)
-				? [bouton(LIEN_RENDEZ_VOUS, 'Prendre rendez-vous avec l’équipe d’accueil')]
+				? [bouton(LIEN_RENDEZ_VOUS, 'Choisir un créneau avec l’équipe d’accueil')]
 				: []),
 			p(discord),
 			bouton(DISCORD, 'Rejoindre le Discord'),
@@ -166,7 +166,7 @@ export function mailBienvenue(i: Inscription): MailApercu {
 		'',
 		`Et maintenant ? ${suite}`,
 		...(rdvAProposer(i)
-			? [`Prendre rendez-vous avec l’équipe d’accueil : ${LIEN_RENDEZ_VOUS}`]
+			? [`Choisir un créneau avec l’équipe d’accueil : ${LIEN_RENDEZ_VOUS}`]
 			: []),
 		'',
 		discord,
@@ -221,7 +221,7 @@ export function mailBienvenueReferent(i: Inscription): MailApercu {
 				`<p style="margin:0 0 6px;color:#2c3e50;font-size:15px;font-weight:bold;">Et maintenant ?</p><p style="margin:0;line-height:1.7;color:#2c3e50;font-size:15px;">${esc(suite)}</p>`
 			),
 			...(rdv
-				? [p(sansAttendre), bouton(LIEN_RENDEZ_VOUS, 'Prendre rendez-vous avec l’équipe d’accueil')]
+				? [p(sansAttendre), bouton(LIEN_RENDEZ_VOUS, 'Choisir un créneau avec l’équipe d’accueil')]
 				: []),
 			p(discord),
 			bouton(DISCORD, 'Rejoindre le Discord'),

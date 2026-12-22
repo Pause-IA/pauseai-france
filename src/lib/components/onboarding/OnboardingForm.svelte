@@ -622,7 +622,7 @@
 					{/if}
 					<div class="rdv">
 						<Button href={PAGE_RENDEZ_VOUS} on:click={telephoneAuDepart}
-							>Prendre rendez-vous avec l’équipe d’accueil</Button
+							>Choisir un créneau avec l’équipe d’accueil</Button
 						>
 					</div>
 				{:else}
