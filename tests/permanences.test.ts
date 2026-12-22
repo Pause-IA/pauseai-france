@@ -266,6 +266,17 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		return x as { debut: string; membre: string; prenom: string }
 	}
 
+	it('sans NOTION_API_KEY_PERMANENCES, la clé de lecture du site sert de repli', async () => {
+		delete env.NOTION_API_KEY_PERMANENCES
+		env.NOTION_API_KEY = 'cle-lecture-site'
+		const { creneauxDisponibles } = await serveur()
+		const { creneaux } = await creneauxDisponibles(NOW)
+		expect(creneaux.length).toBeGreaterThan(0)
+		const notion = b.appels.find((a) => a.url.includes('api.notion.com'))
+		expect(new Headers(notion?.init?.headers).get('Authorization')).toBe('Bearer cle-lecture-site')
+		delete env.NOTION_API_KEY
+	})
+
 	it('créneau affiché dès que le membre a un e-mail ; sans e-mail : masqué ; aucun secret exposé', async () => {
 		const info = vi.mocked(console.info)
 		const { c } = await creneaux()
