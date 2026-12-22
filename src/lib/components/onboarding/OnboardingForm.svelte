@@ -336,8 +336,8 @@
 						{:else}
 							<small class="hint" id="ob-ville-aide" aria-live="polite">
 								{#if !ville}
-									Pas de groupe près de chez vous ? Indiquez quand même votre ville : vous recevrez
-									un e-mail avec les premières étapes.
+									Pas de groupe près de chez vous ? Indiquez quand même votre ville : l’équipe
+									d’accueil vous proposera un rendez-vous.
 								{:else if groupe && ville.distanceKm !== undefined}
 									Il existe un groupe actif à {groupe.name} ({ville.distanceKm}&nbsp;km), nous vous
 									recontacterons.
@@ -346,7 +346,7 @@
 								{:else if groupe}
 									Un groupe est en création ici. L’équipe d’accueil vous mettra en contact.
 								{:else}
-									Pas encore de groupe ici. Vous recevrez un e-mail avec les premières étapes.
+									Pas encore de groupe ici : l’équipe d’accueil vous proposera un rendez-vous.
 								{/if}
 							</small>
 						{/if}
@@ -606,20 +606,23 @@
 									aria-invalid={Boolean(telRdvErreur)}
 									aria-describedby="ob-tel-rdv-aide{telRdvErreur ? ' ob-tel-rdv-err' : ''}"
 								/>
-								<small class="hint" id="ob-tel-rdv-aide">
-									Utile si l’appel se fait par téléphone.
-								</small>
-								{#if telRdvErreur}<small class="err" id="ob-tel-rdv-err">{telRdvErreur}</small>{/if}
 							</label>
 							<Button type="submit" alt disabled={telRdvEnvoi || !telRdv.trim()}>
 								{telRdvEnvoi ? 'Envoi…' : 'Enregistrer'}
 							</Button>
+							<!-- L'aide est hors du label, sur sa propre ligne : à l'intérieur,
+							     elle allongeait le label vers le bas et le bouton, aligné sur
+							     ce bas, descendait d'une ligne sous le champ. -->
+							<small class="hint" id="ob-tel-rdv-aide">
+								Utile si l’appel se fait par téléphone.
+							</small>
+							{#if telRdvErreur}<small class="err" id="ob-tel-rdv-err">{telRdvErreur}</small>{/if}
 							{#if telRdvFait}<p class="hint" role="status">Numéro enregistré.</p>{/if}
 						</form>
 					{/if}
 					<div class="rdv">
 						<Button href={PAGE_RENDEZ_VOUS} on:click={telephoneAuDepart}
-							>Prendre rendez-vous avec l’équipe d’accueil</Button
+							>Choisir un créneau avec l’équipe d’accueil</Button
 						>
 					</div>
 				{:else}
@@ -1036,7 +1039,9 @@
 		flex: 0 1 18rem;
 	}
 
-	.tel-rdv p {
+	.tel-rdv p,
+	.tel-rdv > .hint,
+	.tel-rdv > .err {
 		flex-basis: 100%;
 		margin: 0;
 	}

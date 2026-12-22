@@ -364,6 +364,10 @@
 		</details>
 	</section>
 
+	<!-- Ces trois cartes arrivaient après le formulaire sans titre : on ne
+	     savait pas si elles décrivaient ce que font les groupes ou ce qu'on
+	     attend de la personne qui vient de s'inscrire. -->
+	<h2 class="impact-titre">{isEn ? 'What local groups do' : 'Ce que font les groupes'}</h2>
 	<section class="impact-section">
 		<div class="impact-card">
 			<Megaphone size="1.6rem" />
@@ -713,6 +717,10 @@
 	}
 
 	/* ── Impact (ce que font les groupes) ────────────────────────────── */
+
+	.impact-titre {
+		margin: 0 0 1.25rem;
+	}
 
 	.impact-section {
 		display: grid;
