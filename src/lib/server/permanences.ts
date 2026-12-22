@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { env as privateEnv } from '$env/dynamic/private'
 import {
 	invitationRdv,
@@ -366,6 +366,22 @@ function jetonActif(e: Etat, email: string, now: Date): string | undefined {
 	return (satures.get(email) ?? 0) <= now.getTime() ? e.jetons.get(email) : undefined
 }
 
+/**
+ * La salle de visio d'un rendez-vous, fabriquée ici plutôt que demandée à un
+ * service : une salle Jitsi existe dès qu'on y entre, il n'y a rien à appeler.
+ * Le nom est tiré au hasard sur 128 bits, parce qu'une salle au nom devinable
+ * est une salle où un inconnu peut s'asseoir au milieu d'un rendez-vous.
+ * JITSI_DOMAINE permet de pointer vers une instance à nous ; par défaut
+ * meet.jit.si, qui ne dépend d'aucun de nos serveurs : un lien déjà envoyé
+ * doit encore marcher dans deux semaines.
+ */
+function salleVisio(): string {
+	const domaine = (privateEnv.JITSI_DOMAINE || 'meet.jit.si')
+		.replace(/^https?:\/\//, '')
+		.replace(/\/+$/, '')
+	return `https://${domaine}/pauseia-${randomUUID().replace(/-/g, '')}`
+}
+
 /** Occurrences Notion des membres joignables (contributeur actif avec un e-mail). */
 async function preparer(now: Date): Promise<Etat> {
 	if (!cache || now.getTime() - cache.t > CACHE_MS) {
@@ -607,6 +623,7 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 			debut: cible.debut,
 			membre: { prenom: cible.prenom, email: cible.email },
 			parTelephone: cible.telephone,
+			...(cible.telephone ? {} : { visio: salleVisio() }),
 			visiteur: { prenom, nom, email, telephone, ville }
 		}
 		try {

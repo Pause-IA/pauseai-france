@@ -309,6 +309,8 @@ export interface RendezVous {
 	membre: { prenom: string; email: string }
 	/** « Visio impossible » : rendez-vous par téléphone. */
 	parTelephone: boolean
+	/** Salle de visio créée pour ce rendez-vous, absente si par téléphone. */
+	visio?: string
 	visiteur: { prenom: string; nom: string; email: string; telephone: string; ville: string }
 }
 
@@ -324,12 +326,15 @@ export function mailRdvMembre(r: RendezVous): MailApercu {
 		['Nom', `${v.prenom} ${v.nom}`.trim()],
 		['E-mail', v.email],
 		['Téléphone', v.telephone || 'non renseigné'],
-		['Ville', v.ville || 'non renseignée']
+		['Ville', v.ville || 'non renseignée'],
+		...(r.visio ? ([['Visio', r.visio]] as [string, string][]) : [])
 	]
 	const subject = `Rendez-vous d’accueil : ${`${v.prenom} ${v.nom}`.trim()}, ${quand(r)}`
 	const consigne = r.parTelephone
 		? 'Le rendez-vous se fait par téléphone : appelez la personne à l’heure dite.'
-		: 'Envoyez-lui le lien de visio en répondant à cet e-mail.'
+		: r.visio
+			? 'La salle de visio est déjà créée et la personne a reçu le même lien : vous n’avez rien à lui envoyer.'
+			: 'Envoyez-lui le lien de visio en répondant à cet e-mail.'
 	const tableau = lignes
 		.map(
 			([k, x]) =>
@@ -338,7 +343,7 @@ export function mailRdvMembre(r: RendezVous): MailApercu {
 		.join('')
 	const html = gabarit(
 		subject,
-		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${bouton(lienAgenda(r), 'Ajouter à votre agenda')}${p(consigne)}`,
+		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${r.visio ? bouton(r.visio, 'Rejoindre la visio') : ''}${bouton(lienAgenda(r), 'Ajouter à votre agenda')}${p(consigne)}`,
 		PIED_INTERNE
 	)
 	const text = [
@@ -360,11 +365,13 @@ export function mailRdvVisiteur(r: RendezVous): MailApercu {
 	const subject = `Votre rendez-vous avec ${qui(r)}, ${quand(r)}`
 	const suite = r.parTelephone
 		? `${qui(r)} vous appellera à l’heure dite.`
-		: `${qui(r)} vous contactera pour vous envoyer le lien de la visio.`
+		: r.visio
+			? 'La visio se tient à cette adresse, à ouvrir dans votre navigateur le moment venu. Rien à installer.'
+			: `${qui(r)} vous contactera pour vous envoyer le lien de la visio.`
 	const agenda = lienAgenda(r)
 	const html = gabarit(
 		subject,
-		`${bonjour(r.visiteur.prenom)}${p(`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`)}${p(suite)}${bouton(agenda, 'Ajouter à votre agenda')}${p('Un empêchement ? Répondez simplement à cet e-mail.')}${p('À très bientôt,')}`,
+		`${bonjour(r.visiteur.prenom)}${p(`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`)}${p(suite)}${r.visio ? bouton(r.visio, 'Rejoindre la visio') : ''}${bouton(agenda, 'Ajouter à votre agenda')}${p('Un empêchement ? Répondez simplement à cet e-mail.')}${p('À très bientôt,')}`,
 		PIED_RENDEZ_VOUS
 	)
 	const text = [
@@ -372,6 +379,7 @@ export function mailRdvVisiteur(r: RendezVous): MailApercu {
 		'',
 		`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`,
 		suite,
+		...(r.visio ? ['', `Lien de la visio : ${r.visio}`] : []),
 		'',
 		`Ajouter à votre agenda : ${agenda}`,
 		'',
@@ -388,6 +396,14 @@ export function mailRdvVisiteur(r: RendezVous): MailApercu {
  * Google Agenda sert de passerelle : la plupart des autres agendas acceptent
  * ensuite l'invitation reçue.
  */
+/** Ce que l'agenda affiche sous le rendez-vous. */
+export const descriptionRdv = (r: RendezVous) =>
+	r.parTelephone
+		? 'Par téléphone.'
+		: r.visio
+			? `En visio : ${r.visio}`
+			: 'En visio : le lien vous sera envoyé.'
+
 export function lienAgenda(r: RendezVous): string {
 	const t = (d: Date) =>
 		d
@@ -399,7 +415,8 @@ export function lienAgenda(r: RendezVous): string {
 		action: 'TEMPLATE',
 		text: `Rendez-vous d’accueil Pause IA avec ${qui(r)}`,
 		dates: `${t(debut)}/${t(new Date(debut.getTime() + 30 * 60_000))}`,
-		details: r.parTelephone ? 'Par téléphone.' : 'En visio : le lien vous sera envoyé.'
+		details: descriptionRdv(r),
+		...(r.visio ? { location: r.visio } : {})
 	})
 	return `https://calendar.google.com/calendar/render?${q.toString()}`
 }
@@ -429,7 +446,8 @@ export function invitationRdv(r: RendezVous, pour: 'visiteur' | 'membre' = 'visi
 		`DTSTART:${t(debut)}`,
 		`DTEND:${t(new Date(debut.getTime() + 30 * 60_000))}`,
 		`SUMMARY:${txt(`Rendez-vous d’accueil Pause IA avec ${qui(r)}`)}`,
-		`DESCRIPTION:${txt(r.parTelephone ? 'Par téléphone.' : 'En visio : le lien vous sera envoyé.')}`,
+		`DESCRIPTION:${txt(descriptionRdv(r))}`,
+		...(r.visio ? [`LOCATION:${txt(r.visio)}`, `URL:${txt(r.visio)}`] : []),
 		`ORGANIZER;CN=${txt(qui(r))}:mailto:${r.membre.email}`,
 		`ATTENDEE;CN=${txt(pour === 'membre' ? qui(r) : r.visiteur.prenom)};RSVP=FALSE;PARTSTAT=ACCEPTED:mailto:${pour === 'membre' ? r.membre.email : r.visiteur.email}`,
 		'STATUS:CONFIRMED',
