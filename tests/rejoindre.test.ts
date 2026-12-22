@@ -167,6 +167,35 @@ afterEach(() => {
 })
 
 describe('étape 1 : CiviCRM', () => {
+	it('la fiche dit à l’équipe ce qui a été promis au bénévole', async () => {
+		const { mailGroupe } = await import('../src/lib/onboarding/emails')
+		const base = {
+			prenom: 'Ada',
+			nom: 'Lovelace',
+			email: 'ada@example.org',
+			telephone: '',
+			discordDeja: 'non' as const,
+			referent: false,
+			presentation: ''
+		}
+		// Sans groupe actif, mais la personne en veut un : un créneau lui est proposé.
+		const accueil = mailGroupe({
+			...base,
+			ville: { nom: 'Angers' },
+			groupeLocal: 'oui' as const
+		})
+		expect(accueil.text).toContain(
+			'créneau de 30 minutes avec l’équipe d’accueil lui a été proposé'
+		)
+		// Elle n'en veut pas : personne ne doit croire qu'on la rappellera.
+		const generique = mailGroupe({
+			...base,
+			ville: { nom: 'Angers' },
+			groupeLocal: 'non' as const
+		})
+		expect(generique.text).toContain('Personne n’a promis de la recontacter')
+	})
+
 	it('crée le contact avec la ville dans son adresse (city) et l’ajoute au groupe 4', async () => {
 		const r = await post(etape1)
 		expect(r.status).toBe(200)
