@@ -12,6 +12,7 @@ import {
 	FUSEAU,
 	HORIZON_JOURS,
 	jourParis,
+	lignesIncomprises,
 	occurrences,
 	parEmail,
 	type Contributeur,
@@ -246,6 +247,11 @@ async function preparer(now: Date): Promise<Etat> {
 	}
 	const { permanences, contributeurs } = cache.donnees
 	const connus = parEmail(contributeurs.filter((c) => c.email.trim()))
+	/* Une ligne qu'on ne sait pas lire ne se voit nulle part : ni sur la page,
+	   ni dans Notion, où elle paraît remplie. On la dit ici. */
+	for (const pb of lignesIncomprises(permanences)) {
+		console.warn(`[rendez-vous] permanence ignorée, ${pb}`)
+	}
 	const masques = permanences.filter((p) => !connus.has(p.email.toLowerCase())).length
 	if (masques) {
 		console.info(
