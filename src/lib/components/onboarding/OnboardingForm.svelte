@@ -606,14 +606,17 @@
 									aria-invalid={Boolean(telRdvErreur)}
 									aria-describedby="ob-tel-rdv-aide{telRdvErreur ? ' ob-tel-rdv-err' : ''}"
 								/>
-								<small class="hint" id="ob-tel-rdv-aide">
-									Utile si l’appel se fait par téléphone.
-								</small>
-								{#if telRdvErreur}<small class="err" id="ob-tel-rdv-err">{telRdvErreur}</small>{/if}
 							</label>
 							<Button type="submit" alt disabled={telRdvEnvoi || !telRdv.trim()}>
 								{telRdvEnvoi ? 'Envoi…' : 'Enregistrer'}
 							</Button>
+							<!-- L'aide est hors du label, sur sa propre ligne : à l'intérieur,
+							     elle allongeait le label vers le bas et le bouton, aligné sur
+							     ce bas, descendait d'une ligne sous le champ. -->
+							<small class="hint" id="ob-tel-rdv-aide">
+								Utile si l’appel se fait par téléphone.
+							</small>
+							{#if telRdvErreur}<small class="err" id="ob-tel-rdv-err">{telRdvErreur}</small>{/if}
 							{#if telRdvFait}<p class="hint" role="status">Numéro enregistré.</p>{/if}
 						</form>
 					{/if}
@@ -1036,7 +1039,9 @@
 		flex: 0 1 18rem;
 	}
 
-	.tel-rdv p {
+	.tel-rdv p,
+	.tel-rdv > .hint,
+	.tel-rdv > .err {
 		flex-basis: 100%;
 		margin: 0;
 	}
