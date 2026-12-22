@@ -2,6 +2,7 @@ import { json, type RequestHandler } from '@sveltejs/kit'
 import { randomUUID } from 'node:crypto'
 
 import { autoriser } from '$lib/server/debit'
+import { prendre } from '$lib/server/verrous'
 import { isMailConfigured, sendMail } from '$lib/server/mailer'
 import { telephoneInvalide } from '$lib/onboarding/parcours'
 import {
@@ -124,7 +125,19 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	}
 	if (!jeton) return json({ ok: true, jeton: creerJeton({ c, h: empreinte(i.email) }) })
 
-	// Envoi final : la ligne Notion complète, puis les e-mails.
+	/* Envoi final. Il n'est pas rejouable : un double clic, une relance réseau
+	   ou un jeton renvoyé plus tard créeraient une deuxième ligne Notion — donc
+	   un deuxième message dans Discord #bienvenue — et renverraient les deux
+	   e-mails. Le premier passage pose un verrou partagé, au nom de l'adresse et
+	   du jour ; les suivants répondent succès sans rien refaire. La clé finit
+	   par une date, donc elle s'oublie comme les autres. */
+	const cleEnvoi = `inscription|${jeton.h}|${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`
+	const premier = await prendre(cleEnvoi, { le: new Date().toISOString() }).catch(() => true)
+	if (!premier) {
+		console.info('[rejoindre] envoi final déjà fait pour cette adresse aujourd’hui')
+		return json({ ok: true, jeton: creerJeton({ c, h: jeton.h }) })
+	}
+
 	let p: string | undefined
 	if (notionConfigure()) {
 		tentes++

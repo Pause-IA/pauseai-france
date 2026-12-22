@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RequestEvent } from '@sveltejs/kit'
 import { ficheDe, proprietesNotion } from '../src/lib/server/rejoindre'
@@ -138,8 +141,8 @@ const precisions = {
 }
 
 /** Passe l'étape 1 et renvoie le jeton. */
-async function inscrire(ville: Record<string, unknown> = etape1.ville) {
-	const r = await post({ ...etape1, ville })
+async function inscrire(ville: Record<string, unknown> = etape1.ville, email?: string) {
+	const r = await post({ ...etape1, ville, ...(email ? { email } : {}) })
 	expect(r.status).toBe(200)
 	return String(r.body.jeton)
 }
@@ -147,6 +150,10 @@ async function inscrire(ville: Record<string, unknown> = etape1.ville) {
 const notionCree = () => notionCalls.find((c) => c.method === 'POST' && c.path === 'pages')
 
 beforeEach(() => {
+	/* L'envoi final pose un verrou par adresse et par jour : chaque test part
+	   d'un dossier de verrous neuf, sinon le second envoi serait vu comme un
+	   doublon. */
+	env.RDV_VERROUS_DIR = mkdtempSync(join(tmpdir(), 'inscription-test-'))
 	civiCalls = []
 	notionCalls = []
 	civi = { 'Contact.create': () => ({ values: [{ id: 42 }] }) }
@@ -164,6 +171,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.unstubAllGlobals()
 	vi.restoreAllMocks()
+	if (env.RDV_VERROUS_DIR) rmSync(env.RDV_VERROUS_DIR, { recursive: true, force: true })
 })
 
 describe('étape 1 : CiviCRM', () => {
@@ -388,10 +396,27 @@ describe('e-mails : routage de la fiche', () => {
 		]
 		for (const ville of villes) {
 			mail.sent = []
-			const jeton = await inscrire(ville)
-			await post({ ...etape1, ...precisions, ville, etape: 2, jeton })
+			// Une adresse par cas : l'envoi final n'est fait qu'une fois par adresse.
+			const email = `ada-${ville.nom}@example.org`
+			const jeton = await inscrire(ville, email)
+			await post({ ...etape1, email, ...precisions, ville, etape: 2, jeton })
 			expect(fiche().to).toBe('onboarding@pauseia.fr')
 		}
+	})
+
+	it('envoi final rejoué : ni seconde ligne Notion, ni e-mails en double', async () => {
+		const jeton = await inscrire()
+		const un = await post({ ...etape1, ...precisions, etape: 2, jeton })
+		expect(un.status).toBe(200)
+		const lignes = notionCalls.filter((c) => c.method === 'POST' && c.path === 'pages').length
+		const envoyes = mail.sent.length
+		// Double clic, relance réseau, ou jeton renvoyé plus tard.
+		const deux = await post({ ...etape1, ...precisions, etape: 2, jeton })
+		expect(deux.status).toBe(200)
+		expect(notionCalls.filter((c) => c.method === 'POST' && c.path === 'pages')).toHaveLength(
+			lignes
+		)
+		expect(mail.sent).toHaveLength(envoyes)
 	})
 
 	it('sans groupe, souhaite en rejoindre un : lien vers la page de rendez-vous', async () => {
@@ -417,8 +442,10 @@ describe('e-mails : routage de la fiche', () => {
 		await post({ ...etape1, ...precisions, referent: true, etape: 2, jeton })
 		expect(fiche().to).toBe('onboarding@pauseia.fr, initiatives@pauseia.fr')
 		mail.sent = []
-		jeton = await inscrire()
-		await post({ ...etape1, ...precisions, referent: false, etape: 2, jeton })
+		// Autre adresse : un envoi final n'est fait qu'une fois par adresse et par jour.
+		const email = 'ada-non-referente@example.org'
+		jeton = await inscrire(etape1.ville, email)
+		await post({ ...etape1, email, ...precisions, referent: false, etape: 2, jeton })
 		expect(fiche().to).toBe('onboarding@pauseia.fr')
 	})
 })

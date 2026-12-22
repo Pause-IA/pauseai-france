@@ -245,6 +245,9 @@ sans quoi il part vers une page de langue qui n'existe pas.
 
 #### Volunteer sign-up (`/api/rejoindre`)
 
+Le parcours complet, de l'inscription au rendez-vous, avec les schémas des
+enchaînements et le tableau des pannes : `docs/parcours-accueil.md`.
+
 `OnboardingForm` → `src/lib/onboarding/api.ts` → `src/routes/api/rejoindre/+server.ts` (logic in `src/lib/server/rejoindre.ts`).
 
 - Step 1 (`etape: 1`): CiviCRM contact found by e-mail or created (shared `callApi4` of `declarationCivi.ts`), city written in the primary address (`city`, never overwritten), added to group 4 « Bénévoles ». Returns a signed token (HMAC, secret `ONBOARDING_TOKEN_SECRET` only; missing secret → server error log and 503, nothing saved), even if CiviCRM failed (retried at the end). Honeypot `website` filled → fake success, nothing saved. Screen 2 (phone, Discord yes/no, « Souhaitez-vous rejoindre un groupe local ? », presentation, référent·e) is kept in the browser.
