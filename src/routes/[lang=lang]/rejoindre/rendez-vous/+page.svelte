@@ -70,7 +70,11 @@
 	$: heuresDuJour = parJour[jourChoisi] ?? []
 
 	// Mois affiché (AAAA-MM), borné entre le premier et le dernier mois ayant un créneau.
-	const moisCourant = jourParis(new Date()).slice(0, 7)
+	/* Un calendrier sans repère se lit mal : on ne sait pas où l'on est dans le
+	   mois. La case du jour est donc cernée, et nommée pour les lecteurs
+	   d'écran. Calculé à l'affichage, à l'heure de Paris comme les créneaux. */
+	const aujourdhui = jourParis(new Date())
+	const moisCourant = aujourdhui.slice(0, 7)
 	$: moisMin = jours.at(0)?.slice(0, 7) ?? moisCourant
 	$: moisMax = jours.at(-1)?.slice(0, 7) ?? moisCourant
 	let mois = ''
@@ -235,14 +239,17 @@
 									type="button"
 									class="jour dispo"
 									class:plein={jourChoisi === j}
+									class:aujourdhui={j === aujourdhui}
 									aria-pressed={jourChoisi === j}
-									aria-label="{libelleDate(j)}, {nombre(parJour[j].length)}"
+									aria-label="{libelleDate(j)}{j === aujourdhui ? ", aujourd'hui" : ''}, {nombre(
+										parJour[j].length
+									)}"
 									on:click={() => (jourChoisi = j)}>{Number(j.slice(8))}</button
 								>
 							{:else}
-								<span class="jour"
+								<span class="jour" class:aujourdhui={j === aujourdhui}
 									><span aria-hidden="true">{Number(j.slice(8))}</span><span class="sr"
-										>{libelleDate(j)}, aucun créneau</span
+										>{libelleDate(j)}{j === aujourdhui ? ", aujourd'hui" : ''}, aucun créneau</span
 									></span
 								>
 							{/if}
@@ -482,6 +489,13 @@
 		border-radius: 50%;
 		color: var(--text-2);
 		opacity: 0.55;
+	}
+
+	/* Le repère du jour : un cerne, qui se superpose au fond d'un jour
+	   disponible sans lutter avec lui, et reste visible sur un jour vide. */
+	.aujourdhui {
+		box-shadow: inset 0 0 0 2px var(--accent);
+		opacity: 1;
 	}
 
 	.dispo {
