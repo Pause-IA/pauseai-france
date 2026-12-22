@@ -108,6 +108,10 @@ const PIED_BENEVOLE =
 	'Vous recevez cet e-mail car cette adresse a été utilisée pour s’inscrire comme bénévole sur pauseia.fr. Pour ne plus rien recevoir, répondez simplement à ce message.'
 const PIED_RENDEZ_VOUS =
 	'Message automatique au sujet d’un rendez-vous pris sur pauseia.fr. Une question ? Répondez simplement à ce message.'
+/* Les messages de rendez-vous partent aussi à une adresse interne, mais ils ne
+   suivent pas une inscription : dire le contraire fait douter de ce qu'on lit. */
+const PIED_RDV_INTERNE =
+	'E-mail interne envoyé automatiquement à la suite d’une réservation sur pauseia.fr. Ces coordonnées ne servent qu’à ce rendez-vous : ne les transférez pas hors de l’association.'
 const PIED_INTERNE =
 	'E-mail interne envoyé automatiquement à la suite d’une inscription sur pauseia.fr. Ces coordonnées ne servent qu’à accueillir la personne : ne les transférez pas hors de l’association.'
 
@@ -389,7 +393,7 @@ export function mailRdvMembre(r: RendezVous): MailApercu {
 	const html = gabarit(
 		subject,
 		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${r.visio ? bouton(r.visio, 'Rejoindre la visio') : ''}${bouton(lienAgenda(r, 'membre'), 'Ajouter à votre agenda')}${p(consigne)}${r.annulation ? lienDiscret(lienAnnulation(r.annulation), 'Annuler ce rendez-vous') : ''}`,
-		PIED_INTERNE
+		PIED_RDV_INTERNE
 	)
 	const text = [
 		`Bonjour ${r.membre.prenom},`,
@@ -497,7 +501,7 @@ export function mailAnnulationMembre(r: RendezVous): MailApercu {
 		equipe: true,
 		subject,
 		text: [`Bonjour ${r.membre.prenom},`, '', corps].join('\n'),
-		html: gabarit(subject, `${bonjour(r.membre.prenom)}${p(corps)}`, PIED_INTERNE),
+		html: gabarit(subject, `${bonjour(r.membre.prenom)}${p(corps)}`, PIED_RDV_INTERNE),
 		icalEvent: {
 			method: 'CANCEL',
 			filename: 'annulation.ics',
