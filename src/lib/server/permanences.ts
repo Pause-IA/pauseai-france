@@ -1,7 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { env as privateEnv } from '$env/dynamic/private'
 import {
+	annulationRdv,
 	invitationRdv,
+	mailAnnulationMembre,
+	mailAnnulationVisiteur,
 	mailRdvMembre,
 	mailRdvVisiteur,
 	type RendezVous
@@ -23,7 +26,12 @@ import {
 	type Permanence
 } from '$lib/onboarding/permanences'
 import { sendMail } from '$lib/server/mailer'
-import { liberer, prendre, prises } from '$lib/server/verrous'
+import { liberer, lireVerrou, prendre, prises } from '$lib/server/verrous'
+import {
+	annulationConfigurable,
+	creerJetonAnnulation,
+	lireJetonAnnulation
+} from '$lib/server/annulationToken'
 
 // Lecture des bases Notion « BDD - Permanences onboarding PauseIA » et
 // « BDD - Contributeurs » pour la page de rendez-vous. Lecture seule, avec la
@@ -372,15 +380,15 @@ function jetonActif(e: Etat, email: string, now: Date): string | undefined {
  * Le nom est tiré au hasard sur 128 bits, parce qu'une salle devinable est une
  * salle où un inconnu peut s'asseoir au milieu d'un rendez-vous.
  *
- * Même convention que la Fresque des risques de l'IA (`VISIO_BASE`, repli sur
- * meet.jit.si) : une seule variable à connaître pour les deux sites, et la même
- * bascule le jour où l'on bascule. Par défaut l'instance publique, qui ne
- * dépend d'aucun de nos serveurs : un lien envoyé doit encore marcher dans
- * deux semaines. `visio.pauseia.fr` convient dès qu'on répond de sa
- * disponibilité.
+ * Même variable que la Fresque des risques de l'IA, `VISIO_BASE`, pour n'en
+ * avoir qu'une à connaître. Mais notre instance par défaut, et non meet.jit.si :
+ * depuis août 2023, créer une réunion y demande un compte Google, GitHub ou
+ * Facebook. Le service reste gratuit, mais le bénévole devrait se connecter
+ * avant chaque rendez-vous, ce qui est exactement l'étape qu'on supprime ici.
+ * Les invités, eux, n'ont jamais eu besoin de compte.
  */
 function salleVisio(membre: string, visiteur: string): string {
-	const base = (privateEnv.VISIO_BASE || 'https://meet.jit.si').replace(/\/+$/, '')
+	const base = (privateEnv.VISIO_BASE || 'https://visio.pauseia.fr').replace(/\/+$/, '')
 	return `${base}/PauseIA-Accueil-${motDeNom(membre)}-${motDeNom(visiteur)}-${randomUUID().replace(/-/g, '').slice(0, 16)}`
 }
 
@@ -522,6 +530,40 @@ function choisirLieu(lieux: Lieu[] | null | undefined, parTelephone: boolean, te
 /** Clé du verrou d'un créneau (voir verrous.ts). */
 const cleDe = (o: Occurrence) => `${o.email}|${o.debut}`
 
+/**
+ * Annule un rendez-vous : le créneau redevient libre pour tout le monde, et les
+ * deux personnes sont prévenues. Appelée sur un clic, jamais à l'ouverture du
+ * lien : les antivirus de messagerie ouvrent les liens des e-mails, et un
+ * rendez-vous annulé par un scanner serait perdu sans que personne le sache.
+ *
+ * Un jeton déjà utilisé ou périmé n'est pas une erreur à afficher : le créneau
+ * est libre, c'est ce qu'on voulait.
+ */
+export async function annuler(jeton: unknown): Promise<{ status: number; ok: boolean }> {
+	const cle = lireJetonAnnulation(jeton)
+	if (!cle) return { status: 400, ok: false }
+	const info = await lireVerrou<{ rdv?: RendezVous }>(cle).catch(() => undefined)
+	await liberer(cle).catch((err: unknown) => {
+		console.error('[rendez-vous] créneau non libéré :', err instanceof Error ? err.message : err)
+	})
+	/* Deux clics, ou le lien ouvert des deux côtés : libérer deux fois est sans
+	   effet, mais écrire deux fois aux gens se voit. Le premier qui pose ce
+	   verrou-ci est le seul à prévenir, par la même écriture conditionnelle que
+	   la réservation. Sa clé finit par la même date, donc elle s'oublie avec. */
+	const premier = await prendre(`annule|${cle}`, { le: new Date().toISOString() }).catch(() => true)
+	if (info?.rdv && premier) {
+		for (const m of [mailAnnulationMembre(info.rdv), mailAnnulationVisiteur(info.rdv)]) {
+			await sendMail(m).catch((err: unknown) => {
+				console.error(
+					'[rendez-vous] e-mail d’annulation non envoyé :',
+					err instanceof Error ? err.message : err
+				)
+			})
+		}
+	}
+	return { status: 200, ok: true }
+}
+
 export type Reservation =
 	| { status: number; ok: true; prenom: string; debut: string }
 	| { status: number; ok: false; error: string }
@@ -628,20 +670,37 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 		if (cible.telephone && !telephone) return TELEPHONE
 		// Verrou partagé AVANT Calendly et les e-mails : un seul visiteur par créneau.
 		// Gardé si Calendly dit « pris » (le créneau l'est bien), rendu si on échoue.
-		if (!(await prendre(cleDe(cible), { prenom, le: now.toISOString() }))) return PRIS
-		verrou = cleDe(cible)
-		const jeton = jetonActif(e, cible.email, now)
-		const cal = jeton
-			? await reserverCalendly(e, cible, jeton, { prenom, nom, email, telephone }, now)
-			: 'sans'
-		if (cal === 'pris') return PRIS
-		const rdv: RendezVous = {
+		const rdvPris: RendezVous = {
 			debut: cible.debut,
 			membre: { prenom: cible.prenom, email: cible.email },
 			parTelephone: cible.telephone,
 			...(cible.telephone ? {} : { visio: salleVisio(cible.prenom, prenom) }),
 			visiteur: { prenom, nom, email, telephone, ville }
 		}
+		/* Le verrou garde de quoi prévenir les deux en cas d'annulation : sans
+		   cela, libérer le créneau laisserait deux personnes attendre. Mais
+		   seulement cela : le nom, le téléphone et la ville de la personne ne
+		   servent pas à annuler, et ce magasin n'est pas un fichier de contacts.
+		   Ils sont déjà dans l'e-mail du bénévole, qui en est le destinataire. */
+		const pourAnnuler: RendezVous = {
+			...rdvPris,
+			visiteur: { prenom, nom: '', email, telephone: '', ville: '' }
+		}
+		if (!(await prendre(cleDe(cible), { prenom, le: now.toISOString(), rdv: pourAnnuler }))) {
+			return PRIS
+		}
+		verrou = cleDe(cible)
+		const jeton = jetonActif(e, cible.email, now)
+		const cal = jeton
+			? await reserverCalendly(e, cible, jeton, { prenom, nom, email, telephone }, now)
+			: 'sans'
+		if (cal === 'pris') return PRIS
+		/* Le jeton signe la clé du verrou : le lien d'annulation ne dit rien
+		   d'autre que « libère ce créneau ». Sans secret, pas de lien, et le
+		   message retombe sur « répondez à cet e-mail ». */
+		const rdv: RendezVous = annulationConfigurable()
+			? { ...rdvPris, annulation: creerJetonAnnulation(cleDe(cible), now.getTime()) }
+			: rdvPris
 		try {
 			await sendMail({
 				...mailRdvMembre(rdv),

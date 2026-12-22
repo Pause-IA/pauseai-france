@@ -524,6 +524,53 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		])
 	})
 
+	it('annulation : créneau rendu, les deux prévenus, événement retiré des agendas', async () => {
+		env.ONBOARDING_TOKEN_SECRET = 'secret-de-test'
+		const { c, reserver } = await creneaux()
+		const mod = await serveur()
+		expect(await reserver(demandeDe(c[0]), NOW)).toMatchObject({ ok: true })
+		const lien = /\/annuler\?t=([\w.-]+)/.exec(mail.sent.at(-1)?.text ?? '')?.[1]
+		expect(lien, 'le lien d’annulation figure dans l’e-mail').toBeTruthy()
+
+		mail.sent = []
+		expect(await mod.annuler(decodeURIComponent(lien ?? ''))).toMatchObject({ ok: true })
+		// Les deux sont prévenus, et leur agenda retire le rendez-vous.
+		expect(mail.sent).toHaveLength(2)
+		for (const m of mail.sent) expect(m.icalEvent?.content).toContain('METHOD:CANCEL')
+		// Et le créneau est de nouveau proposé.
+		const apres = await mod.creneauxDisponibles(NOW)
+		expect(apres.creneaux.some((x) => x.debut === c[0].debut)).toBe(true)
+
+		// Un second clic ne réécrit à personne.
+		mail.sent = []
+		expect(await mod.annuler(decodeURIComponent(lien ?? ''))).toMatchObject({ ok: true })
+		expect(mail.sent).toHaveLength(0)
+	})
+
+	it('le verrou ne garde que de quoi prévenir, et pas éternellement', async () => {
+		env.ONBOARDING_TOKEN_SECRET = 'secret-de-test'
+		const { c, reserver } = await creneaux()
+		expect(await reserver(demandeDe(c[0]), NOW)).toMatchObject({ ok: true })
+		const { lireVerrou, prises } = await import('../src/lib/server/verrous')
+		const cle = [...(await prises())][0]
+		const v = await lireVerrou<{ rdv?: { visiteur?: Record<string, string> } }>(cle)
+		// Prénom et e-mail suffisent pour écrire : le reste n'a rien à faire là.
+		expect(v?.rdv?.visiteur).toMatchObject({ prenom: 'Ada', email: 'ada@example.org' })
+		expect(v?.rdv?.visiteur).toMatchObject({ nom: '', telephone: '', ville: '' })
+	})
+
+	it('annulation : un jeton inventé ne libère rien', async () => {
+		env.ONBOARDING_TOKEN_SECRET = 'secret-de-test'
+		const { c, reserver } = await creneaux()
+		const mod = await serveur()
+		await reserver(demandeDe(c[0]), NOW)
+		mail.sent = []
+		expect(await mod.annuler('nimportequoi.signature')).toMatchObject({ ok: false, status: 400 })
+		expect(mail.sent).toHaveLength(0)
+		const apres = await mod.creneauxDisponibles(NOW)
+		expect(apres.creneaux.some((x) => x.debut === c[0].debut)).toBe(false)
+	})
+
 	it('sans jeton : 2 e-mails (membre puis visiteur), aucun appel Calendly', async () => {
 		delete env.CALENDLY_TOKENS
 		const { c, reserver } = await creneaux()
@@ -556,7 +603,7 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		expect(visiteur.text).toContain('rendez-vous avec Romain le jeudi 17 décembre à 19 h')
 		/* La salle est fabriquée à la réservation et envoyée aux deux : personne
 		   n'a de lien à transmettre après coup. */
-		const salle = /https:\/\/meet\.jit\.si\/PauseIA-Accueil-Romain-Ada-[0-9a-f]{16}/.exec(
+		const salle = /https:\/\/visio\.pauseia\.fr\/PauseIA-Accueil-Romain-Ada-[0-9a-f]{16}/.exec(
 			visiteur.text
 		)?.[0]
 		expect(salle).toBeTruthy()
