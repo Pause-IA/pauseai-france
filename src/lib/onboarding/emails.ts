@@ -47,10 +47,15 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const P = 'margin:0 0 15px;line-height:1.6;color:#555555;font-size:15px;'
 const ORANGE = '#ff9416'
 
-function bouton(href: string, libelle: string): string {
-	return `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:30px 0;">
+/* Deux boutons orange côte à côte se valent visuellement : on ne sait plus
+   lequel est l'action attendue. Le second passe en bouton clair. */
+function bouton(href: string, libelle: string, second = false): string {
+	const fond = second
+		? `background-color:#ffffff;border:2px solid ${ORANGE};color:#1a1a1a;padding:16px 42px;`
+		: `background-color:${ORANGE};color:#1a1a1a;padding:18px 44px;`
+	return `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:${second ? '20px' : '30px'} 0;">
 			<tr><td align="center">
-				<a href="${esc(href)}" target="_top" style="display:inline-block;background-color:${ORANGE};color:#1a1a1a;padding:18px 44px;text-decoration:none;border-radius:6px;font-weight:bold;font-size:18px;">${esc(libelle)}</a>
+				<a href="${esc(href)}" target="_top" style="display:inline-block;${fond}text-decoration:none;border-radius:6px;font-weight:bold;font-size:${second ? '16px' : '18px'};">${esc(libelle)}</a>
 			</td></tr>
 		</table>`
 }
@@ -120,9 +125,9 @@ function phraseSuite(i: Inscription): string {
 		return `Le groupe local ${deVille(g.name)} a reçu votre présentation : ses référents vont vous écrire dans les prochains jours pour vous proposer une première rencontre.`
 	}
 	if (suiteDe(i) === 'accueil') {
-		return `Il n’y a pas encore de groupe local actif près de ${i.ville?.nom ?? 'chez vous'} : l’équipe d’accueil vous propose un appel ou une courte visio de 30 minutes pour voir ensemble ce que vous pouvez faire. Choisissez le moment qui vous arrange avec le lien ci-dessous.`
+		return `Il n’y a pas encore de groupe local actif ${i.ville?.nom ? `près ${deVille(i.ville.nom)}` : 'près de chez vous'} : l’équipe d’accueil vous propose un appel ou une courte visio de 30 minutes pour voir ensemble ce que vous pouvez faire. Choisissez le moment qui vous arrange avec le lien ci-dessous.`
 	}
-	return `Il n’y a pas encore de groupe local actif près de ${i.ville?.nom ?? 'chez vous'} : le serveur Discord est le meilleur endroit pour rencontrer les autres bénévoles et trouver une première action.`
+	return `Il n’y a pas encore de groupe local actif ${i.ville?.nom ? `près ${deVille(i.ville.nom)}` : 'près de chez vous'} : le serveur Discord est le meilleur endroit pour rencontrer les autres bénévoles et trouver une première action.`
 }
 
 /** Le lien de rendez-vous accompagne la phrase « accueil » de phraseSuite. */
@@ -150,7 +155,7 @@ export function mailBienvenue(i: Inscription): MailApercu {
 				? [bouton(LIEN_RENDEZ_VOUS, 'Choisir un créneau avec l’équipe d’accueil')]
 				: []),
 			p(discord),
-			bouton(DISCORD, 'Rejoindre le Discord'),
+			bouton(DISCORD, 'Rejoindre le Discord', true),
 			`<p style="${P}">${esc(adhesion)} <a href="${ADHESION}" style="color:#a85400;">Adhérer à l’association</a>.</p>`,
 			p(
 				'Une question, un empêchement ? Répondez simplement à cet e-mail : il arrive à l’équipe d’accueil.'
@@ -208,7 +213,7 @@ export function mailBienvenueReferent(i: Inscription): MailApercu {
 	   offrir un créneau à l'écran et promettre un rappel par courriel. */
 	const rdv = rdvAProposer(i)
 	const sansAttendre =
-		'Vous pouvez aussi choisir vous-même un créneau, sans attendre qu’on vous écrive.'
+		'Vous pouvez aussi, sans attendre cet échange, choisir un créneau avec l’équipe d’accueil : elle répond aux premières questions et vous oriente.'
 	const discord =
 		'D’ici là, rejoignez le serveur Discord et présentez-vous dans le salon #présentations en précisant votre ville.'
 	const html = gabarit(
@@ -224,7 +229,7 @@ export function mailBienvenueReferent(i: Inscription): MailApercu {
 				? [p(sansAttendre), bouton(LIEN_RENDEZ_VOUS, 'Choisir un créneau avec l’équipe d’accueil')]
 				: []),
 			p(discord),
-			bouton(DISCORD, 'Rejoindre le Discord'),
+			bouton(DISCORD, 'Rejoindre le Discord', true),
 			`<p style="${P}">Si ce n’est pas déjà fait, vous pouvez aussi soutenir formellement l’association en adhérant ; 66 % de la cotisation est déductible de vos impôts, reçu fiscal à l’appui : <a href="${ADHESION}" style="color:#a85400;">Adhérer à l’association</a>.</p>`,
 			p('Une question ? Répondez simplement à cet e-mail : il arrive à l’équipe d’accueil.'),
 			signature
@@ -239,7 +244,9 @@ export function mailBienvenueReferent(i: Inscription): MailApercu {
 		role,
 		'',
 		`Et maintenant ? ${suite}`,
-		...(rdv ? ['', sansAttendre, `Prendre rendez-vous : ${LIEN_RENDEZ_VOUS}`] : []),
+		...(rdv
+			? ['', sansAttendre, `Choisir un créneau avec l’équipe d’accueil : ${LIEN_RENDEZ_VOUS}`]
+			: []),
 		'',
 		discord,
 		`Rejoindre le Discord : ${DISCORD}`,
@@ -278,6 +285,23 @@ function contact(i: Inscription): string {
 }
 
 // ── 3. La fiche : au groupe local actif à 35 km au plus, sinon à l’équipe d’accueil ──
+/**
+ * Ce que la personne a lu de son côté. Sans cette ligne, l'équipe qui reçoit la
+ * fiche ne sait pas si quelqu'un a promis de la recontacter, si un rendez-vous
+ * lui a été proposé, ou si on l'a simplement renvoyée vers le Discord : les
+ * deux messages partent ensemble et doivent se répondre.
+ */
+function promesse(i: Inscription): string {
+	const s = suiteDe(i)
+	if (s === 'groupe') {
+		return 'Message reçu de son côté : « les référents vont vous écrire dans les prochains jours ».'
+	}
+	if (s === 'accueil') {
+		return 'Message reçu de son côté : un créneau de 30 minutes avec l’équipe d’accueil lui a été proposé. Si rien n’est réservé d’ici quelques jours, un mot de votre part fera la différence.'
+	}
+	return 'Message reçu de son côté : pas de groupe actif près de chez elle, et le Discord comme premier pas. Personne n’a promis de la recontacter.'
+}
+
 export function mailGroupe(i: Inscription): MailApercu {
 	const g = groupeActif(i.ville)
 	// Groupe actif à 35 km ou moins, sinon l’accueil ; un·e futur·e référent·e
@@ -302,12 +326,14 @@ export function mailGroupe(i: Inscription): MailApercu {
 			),
 			`<p style="${P}"><strong>Contact :</strong> ${esc(contact(i))}</p>`,
 			f.html,
+			p(promesse(i)),
 			p('Pour répondre, utilisez simplement « Répondre à tous ».')
 		].join('\n\t\t'),
 		PIED_INTERNE
 	)
 	const text = [
 		phrase,
+		promesse(i),
 		'',
 		`Présentation : ${i.presentation || '(pas de présentation)'}`,
 		'',
