@@ -33,7 +33,7 @@ function lireVille(v: unknown): VilleChoisie | null {
 	const departement = texte(o.departement, 3) || undefined
 	const g = o.groupe && typeof o.groupe === 'object' ? (o.groupe as Record<string, unknown>) : {}
 	const groupe = localGroups.find((x) => x.name === g.name)
-	// ponytail: la distance vient du navigateur (calculée depuis l'API Géo) ;
+	// À noter : la distance vient du navigateur (calculée depuis l'API Géo) ;
 	// la recalculer ici demanderait les coordonnées de la commune côté serveur.
 	const km =
 		typeof o.distanceKm === 'number' && Number.isFinite(o.distanceKm) ? o.distanceKm : undefined

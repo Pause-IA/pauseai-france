@@ -8,7 +8,7 @@ import { env } from '$env/dynamic/private'
 // écriture conditionnelle (onlyIfNew) : un seul visiteur prend la clé.
 // Ailleurs (maquette `node server.mjs`, tests) : un fichier par clé dans
 // RDV_VERROUS_DIR (défaut ./.rendez-vous), créé avec le flag 'wx' (atomique).
-// ponytail: les clés passées ne sont jamais effacées (quelques-unes par
+// Limite assumée : les clés passées ne sont jamais effacées (quelques-unes par
 // semaine) ; un nettoyage par date suffira si la liste grossit un jour.
 
 /** Netlify : fonction Lambda (adapter-netlify 4, contexte Blobs posé par

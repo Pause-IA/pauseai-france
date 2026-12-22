@@ -39,7 +39,8 @@ const mdsvexOptions = {
 // adapter-netlify 4 produit des fonctions au format Lambda : Netlify n'y
 // configure Blobs (verrous de rendez-vous) que si l'on appelle
 // connectLambda(event). On enveloppe donc le handler généré.
-// ponytail: à retirer en passant à adapter-netlify 6 (fonctions v2, Blobs auto).
+// À retirer en passant à adapter-netlify 6 : ses fonctions v2 configurent
+// Blobs toutes seules, et cette réécriture du fichier généré disparaît.
 /** @param {import('@sveltejs/kit').Adapter} base */
 const avecBlobs = (base) => ({
 	...base,
