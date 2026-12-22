@@ -107,8 +107,12 @@ async function lireBase(cle: string, base: string): Promise<Ligne[]> {
 }
 
 async function lire(): Promise<{ permanences: Permanence[]; contributeurs: Contributeur[] }> {
-	const cle = privateEnv.NOTION_API_KEY_PERMANENCES
-	if (!cle) throw new Error('NOTION_API_KEY_PERMANENCES manquante')
+	/* Ces deux bases sont lues, jamais écrites : la clé de lecture du site
+	   suffit, et c'est elle qui sert par défaut. NOTION_API_KEY_PERMANENCES
+	   reste possible si on veut un jour une intégration à part, mais une
+	   variable de plus est une panne de plus le jour où elle manque. */
+	const cle = privateEnv.NOTION_API_KEY_PERMANENCES || privateEnv.NOTION_API_KEY
+	if (!cle) throw new Error('Aucune clé Notion : NOTION_API_KEY manquante')
 	const [p, c] = await Promise.all([
 		lireBase(cle, privateEnv.NOTION_PERMANENCES_DATABASE_ID || PERMANENCES),
 		lireBase(cle, privateEnv.NOTION_CONTRIBUTEURS_DATABASE_ID || CONTRIBUTEURS)
