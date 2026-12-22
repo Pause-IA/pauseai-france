@@ -56,7 +56,7 @@ export interface Creneau {
 /** Occurrence avant filtrage Calendly : avec l’e-mail, jamais envoyée au navigateur. */
 export type Occurrence = Omit<Creneau, 'membre'> & { email: string }
 
-const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+export const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 
 /* Le jour est saisi à la main dans Notion. « Vendredi », « vendredi matin »,
    « Vendredi (visio) » désignent le même jour : on compare sans accents, sans
@@ -81,6 +81,26 @@ export const joursDe = (v: string) => {
 		.map(jourDe)
 		.filter((x): x is string => Boolean(x))
 	return [...new Set(j)]
+}
+
+/**
+ * Les plages écrites dans une cellule de jour : « 14-16 », « 14h-16h30 »,
+ * « 9:30-11 », plusieurs séparées par une virgule, un point-virgule ou « et ».
+ * Une cellule vide ne dit rien, et ce qui n'est pas lisible est signalé
+ * plutôt qu'ignoré. Les heures sont en heures décimales (16.5 = 16 h 30).
+ */
+export function plagesDuTexte(v: string): { heure: number; fin: number }[] {
+	const plages: { heure: number; fin: number }[] = []
+	for (const morceau of v.split(/[,;]| et /)) {
+		const t = morceau.trim()
+		if (!t) continue
+		const m = /^(\d{1,2})\s*[h:.]?\s*(\d{2})?\s*[-–—à]+\s*(\d{1,2})\s*[h:.]?\s*(\d{2})?$/.exec(t)
+		if (!m) return []
+		const heure = Number(m[1]) + (m[2] ? Number(m[2]) / 60 : 0)
+		const fin = Number(m[3]) + (m[4] ? Number(m[4]) / 60 : 0)
+		plages.push({ heure, fin })
+	}
+	return plages
 }
 
 /** Durée d'un créneau : trente minutes, comme les liens Calendly de l'équipe. */

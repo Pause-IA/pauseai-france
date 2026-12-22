@@ -24,6 +24,7 @@ vi.mock('$lib/server/mailer', () => ({
 }))
 import {
 	lignesIncomprises,
+	plagesDuTexte,
 	occurrences,
 	parEmail,
 	type Contributeur,
@@ -378,6 +379,52 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		const notion = b.appels.find((a) => a.url.includes('api.notion.com'))
 		expect(new Headers(notion?.init?.headers).get('Authorization')).toBe('Bearer cle-lecture-site')
 		delete env.NOTION_API_KEY
+	})
+
+	it('horaires écrits dans une cellule de jour', () => {
+		expect(plagesDuTexte('14-16')).toEqual([{ heure: 14, fin: 16 }])
+		expect(plagesDuTexte('14h-16h30')).toEqual([{ heure: 14, fin: 16.5 }])
+		expect(plagesDuTexte('9:30 - 11')).toEqual([{ heure: 9.5, fin: 11 }])
+		expect(plagesDuTexte('14-16, 18-19')).toEqual([
+			{ heure: 14, fin: 16 },
+			{ heure: 18, fin: 19 }
+		])
+		expect(plagesDuTexte('18h à 20h')).toEqual([{ heure: 18, fin: 20 }])
+		expect(plagesDuTexte('')).toEqual([])
+		// Illisible : rien, plutôt qu'une moitié de vérité.
+		expect(plagesDuTexte('le matin')).toEqual([])
+		expect(plagesDuTexte('14-16, nimportequoi')).toEqual([])
+	})
+
+	it('une ligne par personne : sept colonnes de jours', async () => {
+		// Sans jeton Calendly, aucun filtrage de disponibilités : les créneaux
+		// viennent uniquement des cellules de jours.
+		delete env.CALENDLY_TOKENS
+		b.lignes = {
+			permanences: [
+				{
+					properties: {
+						Personne: { type: 'relation', relation: [{ id: 'fiche-clemence' }] },
+						Jeudi: { type: 'rich_text', rich_text: [{ plain_text: '18-19' }] },
+						Vendredi: { type: 'rich_text', rich_text: [{ plain_text: '' }] }
+					}
+				}
+			],
+			contributeurs: [
+				{
+					id: 'fiche-clemence',
+					properties: {
+						Email: { type: 'email', email: 'clemence@pauseia.fr' },
+						Nom: { type: 'title', title: [{ plain_text: 'Clémence Dupont' }] }
+					}
+				}
+			]
+		}
+		const { creneauxDisponibles } = await serveur()
+		const { creneaux } = await creneauxDisponibles(NOW)
+		// Deux jeudis dans l'horizon, deux créneaux de trente minutes chacun.
+		expect(creneaux).toHaveLength(4)
+		expect(creneaux[0].prenom).toBe('Clémence')
 	})
 
 	it('deux colonnes acceptées côte à côte : la première de la liste l’emporte', async () => {
