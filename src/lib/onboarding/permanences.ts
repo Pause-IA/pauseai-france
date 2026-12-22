@@ -28,10 +28,15 @@ export interface Permanence {
 	prenom?: string
 	/** « Visio impossible » : le rendez-vous se fait par téléphone. */
 	telephone: boolean
+	/** « Pause jusqu'au » (AAAA-MM-JJ) : aucun créneau jusqu'à cette date
+	 * incluse, puis ils reviennent d'eux-mêmes. Pour une absence. */
+	pause?: string
 }
 
 /** Une ligne utile de la base des contributeurs. */
 export interface Contributeur {
+	/** Identifiant de la fiche Notion, pour les lignes qui la lient. */
+	id?: string
 	email: string
 	prenom: string
 	/** Lien Calendly (sert à repérer le type de rendez-vous par son slug). */
@@ -179,6 +184,8 @@ export function occurrences(
 			const c = liens.get(p.email.trim().toLowerCase())
 			const prenom = p.prenom?.trim() || c?.prenom || ''
 			if (!prenom || !joursDe(p.jour).includes(semaine)) continue
+			// En pause : ce jour-là, cette personne ne propose rien.
+			if (p.pause && jourParis(jour.toISOString()) <= p.pause) continue
 			for (const h of heuresDe(p)) {
 				const debut = depuisHeureParis(
 					jour.getUTCFullYear(),

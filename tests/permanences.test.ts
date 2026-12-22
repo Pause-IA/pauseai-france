@@ -73,6 +73,16 @@ describe('créneaux de rendez-vous (Notion)', () => {
 		])
 	})
 
+	it('« Pause jusqu’au » : plus de créneau jusqu’à cette date incluse', () => {
+		// NOW est le 16 décembre : les jeudis de l'horizon sont les 17 et 24.
+		expect(
+			occurrences([perm({ pause: '2026-12-17' })], [CLEMENCE], NOW).map((x) => x.debut)
+		).toEqual(['2026-12-24T17:00:00.000Z'])
+		expect(occurrences([perm({ pause: '2026-12-31' })], [CLEMENCE], NOW)).toEqual([])
+		// Pause passée : les créneaux sont revenus d'eux-mêmes.
+		expect(occurrences([perm({ pause: '2026-12-01' })], [CLEMENCE], NOW)).toHaveLength(2)
+	})
+
 	it('une ligne, plusieurs jours', () => {
 		const c = occurrences([perm({ jour: 'Jeudi, Vendredi', heure: 18, fin: 19 })], [CLEMENCE], NOW)
 		// Deux jeudis et deux vendredis dans l'horizon, deux créneaux chaque fois.
@@ -235,6 +245,8 @@ const CONTRIBUTEURS = [
 ]
 
 interface Bouchon {
+	/** Lignes Notion à servir, à la place des tables par défaut. */
+	lignes?: { permanences: unknown[]; contributeurs: unknown[] }
 	dispo: Record<string, string[]>
 	invitee: { status: number; body?: unknown }
 	appels: { url: string; init?: RequestInit }[]
@@ -258,8 +270,11 @@ function installerFetch() {
 			const jeton = new Headers(init?.headers).get('Authorization')
 			const r = (body: unknown, status = 200) => Promise.resolve(Response.json(body, { status }))
 			if (u.hostname === 'api.notion.com') {
+				const perm = url.includes('43328fc9')
 				return r({
-					results: url.includes('43328fc9') ? PERMANENCES : CONTRIBUTEURS,
+					results: perm
+						? (b.lignes?.permanences ?? PERMANENCES)
+						: (b.lignes?.contributeurs ?? CONTRIBUTEURS),
 					has_more: false
 				})
 			}
@@ -363,6 +378,36 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		const notion = b.appels.find((a) => a.url.includes('api.notion.com'))
 		expect(new Headers(notion?.init?.headers).get('Authorization')).toBe('Bearer cle-lecture-site')
 		delete env.NOTION_API_KEY
+	})
+
+	it('« Personne » en relation : l’adresse vient de la fiche liée, rien à retaper', async () => {
+		// Une ligne qui ne porte aucune adresse, seulement un lien vers la fiche.
+		b.lignes = {
+			permanences: [
+				{
+					properties: {
+						Jours: { type: 'multi_select', multi_select: [{ name: 'Jeudi' }] },
+						De: { type: 'number', number: 18 },
+						À: { type: 'number', number: 19 },
+						Personne: { type: 'relation', relation: [{ id: 'fiche-clemence' }] }
+					}
+				}
+			],
+			contributeurs: [
+				{
+					id: 'fiche-clemence',
+					properties: {
+						Email: { type: 'email', email: 'clemence@pauseia.fr' },
+						Nom: { type: 'title', title: [{ plain_text: 'Clémence Dupont' }] },
+						'Lien calendly': { type: 'url', url: 'https://calendly.com/clemence-pauseia/30min' }
+					}
+				}
+			]
+		}
+		const { creneauxDisponibles } = await serveur()
+		const { creneaux } = await creneauxDisponibles(NOW)
+		expect(creneaux.length).toBeGreaterThan(0)
+		expect(creneaux[0].prenom).toBe('Clémence')
 	})
 
 	it('créneau affiché dès que le membre a un e-mail ; sans e-mail : masqué ; aucun secret exposé', async () => {

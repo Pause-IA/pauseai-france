@@ -58,7 +58,27 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 type Prop = Record<string, unknown> & { type: string }
 interface Ligne {
+	id?: string
 	properties: Partial<Record<string, Prop>>
+}
+
+/** Les identifiants de fiches liées par une colonne de type relation. */
+function relationProp(p: Prop | undefined): string[] {
+	const v = p?.type === 'relation' ? p.relation : undefined
+	if (!Array.isArray(v)) return []
+	return (v as Record<string, unknown>[])
+		.map((x) => (typeof x.id === 'string' ? x.id : ''))
+		.filter(Boolean)
+}
+
+/** Notion écrit les identifiants avec ou sans tirets selon l'endroit. */
+const sansTirets = (id: string) => id.replace(/-/g, '')
+
+/** La date d'une colonne de type date, au format AAAA-MM-JJ. */
+function dateProp(p: Prop | undefined): string {
+	const v = p?.type === 'date' ? (p.date as { start?: string } | null) : undefined
+	const d = v?.start
+	return typeof d === 'string' ? d.slice(0, 10) : ''
 }
 
 /** Texte d'une propriété Notion (titre, texte, e-mail, url, select, formule, personne). */
@@ -173,32 +193,45 @@ async function lire(): Promise<{ permanences: Permanence[]; contributeurs: Contr
 		lireBase(cle, privateEnv.NOTION_PERMANENCES_DATABASE_ID || PERMANENCES),
 		lireBase(cle, privateEnv.NOTION_CONTRIBUTEURS_DATABASE_ID || CONTRIBUTEURS)
 	])
-	const permanences = p
-		.map(({ properties: x }) => {
-			const qui = colonne(x, ['Personne', 'Qui', 'Membre', 'Bénévole'])
-			const fin = heureProp(colonne(x, ['À', 'Fin', 'Heure de fin', "Jusqu'à", 'Fin de plage']))
-			return {
-				jour: joursProp(colonne(x, ['Jour', 'Jours', 'Jour de la semaine'])),
-				heure: heureProp(colonne(x, ['Heure', 'De', 'Heure de début', 'Début'])),
-				...(Number.isFinite(fin) ? { fin } : {}),
-				email: texteProp(qui).trim(),
-				prenom: prenomProp(qui),
-				telephone: colonne(x, ['Visio impossible', 'Par téléphone'])?.checkbox === true
-			}
-		})
-		.filter((x) => x.email)
 	/* Plus de filtre sur « Actif » : la table des permanences décide seule
 	   qu'un créneau existe, et cette table-ci ne fait plus qu'apporter le
 	   lien Calendly. Pour retirer quelqu'un, on retire sa permanence, là où
 	   on se trouve déjà. */
-	const contributeurs = c.map(({ properties: x }) => ({
+	const contributeurs = c.map(({ id, properties: x }) => ({
 		email: texteProp(colonne(x, ['Email', 'E-mail', 'Adresse e-mail', 'Courriel'])),
 		prenom:
 			texteProp(colonne(x, ['Nom', 'Prénom', 'Nom complet']))
 				.trim()
 				.split(/\s+/)[0] ?? '',
-		calendly: texteProp(colonne(x, ['Lien calendly', 'Calendly', 'Lien de réservation']))
+		calendly: texteProp(colonne(x, ['Lien calendly', 'Calendly', 'Lien de réservation'])),
+		...(id ? { id: sansTirets(id) } : {})
 	}))
+	/* Quand « Personne » est une relation vers les contributeurs, l'adresse
+	   n'est plus écrite nulle part : on la retrouve par la fiche liée. Rien à
+	   rapprocher, donc rien à mal taper. Une colonne de texte ou de personne
+	   reste lue comme avant, pour que les lignes existantes continuent de
+	   fonctionner. */
+	const parId = new Map(contributeurs.filter((x) => x.id).map((x) => [x.id, x]))
+	const permanences = p
+		.map(({ properties: x }) => {
+			const qui = colonne(x, ['Personne', 'Qui', 'Membre', 'Bénévole'])
+			const fin = heureProp(colonne(x, ['À', 'Fin', 'Heure de fin', "Jusqu'à", 'Fin de plage']))
+			const lie = relationProp(qui)
+				.map((r) => parId.get(sansTirets(r)))
+				.find(Boolean)
+			return {
+				jour: joursProp(colonne(x, ['Jour', 'Jours', 'Jour de la semaine'])),
+				heure: heureProp(colonne(x, ['Heure', 'De', 'Heure de début', 'Début'])),
+				...(Number.isFinite(fin) ? { fin } : {}),
+				email: (lie?.email || texteProp(qui)).trim(),
+				prenom: lie?.prenom || prenomProp(qui),
+				telephone: colonne(x, ['Visio impossible', 'Par téléphone'])?.checkbox === true,
+				pause: dateProp(
+					colonne(x, ['Pause jusqu’au', "Pause jusqu'au", 'Pause', 'Absent jusqu’au'])
+				)
+			}
+		})
+		.filter((x) => x.email)
 	return { permanences, contributeurs }
 }
 
