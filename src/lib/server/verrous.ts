@@ -18,9 +18,18 @@ const surNetlify = () =>
 	'Netlify' in globalThis ||
 	Boolean(process.env.NETLIFY_BLOBS_CONTEXT)
 
+/* Un store Blobs appartient au site, pas au déploiement : production et
+   aperçus liraient et écriraient les mêmes verrous. Un essai de réservation
+   sur un aperçu bloquerait donc un vrai créneau, sans moyen commode de le
+   rendre. Les aperçus ont leur propre store, jetable. CONTEXT est posé par
+   Netlify (production, deploy-preview, branch-deploy) ; absent, on suppose
+   un aperçu, le choix prudent. */
+const nomDuStore = () =>
+	(process.env.CONTEXT || 'deploy-preview') === 'production' ? 'rendez-vous' : 'rendez-vous-essais'
+
 // Import dynamique : la maquette n'a pas besoin de @netlify/blobs.
 const store = async () =>
-	(await import('@netlify/blobs')).getStore({ name: 'rendez-vous', consistency: 'strong' })
+	(await import('@netlify/blobs')).getStore({ name: nomDuStore(), consistency: 'strong' })
 const dossier = () => resolve(env.RDV_VERROUS_DIR || '.rendez-vous')
 const fichier = (cle: string) => join(dossier(), `${encodeURIComponent(cle)}.json`)
 const code = (e: unknown) => (e as NodeJS.ErrnoException | undefined)?.code
