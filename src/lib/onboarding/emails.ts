@@ -55,6 +55,15 @@ function bouton(href: string, libelle: string): string {
 		</table>`
 }
 
+/**
+ * Un lien discret, centré, sous le reste. Pour une action qu'on ne veut pas
+ * encourager : trois boutons orange de même poids laissent croire qu'annuler
+ * vaut rejoindre, et le regard ne sait plus où aller.
+ */
+function lienDiscret(href: string, libelle: string): string {
+	return `<p style="margin:24px 0 0;text-align:center;font-size:14px;"><a href="${esc(href)}" style="color:#7f8c8d;">${esc(libelle)}</a></p>`
+}
+
 /** Encadré crème à filet orange : la citation des e-mails de la déclaration. */
 function encadre(html: string): string {
 	return `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#fff5e8;border-left:4px solid ${ORANGE};margin:20px 0 30px;">
@@ -86,12 +95,14 @@ function gabarit(subject: string, corps: string, pied: string): string {
 const p = (t: string) => `<p style="${P}">${esc(t)}</p>`
 const bonjour = (prenom: string) =>
 	`<p style="margin:0 0 10px;font-size:15px;color:#1a1a1a;">${esc(`Bonjour ${prenom},`)}</p>`
+const signatureDe = (formule: string) =>
+	`<p style="margin:30px 0 0;line-height:1.6;color:#555555;text-align:center;font-size:15px;">${esc(formule)}<br /><strong>L’équipe Pause IA</strong></p>`
 const signature = `<p style="margin:30px 0 0;line-height:1.6;color:#555555;text-align:center;font-size:15px;">Merci pour votre engagement,<br /><strong>L’équipe Pause IA</strong></p>`
 
 const PIED_BENEVOLE =
 	'Vous recevez cet e-mail car cette adresse a été utilisée pour s’inscrire comme bénévole sur pauseia.fr. Pour ne plus rien recevoir, répondez simplement à ce message.'
 const PIED_RENDEZ_VOUS =
-	'Confirmation d’un rendez-vous pris sur pauseia.fr. Pour l’annuler ou le déplacer, répondez simplement à ce message.'
+	'Message automatique au sujet d’un rendez-vous pris sur pauseia.fr. Une question ? Répondez simplement à ce message.'
 const PIED_INTERNE =
 	'E-mail interne envoyé automatiquement à la suite d’une inscription sur pauseia.fr. Ces coordonnées ne servent qu’à accueillir la personne : ne les transférez pas hors de l’association.'
 
@@ -353,7 +364,7 @@ export function mailRdvMembre(r: RendezVous): MailApercu {
 		.join('')
 	const html = gabarit(
 		subject,
-		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${r.visio ? bouton(r.visio, 'Rejoindre la visio') : ''}${bouton(lienAgenda(r, 'membre'), 'Ajouter à votre agenda')}${p(consigne)}${r.annulation ? bouton(lienAnnulation(r.annulation), 'Annuler ce rendez-vous') : ''}`,
+		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${r.visio ? bouton(r.visio, 'Rejoindre la visio') : ''}${bouton(lienAgenda(r, 'membre'), 'Ajouter à votre agenda')}${p(consigne)}${r.annulation ? lienDiscret(lienAnnulation(r.annulation), 'Annuler ce rendez-vous') : ''}`,
 		PIED_INTERNE
 	)
 	const text = [
@@ -382,7 +393,7 @@ export function mailRdvVisiteur(r: RendezVous): MailApercu {
 	const agenda = lienAgenda(r)
 	const html = gabarit(
 		subject,
-		`${bonjour(r.visiteur.prenom)}${p(`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`)}${p(suite)}${r.visio ? bouton(r.visio, 'Rejoindre la visio') : ''}${bouton(agenda, 'Ajouter à votre agenda')}${r.annulation ? p('Un empêchement ? Annulez en un clic, le créneau repartira à quelqu’un d’autre.') + bouton(lienAnnulation(r.annulation), 'Annuler ce rendez-vous') : p('Un empêchement ? Répondez simplement à cet e-mail.')}${p('À très bientôt,')}`,
+		`${bonjour(r.visiteur.prenom)}${p(`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`)}${p(suite)}${r.visio ? bouton(r.visio, 'Rejoindre la visio') : ''}${bouton(agenda, 'Ajouter à votre agenda')}${signatureDe('À très bientôt,')}${r.annulation ? lienDiscret(lienAnnulation(r.annulation), 'Un empêchement ? Annuler ce rendez-vous') : p('Un empêchement ? Répondez simplement à cet e-mail.')}`,
 		PIED_RENDEZ_VOUS
 	)
 	const text = [
@@ -480,12 +491,19 @@ export function mailAnnulationVisiteur(r: RendezVous): MailApercu {
 		to: r.visiteur.email,
 		replyTo: r.membre.email,
 		subject,
-		text: [`Bonjour ${r.visiteur.prenom},`, '', corps, '', `${suite} ${LIEN_RENDEZ_VOUS}`].join(
-			'\n'
-		),
+		text: [
+			`Bonjour ${r.visiteur.prenom},`,
+			'',
+			corps,
+			'',
+			`${suite} ${LIEN_RENDEZ_VOUS}`,
+			'',
+			'À bientôt,',
+			'L’équipe Pause IA'
+		].join('\n'),
 		html: gabarit(
 			subject,
-			`${bonjour(r.visiteur.prenom)}${p(corps)}${p(suite)}${bouton(LIEN_RENDEZ_VOUS, 'Prendre un autre rendez-vous')}`,
+			`${bonjour(r.visiteur.prenom)}${p(corps)}${p(suite)}${bouton(LIEN_RENDEZ_VOUS, 'Prendre un autre rendez-vous')}${signatureDe('À bientôt,')}`,
 			PIED_RENDEZ_VOUS
 		),
 		icalEvent: { method: 'CANCEL', filename: 'annulation.ics', content: annulationRdv(r) }
