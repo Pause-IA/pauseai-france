@@ -369,17 +369,19 @@ function jetonActif(e: Etat, email: string, now: Date): string | undefined {
 /**
  * La salle de visio d'un rendez-vous, fabriquée ici plutôt que demandée à un
  * service : une salle Jitsi existe dès qu'on y entre, il n'y a rien à appeler.
- * Le nom est tiré au hasard sur 128 bits, parce qu'une salle au nom devinable
- * est une salle où un inconnu peut s'asseoir au milieu d'un rendez-vous.
- * JITSI_DOMAINE permet de pointer vers une instance à nous ; par défaut
- * meet.jit.si, qui ne dépend d'aucun de nos serveurs : un lien déjà envoyé
- * doit encore marcher dans deux semaines.
+ * Le nom est tiré au hasard sur 128 bits, parce qu'une salle devinable est une
+ * salle où un inconnu peut s'asseoir au milieu d'un rendez-vous.
+ *
+ * Même convention que la Fresque des risques de l'IA (`VISIO_BASE`, repli sur
+ * meet.jit.si) : une seule variable à connaître pour les deux sites, et la même
+ * bascule le jour où l'on bascule. Par défaut l'instance publique, qui ne
+ * dépend d'aucun de nos serveurs : un lien envoyé doit encore marcher dans
+ * deux semaines. `visio.pauseia.fr` convient dès qu'on répond de sa
+ * disponibilité.
  */
 function salleVisio(): string {
-	const domaine = (privateEnv.JITSI_DOMAINE || 'meet.jit.si')
-		.replace(/^https?:\/\//, '')
-		.replace(/\/+$/, '')
-	return `https://${domaine}/pauseia-${randomUUID().replace(/-/g, '')}`
+	const base = (privateEnv.VISIO_BASE || 'https://meet.jit.si').replace(/\/+$/, '')
+	return `${base}/PauseIA-Accueil-${randomUUID().replace(/-/g, '')}`
 }
 
 /** Occurrences Notion des membres joignables (contributeur actif avec un e-mail). */
