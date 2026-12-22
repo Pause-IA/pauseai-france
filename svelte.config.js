@@ -40,9 +40,7 @@ const config = {
 	extensions: ['.svelte', '.md'],
 	preprocess: [vitePreprocess({ script: true }), mdsvex(mdsvexOptions)],
 	kit: {
-		adapter: adapter({
-			edge: false
-		}),
+		adapter: adapter({ edge: false }),
 		prerender: {
 			entries:
 				process.env.PUBLIC_UNDER_CONSTRUCTION === 'true'
@@ -62,6 +60,9 @@ const config = {
 							'/fr/guide-sensibilisation',
 							'/en/guide-sensibilisation',
 							'/fr/guide-court',
+							// Prise de rendez-vous d'accueil : on y arrive par le lien de
+							// l'e-mail de bienvenue, ou depuis le formulaire après envoi.
+							'/fr/rejoindre/rendez-vous',
 							// Vitrine des modèles de page : interne, hors menu comme le plan
 							// du site, donc invisible au robot d'exploration.
 							'/fr/modeles',

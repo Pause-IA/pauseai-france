@@ -24,7 +24,9 @@ const EXCLUDED = [
 	// qui la liste et la rend donc constructible. Si elle en disparaît, la
 	// construction échoue sur « handleUnseenRoutes » : il faut alors l'ajouter
 	// à `prerender.entries` dans svelte.config.js, comme /declaration/confirmer.
-	'/ressources-decideurs'
+	'/ressources-decideurs',
+	// Rendez-vous avec l’équipe d’accueil : non listée, on y arrive par le formulaire d’arrivée.
+	'/rejoindre/rendez-vous'
 ]
 
 /**
@@ -35,7 +37,7 @@ const EXCLUDED = [
 const FR_SEULEMENT = ['/idees-recues']
 
 /**
- * Chemins sans préfixe de langue redirigés en 301 par static/_redirects : un
+ * Chemins sans préfixe de langue redirigés en 301 par _redirects : un
  * sitemap ne doit lister que des URL canoniques, pas des sources de
  * redirection. À tenir à jour avec ce fichier.
  */

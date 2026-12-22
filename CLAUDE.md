@@ -239,9 +239,30 @@ fait recadrer ou fait écarter la photo, les métadonnées sont lues par les out
 de rédaction. Une photo déjà créditée n'est jamais retraitée, un WebP réencodé à
 chaque déploiement finirait par s'abîmer.
 
-**Attention à `static/_redirects`** : la règle `/presse/*` est forcée (`301!`),
+**Attention à `_redirects`** : la règle `/presse/*` est forcée (`301!`),
 donc tout fichier servi sous `/presse/` a besoin d'une exception avant elle,
 sans quoi il part vers une page de langue qui n'existe pas.
+
+#### Volunteer sign-up (`/api/rejoindre`)
+
+Le parcours complet, de l'inscription au rendez-vous, avec les schémas des
+enchaînements et le tableau des pannes : `docs/parcours-accueil.md`.
+
+`OnboardingForm` → `src/lib/onboarding/api.ts` → `src/routes/api/rejoindre/+server.ts` (logic in `src/lib/server/rejoindre.ts`).
+
+- Step 1 (`etape: 1`): CiviCRM contact found by e-mail or created (shared `callApi4` of `declarationCivi.ts`), city written in the primary address (`city`, never overwritten), added to group 4 « Bénévoles ». Returns a signed token (HMAC, secret `ONBOARDING_TOKEN_SECRET` only; missing secret → server error log and 503, nothing saved), even if CiviCRM failed (retried at the end). Honeypot `website` filled → fake success, nothing saved. Screen 2 (phone, Discord yes/no, « Souhaitez-vous rejoindre un groupe local ? », presentation, référent·e) is kept in the browser.
+- Step 2 (`etape: 2` + token, sent from screen 3 once the Discord username is given or skipped — never verified): ONE Notion write, the complete row (base `NOTION_INSCRIPTIONS_DATABASE_ID`, write integration `NOTION_API_KEY_INSCRIPTIONS`, never `NOTION_API_KEY`); its creation triggers the Notion → #bienvenue automation. Exact column names (`COLONNES` in `rejoindre.ts`), value shaped by the column type read from the schema (select only with an existing option); « Numéro du département » from the API Géo commune, else `trouverDepartement`, else the commune at the group's point. Then e-mails (`mailer.ts`, templates `src/lib/onboarding/emails.ts`): welcome to the volunteer, and the profile (« fiche ») to the active local group ≤ 35 km (`ville@`), otherwise to onboarding@pauseia.fr. The group is looked up server-side by name, never trusted from the browser.
+- Each service is tried independently, a non-configured one is skipped with a warning; failures are logged without personal data. 503 only if everything tried failed. `MAIL_REDIRECT_EQUIPES_TO` (test) redirects only the @pauseia.fr mails. Tests: `tests/rejoindre.test.ts`, `tests/onboardingApi.test.ts`.
+- Screen 4 shows « Prendre rendez-vous avec l’équipe d’accueil » only if the person wants a local group and none is active ≤ 35 km (`suiteDe` = `accueil`). The page `/fr/rejoindre/rendez-vous` (noindex, not in the menu, not prerendered) lists the next 14 days of weekly slots from Notion « BDD - Permanences onboarding PauseIA » (preferred shape: **one row per person**, with seven day columns `Lundi`…`Dimanche` holding the hours as text — `14-16`, `14h-16h30`, `9:30-11`, several per cell separated by a comma or « et », an empty cell meaning nothing that day; an unreadable cell is dropped and logged, never half-read. The earlier shape, one row per window with `Jours`, `De` and `À`, is still read when no day column is filled. Also `Personne` and `Pause jusqu’au`. `Personne` is best kept as a **relation** to « BDD - Contributeurs »: the e-mail is then written nowhere and nothing has to match, so nothing can be mistyped; a text or person column is still read, so existing rows keep working. `Pause jusqu’au` hides that row's slots up to and including that date, then they come back on their own — that is how an absence is declared — several days in one cell, and the range is cut into 30-minute slots; a row without an end hour stays a single slot, as before; a range that ends before it starts or lasts over 12 h is dropped and logged). Column names are matched without accents, case or punctuation, and several wordings are accepted (`Jour`/`Jours`, `Heure`/`De`/`Début`, `À`/`Fin`/`Heure de fin`), so nobody has to rename a column. That table alone decides a slot exists, and the first name is read from its `Personne` column, a Notion person property. « BDD - Contributeurs » only adds the `Lien calendly`, matched by e-mail, and a fallback first name; `Actif` no longer hides anything, so someone is removed by removing their permanence row; key `NOTION_API_KEY_PERMANENCES`, 5-minute cache (`src/lib/server/permanences.ts`, rules in `src/lib/onboarding/permanences.ts`). Booking happens on the site: the slot is locked for everyone (Netlify Blobs store `rendez-vous`, conditional write `onlyIfNew`, see `src/lib/server/verrous.ts`; a Blobs store belongs to the site, not the deploy, so previews use a throwaway store `rendez-vous-essais` and a test booking never locks a real slot), the member and the visitor each get an e-mail, both carrying a .ics invitation (METHOD:REQUEST, so calendars actually add it), an « add to your agenda » link and, unless the slot is by phone, a visio room created at booking time (random 128-bit Jitsi room; `VISIO_BASE`, the same variable as the Fresque des risques de l'IA repo, defaulting to our own https://visio.pauseia.fr because creating a meeting on meet.jit.si has required a Google, GitHub or Facebook account since August 2023: nobody has a link to forward), and the appointment is also created in the member's Calendly when a personal token is listed in `CALENDLY_TOKENS`. Calendly is optional: an e-mail in « BDD - Contributeurs » is enough for a slot to show. Both e-mails carry a « Annuler ce rendez-vous » link (HMAC token on the lock key, `ONBOARDING_TOKEN_SECRET`, `src/lib/server/annulationToken.ts`): the page `/fr/rejoindre/rendez-vous/annuler` cancels on a button click, never on opening the link, frees the slot, writes to both people and sends a METHOD:CANCEL event so the appointment leaves their calendars. The lock keeps only what those two e-mails need (first names, e-mails, start, visio), and keys older than 30 days are dropped as slots are read: a lock store is not a contact file.
+
+- **Netlify's secrets scanning fails the build** if the _value_ of any
+  environment variable also appears in the repository. `VISIO_BASE` is a case
+  in point: its default is written in the code on purpose, so setting the
+  variable to that same address makes the build fail. Either leave the variable
+  unset, which is what the default is for, or add its name to
+  `SECRETS_SCAN_OMIT_KEYS` next to `CIVICRM_BASE_URL`.
+
+- Two things break this page silently. **Netlify Blobs needs functions v2**, which adapter-netlify 6 generates (`export default init(...)`); on adapter 4 it needed a `connectLambda` patch of the generated file, now removed. Since adapter 6, `_redirects` and `_headers` live at the repo root, not in `static/` — the build fails loudly if they are moved back. And **the Notion key must be available in deploy previews**, not only in production, otherwise the page shows « panne » instead of the slots. `NOTION_API_KEY_PERMANENCES` is optional: without it the site's read key `NOTION_API_KEY` is used, which is enough since both bases are only read, but they must be connected to that integration in Notion.
 
 #### Local groups → Discord #bienvenue (`/api/bienvenue-groupe-local`)
 
@@ -461,7 +482,7 @@ VSCode's ESLint TypeScript plugin may show false positives due to a [known issue
 3. Version anglaise facultative : même nom sous `src/posts/en/articles/`. Sans
    elle, `/en/articles/...` sert la version française.
 4. En cas de déplacement d'un article déjà publié, ajouter une redirection
-   **301** dans `static/_redirects` : l'ancienne adresse a pu être partagée.
+   **301** dans `_redirects` : l'ancienne adresse a pu être partagée.
 
 La convention est vérifiée par `tests/articles.test.ts` : un fichier mal nommé,
 sans date, ou un article daté laissé à la racine de `src/posts`, fait échouer la
@@ -498,7 +519,7 @@ Copy `template.env` to `.env` and configure:
 - Platform: Netlify
 - Build command: `pnpm build`
 - Adapter: `@sveltejs/adapter-netlify` (edge: false)
-- Redirects: Managed in `static/_redirects`
+- Redirects: Managed in `_redirects`
 - Prerendering: Enabled by default (all routes) unless `PUBLIC_UNDER_CONSTRUCTION=true`
 
 ## Important Files Reference

@@ -3,10 +3,9 @@
 	import Visionneuse from '$components/Visionneuse.svelte'
 	import PostMeta from '$components/PostMeta.svelte'
 	import { Page } from '$components/ui'
-	import Button from '$components/Button.svelte'
+	import OnboardingForm from '$components/onboarding/OnboardingForm.svelte'
 	import LocalGroupsMap from '$components/LocalGroupsMap.svelte'
 	import {
-		MessageSquare,
 		MapPin,
 		Megaphone,
 		Newspaper,
@@ -297,22 +296,50 @@
 		{:else}
 			<div class="map-placeholder" aria-hidden="true"></div>
 		{/if}
+	</section>
 
-		<!-- La même information que la carte, en texte : on n'a pas à explorer
-		     pour trouver l'adresse de sa ville, ça marche sans JavaScript, et
-		     les lecteurs d'écran y accèdent. Replié par défaut : ce qu'on veut
-		     comprendre d'abord, c'est comment marchent les groupes locaux, pas
-		     le détail des seize adresses. Le nombre de villes est dans le titre
-		     pour qu'on sache ce qu'il y a dedans avant d'ouvrir. -->
+	<!-- Le formulaire d’arrivée (voir OnboardingForm) remplace le
+	     formulaire Notion « Inscriptions aux groupes locaux ». Son bloc porte
+	     l’ancre #inscription : les bulles « S’inscrire » de la carte y mènent,
+	     ville présélectionnée (?ville=…#inscription). -->
+	<section class="cta-section">
+		<!-- Les trois cas que le formulaire traite réellement : groupe actif à
+		     moins de 35 km, aucun groupe, et l'envie d'en lancer un. Annoncer
+		     « nous vous mettrons en contact » laissait imaginer une mise en
+		     relation à la main. -->
+		<p class="explication">
+			{#if isEn}
+				Sign up even if no group exists near you. If there is one, it will write to you directly.
+				Otherwise the welcome team offers you a thirty-minute call to work out together what you can
+				do, including starting a group in your town.
+			{:else}
+				Inscrivez-vous même si aucun groupe n’existe près de chez vous. S’il y en a un, il vous
+				écrit directement. Sinon, l’équipe d’accueil vous propose un rendez-vous de trente minutes
+				pour voir ensemble ce que vous pouvez faire, y compris lancer un groupe dans votre ville.
+			{/if}
+		</p>
+		<OnboardingForm titre="Rejoindre un groupe local" {lang} />
+
+		<!-- Sous le formulaire, et non au-dessus : qui veut devenir bénévole
+		     passe par le formulaire, qui est au-dessus et plus visible. Cette
+		     liste sert aux autres demandes, une conférence, une question, la
+		     presse, pour lesquelles remplir quatre étapes n'a pas de sens.
+		     Elle marche aussi sans JavaScript, là où la carte n'affiche rien,
+		     et les lecteurs d'écran y accèdent. Repliée par défaut. -->
 		<details class="depliable adresses">
 			<summary>
 				<h3>
 					{isEn
-						? `Contact a local group by email (${sortedGroups.length} cities)`
-						: `Écrire à un groupe local par courriel (${sortedGroups.length} villes)`}
+						? `Write directly to a local group (${sortedGroups.length} cities)`
+						: `Écrire directement à un groupe local (${sortedGroups.length} villes)`}
 				</h3>
 			</summary>
 
+			<p class="adresses-note">
+				{isEn
+					? 'For a question, a talk proposal or a press enquiry. To become a volunteer, the form above is quicker.'
+					: 'Pour une question, une proposition de conférence ou une demande de presse. Pour devenir bénévole, le formulaire ci-dessus est plus rapide.'}
+			</p>
 			<ul
 				class="city-list"
 				aria-label={isEn ? 'Contact a local group' : 'Contacter un groupe local'}
@@ -337,6 +364,10 @@
 		</details>
 	</section>
 
+	<!-- Ces trois cartes arrivaient après le formulaire sans titre : on ne
+	     savait pas si elles décrivaient ce que font les groupes ou ce qu'on
+	     attend de la personne qui vient de s'inscrire. -->
+	<h2 class="impact-titre">{isEn ? 'What local groups do' : 'Ce que font les groupes'}</h2>
 	<section class="impact-section">
 		<div class="impact-card">
 			<Megaphone size="1.6rem" />
@@ -370,27 +401,6 @@
 					>.
 				{/if}
 			</p>
-		</div>
-	</section>
-
-	<section class="cta-section">
-		<div class="cta-card join">
-			<span class="cta-icon"><MessageSquare size="1.6rem" /></span>
-			<h2>{isEn ? 'No group near you?' : 'Pas de groupe près de chez vous ?'}</h2>
-			<p>
-				{#if isEn}
-					Tell us your town and we will help you start one, or put you in touch with the nearest
-					volunteers. If a group already exists where you live, writing to its address above is
-					quicker.
-				{:else}
-					Indiquez-nous votre ville : nous vous accompagnons pour en lancer un, ou nous vous mettons
-					en relation avec les bénévoles les plus proches. Si un groupe existe déjà chez vous,
-					écrire à son adresse plus haut est plus rapide.
-				{/if}
-			</p>
-			<Button href="https://pauseia.notion.site/2e128fc94b7780fd94b6d35c35b2f0ac">
-				{isEn ? 'Sign up' : 'S’inscrire'}
-			</Button>
 		</div>
 	</section>
 
@@ -621,48 +631,6 @@
 <Visionneuse bind:this={visionneuse} {isEn} />
 
 <style>
-	/* Repère de temps de fin de page : volontairement sobre (pas de carte, pas
-	   de bordure orange), la date fait tout le travail. */
-	.depuis {
-		max-inline-size: 31rem;
-		margin-inline: auto;
-		margin-block-start: 4rem;
-		padding-block: 2.75rem;
-		text-align: center;
-		border-block-start: 1px solid var(--border);
-	}
-	.depuis-kicker {
-		margin: 0;
-		font-size: 0.95rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--text-2);
-	}
-	.depuis-date {
-		margin: 0.35rem 0 0;
-		/* Police de titre : Inter n'est chargée que jusqu'à 700, alors que
-		   Libre Franklin a bien un 800. À cette taille, c'est de toute façon
-		   un chiffre d'affichage, pas du texte courant. */
-		font-family: var(--font-heading);
-		font-size: clamp(2.4rem, 8vw, 4rem);
-		font-weight: 800;
-		line-height: 1.05;
-		letter-spacing: -0.02em;
-		color: var(--text);
-	}
-	.depuis-texte {
-		/* 34 rem : environ 75 signes par ligne à 1,02 rem. La contrainte est
-		   aussi posée sur la section (.depuis), parce que le plafond global
-		   des paragraphes ne prend pas ici et que je n'ai pas trouvé
-		   pourquoi — la règle est pourtant servie et sans concurrente. */
-		max-inline-size: 31rem;
-		margin: 1.1rem auto 0;
-		font-size: 1.02rem;
-		line-height: 1.6;
-		color: var(--text-2);
-	}
-
 	/* Carte chargée en différé : réserve la place pour éviter tout saut de mise
 	   en page, avec une légère animation d'attente. */
 	.map-placeholder {
@@ -750,6 +718,10 @@
 
 	/* ── Impact (ce que font les groupes) ────────────────────────────── */
 
+	.impact-titre {
+		margin: 0 0 1.25rem;
+	}
+
 	.impact-section {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -783,96 +755,6 @@
 	.impact-card a {
 		color: var(--text);
 		font-weight: 600;
-	}
-
-	/* ── Liste des villes ─────────────────────────────────────────────── */
-
-	/* Le dépliant garde la largeur du bloc carte et ne reprend pas la marge
-	   verticale du guide, où il est posé dans du texte courant. */
-	.depliable.adresses {
-		margin: 1.25rem 0 0;
-	}
-
-	.city-list {
-		list-style: none;
-		padding: 0;
-		margin: 0.9rem 0 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-		gap: 0.45rem;
-	}
-
-	/* Une ligne par ville : l'adresse dit déjà le nom de la ville, le répéter
-	   en titre doublait la hauteur du bloc pour rien. La pastille ronde reprend
-	   la légende de la carte (pleine = groupe actif, creuse = en création). */
-	.city-chip {
-		position: relative;
-		display: flex;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--border);
-		background: var(--bg-card);
-		transition:
-			border-color 0.15s ease,
-			box-shadow 0.15s ease;
-	}
-
-	.city-chip:hover,
-	.city-chip:focus-within {
-		border-color: var(--brand);
-		box-shadow: var(--shadow-card);
-	}
-
-	.city-chip a {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		flex: 1;
-		min-inline-size: 0;
-		padding: 0.4rem 0.7rem;
-		color: var(--text);
-		text-decoration: none;
-	}
-
-	/* Le statut n'est visible que par la pastille et l'infobulle : il reste
-	   lisible pour un lecteur d'écran. */
-	.visually-hidden {
-		position: absolute;
-		inline-size: 1px;
-		block-size: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	.city-dot {
-		flex: none;
-		inline-size: 0.5rem;
-		block-size: 0.5rem;
-		border-radius: var(--radius-pill);
-		background: var(--brand);
-	}
-
-	.city-chip.forming .city-dot {
-		background: transparent;
-		border: 2px solid var(--brand);
-		opacity: 0.65;
-	}
-
-	.city-mail {
-		overflow: hidden;
-		font-size: 0.85rem;
-		color: var(--text);
-		text-overflow: ellipsis;
-		text-decoration: underline;
-		text-decoration-color: var(--brand);
-		text-decoration-thickness: 0.09em;
-		text-underline-offset: 0.16em;
-		white-space: nowrap;
-	}
-
-	.city-chip:hover .city-mail {
-		color: var(--accent);
-		text-decoration-thickness: 0.14em;
 	}
 
 	/* ── Sections titrées (agenda, actions passées) ──────────────────── */
@@ -1471,70 +1353,132 @@
 
 	/* ── CTA cards ────────────────────────────────────────────────────── */
 
-	/* Un seul cadre depuis la fusion : centré et borné à la largeur de
-	   lecture, sinon il s'étire sur toute la page et trois lignes de texte
-	   flottent dans un rectangle vide. */
+	/* Le formulaire, centré et borné à la largeur de lecture. */
+	.city-list {
+		list-style: none;
+		padding: 0;
+		margin: 0.9rem 0 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+		gap: 0.45rem;
+	}
+	/* Une ligne par ville : l'adresse dit déjà le nom de la ville, le répéter
+	   en titre doublait la hauteur du bloc pour rien. La pastille ronde reprend
+	   la légende de la carte (pleine = groupe actif, creuse = en création). */
+	.city-chip {
+		position: relative;
+		display: flex;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border);
+		background: var(--bg-card);
+		transition:
+			border-color 0.15s ease,
+			box-shadow 0.15s ease;
+	}
+	.city-chip:focus-within {
+		border-color: var(--brand);
+		box-shadow: var(--shadow-card);
+	}
+	.city-chip a {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex: 1;
+		min-inline-size: 0;
+		padding: 0.4rem 0.7rem;
+		color: var(--text);
+		text-decoration: none;
+	}
+	.city-chip.forming .city-dot {
+		background: transparent;
+		border: 2px solid var(--brand);
+		opacity: 0.65;
+	}
+	.city-chip:hover .city-mail {
+		color: var(--accent);
+		text-decoration-thickness: 0.14em;
+	}
+	.city-dot {
+		flex: none;
+		inline-size: 0.5rem;
+		block-size: 0.5rem;
+		border-radius: var(--radius-pill);
+		background: var(--brand);
+	}
+	.city-mail {
+		overflow: hidden;
+		font-size: 0.85rem;
+		color: var(--text);
+		text-overflow: ellipsis;
+		text-decoration: underline;
+		text-decoration-color: var(--brand);
+		text-decoration-thickness: 0.09em;
+		text-underline-offset: 0.16em;
+		white-space: nowrap;
+	}
+
+	.adresses-note {
+		margin: 0 0 1rem;
+		font-size: 0.9rem;
+		color: var(--text-2);
+	}
+
 	.cta-section {
 		max-inline-size: var(--width-text);
 		margin: 0 auto 4rem;
 	}
 
-	/* Dimensions héritées du temps où ils étaient deux, côte à côte : pour une
-	   seule carte, 2,25 rem de retrait et une pastille de 3,2 rem font un bloc
-	   hors de proportion avec trois lignes de texte. Plus de soulèvement au
-	   survol non plus : la carte n'est pas cliquable, seul le bouton l'est. */
-	/* Au-delà de deux lignes, un texte centré se lit mal : chaque ligne
-	   recommence à un endroit différent. Sur téléphone, le paragraphe de ce
-	   panneau en fait six. Il s'aligne donc à gauche sous 40 rem. */
-	@media (max-width: 40rem) {
-		.cta-card p {
-			text-align: left;
-		}
-	}
-
-	.cta-card {
-		padding: 1.5rem 1.6rem;
-		border-radius: var(--radius-lg);
-		text-align: center;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.cta-card.join {
-		background: var(--panneau-bg);
-		border: 2px solid var(--brand);
-	}
-
-	.cta-icon {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		inline-size: 2.4rem;
-		block-size: 2.4rem;
-		border-radius: 50%;
-		background: color-mix(in srgb, var(--brand) 18%, transparent);
-		color: var(--brand);
-	}
-
-	.cta-card h2 {
-		margin: 0;
-		font-size: var(--pas-titre-bloc);
-	}
-
-	.cta-card p {
-		margin: 0;
-		font-size: 1rem;
-		opacity: 0.88;
-		flex-grow: 1;
-		line-height: 1.55;
+	.explication {
+		margin: 0 0 1.5rem;
+		line-height: 1.7;
 	}
 
 	/* ── Map section ──────────────────────────────────────────────────── */
 
+	/* Repère de temps de fin de page : volontairement sobre (pas de carte, pas
+	   de bordure orange), la date fait tout le travail. */
+	.depuis {
+		max-inline-size: 31rem;
+		margin-inline: auto;
+		margin-block-start: 4rem;
+		padding-block: 2.75rem;
+		text-align: center;
+		border-block-start: 1px solid var(--border);
+	}
+	.depuis-kicker {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-2);
+	}
+	.depuis-date {
+		margin: 0.35rem 0 0;
+		/* Police de titre : Inter n'est chargée que jusqu'à 700, alors que
+		   Libre Franklin a bien un 800. À cette taille, c'est de toute façon
+		   un chiffre d'affichage, pas du texte courant. */
+		font-family: var(--font-heading);
+		font-size: clamp(2.4rem, 8vw, 4rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+		color: var(--text);
+	}
+	.depuis-texte {
+		/* 34 rem : environ 75 signes par ligne à 1,02 rem. La contrainte est
+		   aussi posée sur la section (.depuis), parce que le plafond global
+		   des paragraphes ne prend pas ici et que je n'ai pas trouvé
+		   pourquoi — la règle est pourtant servie et sans concurrente. */
+		max-inline-size: 31rem;
+		margin: 1.1rem auto 0;
+		font-size: 1.02rem;
+		line-height: 1.6;
+		color: var(--text-2);
+	}
+
 	.map-section {
-		margin-bottom: 5rem;
+		margin-bottom: 2.5rem;
 	}
 
 	.map-header {
@@ -1589,13 +1533,5 @@
 
 	.map-hint {
 		color: var(--text-secondary);
-	}
-
-	/* ── Responsive ───────────────────────────────────────────────────── */
-
-	@media (max-width: 640px) {
-		.cta-card {
-			padding: 1.75rem 1.25rem;
-		}
 	}
 </style>

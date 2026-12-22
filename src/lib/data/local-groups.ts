@@ -50,7 +50,7 @@ export const inactifGroupsCount = localGroups.filter((g) => g.inactif).length
 
 /**
  * Lancement des groupes locaux Pause IA (mars 2026).
- * Source unique : la page groupes-locaux s’en sert pour afficher « tout cela
+ * Source unique : la page groupes-locaux s'en sert pour afficher « tout cela
  * en N mois », donc le compteur ne peut pas se désynchroniser de la date.
  */
 export const LANCEMENT_GROUPES = { annee: 2026, mois: 3 } as const
