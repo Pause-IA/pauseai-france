@@ -610,7 +610,15 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 			visiteur: { prenom, nom, email, telephone, ville }
 		}
 		try {
-			await sendMail({ ...mailRdvMembre(rdv), equipe: true })
+			await sendMail({
+				...mailRdvMembre(rdv),
+				equipe: true,
+				icalEvent: {
+					method: 'REQUEST',
+					filename: 'rendez-vous.ics',
+					content: invitationRdv(rdv, 'membre')
+				}
+			})
 		} catch (err) {
 			console.error(
 				'[rendez-vous] e-mail au membre non envoyé :',
@@ -622,7 +630,7 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 		try {
 			await sendMail({
 				...mailRdvVisiteur(rdv),
-				icalEvent: { method: 'PUBLISH', filename: 'rendez-vous.ics', content: invitationRdv(rdv) }
+				icalEvent: { method: 'REQUEST', filename: 'rendez-vous.ics', content: invitationRdv(rdv) }
 			})
 		} catch (err) {
 			console.error(

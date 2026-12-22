@@ -86,6 +86,8 @@ const signature = `<p style="margin:30px 0 0;line-height:1.6;color:#555555;text-
 
 const PIED_BENEVOLE =
 	'Vous recevez cet e-mail car cette adresse a été utilisée pour s’inscrire comme bénévole sur pauseia.fr. Pour ne plus rien recevoir, répondez simplement à ce message.'
+const PIED_RENDEZ_VOUS =
+	'Confirmation d’un rendez-vous pris sur pauseia.fr. Pour l’annuler ou le déplacer, répondez simplement à ce message.'
 const PIED_INTERNE =
 	'E-mail interne envoyé automatiquement à la suite d’une inscription sur pauseia.fr. Ces coordonnées ne servent qu’à accueillir la personne : ne les transférez pas hors de l’association.'
 
@@ -336,7 +338,7 @@ export function mailRdvMembre(r: RendezVous): MailApercu {
 		.join('')
 	const html = gabarit(
 		subject,
-		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${p(consigne)}`,
+		`${bonjour(r.membre.prenom)}${p('Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.')}<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 20px;font-size:14px;color:#2c3e50;border-collapse:collapse;">${tableau}</table>${bouton(lienAgenda(r), 'Ajouter à votre agenda')}${p(consigne)}`,
 		PIED_INTERNE
 	)
 	const text = [
@@ -345,6 +347,8 @@ export function mailRdvMembre(r: RendezVous): MailApercu {
 		'Un rendez-vous d’accueil vient d’être pris sur pauseia.fr pendant votre permanence.',
 		'',
 		...lignes.map(([k, x]) => `${k} : ${x}`),
+		'',
+		`Ajouter à votre agenda : ${lienAgenda(r)}`,
 		'',
 		consigne
 	].join('\n')
@@ -357,26 +361,56 @@ export function mailRdvVisiteur(r: RendezVous): MailApercu {
 	const suite = r.parTelephone
 		? `${qui(r)} vous appellera à l’heure dite.`
 		: `${qui(r)} vous contactera pour vous envoyer le lien de la visio.`
+	const agenda = lienAgenda(r)
 	const html = gabarit(
 		subject,
-		`${bonjour(r.visiteur.prenom)}${p(`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`)}${p(suite)}${p('Un empêchement ? Répondez simplement à cet e-mail.')}${signature}`,
-		PIED_BENEVOLE
+		`${bonjour(r.visiteur.prenom)}${p(`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`)}${p(suite)}${bouton(agenda, 'Ajouter à votre agenda')}${p('Un empêchement ? Répondez simplement à cet e-mail.')}${p('À très bientôt,')}`,
+		PIED_RENDEZ_VOUS
 	)
 	const text = [
 		`Bonjour ${r.visiteur.prenom},`,
 		'',
 		`Vous avez rendez-vous avec ${qui(r)} le ${quand(r)}, pour 30 minutes.`,
 		suite,
+		'',
+		`Ajouter à votre agenda : ${agenda}`,
+		'',
 		'Un empêchement ? Répondez simplement à cet e-mail.',
 		'',
-		'Merci pour votre engagement,',
+		'À très bientôt,',
 		'L’équipe Pause IA'
 	].join('\n')
 	return { to: r.visiteur.email, replyTo: r.membre.email, subject, text, html }
 }
 
-/** Invitation .ics (30 min) jointe au mail du visiteur. */
-export function invitationRdv(r: RendezVous): string {
+/**
+ * Lien d'ajout à un agenda, pour les clients qui ne font rien du fichier joint.
+ * Google Agenda sert de passerelle : la plupart des autres agendas acceptent
+ * ensuite l'invitation reçue.
+ */
+export function lienAgenda(r: RendezVous): string {
+	const t = (d: Date) =>
+		d
+			.toISOString()
+			.replace(/[-:]/g, '')
+			.replace(/\.\d{3}/, '')
+	const debut = new Date(r.debut)
+	const q = new URLSearchParams({
+		action: 'TEMPLATE',
+		text: `Rendez-vous d’accueil Pause IA avec ${qui(r)}`,
+		dates: `${t(debut)}/${t(new Date(debut.getTime() + 30 * 60_000))}`,
+		details: r.parTelephone ? 'Par téléphone.' : 'En visio : le lien vous sera envoyé.'
+	})
+	return `https://calendar.google.com/calendar/render?${q.toString()}`
+}
+
+/**
+ * Invitation .ics (30 min), jointe aux deux e-mails. En METHOD:REQUEST avec un
+ * organisateur et un invité : c'est ce qui fait apparaître le rendez-vous dans
+ * Google Agenda et le bandeau d'invitation dans Gmail. En PUBLISH, le fichier
+ * est joint mais rien ne se passe, et il faut l'ouvrir à la main.
+ */
+export function invitationRdv(r: RendezVous, pour: 'visiteur' | 'membre' = 'visiteur'): string {
 	const t = (d: Date) =>
 		d
 			.toISOString()
@@ -388,7 +422,7 @@ export function invitationRdv(r: RendezVous): string {
 		'BEGIN:VCALENDAR',
 		'VERSION:2.0',
 		'PRODID:-//Pause IA//Rendez-vous d’accueil//FR',
-		'METHOD:PUBLISH',
+		'METHOD:REQUEST',
 		'BEGIN:VEVENT',
 		`UID:${t(debut)}-${r.visiteur.email.replace(/[^a-z0-9]/gi, '')}@pauseia.fr`,
 		`DTSTAMP:${t(new Date())}`,
@@ -396,6 +430,10 @@ export function invitationRdv(r: RendezVous): string {
 		`DTEND:${t(new Date(debut.getTime() + 30 * 60_000))}`,
 		`SUMMARY:${txt(`Rendez-vous d’accueil Pause IA avec ${qui(r)}`)}`,
 		`DESCRIPTION:${txt(r.parTelephone ? 'Par téléphone.' : 'En visio : le lien vous sera envoyé.')}`,
+		`ORGANIZER;CN=${txt(qui(r))}:mailto:${r.membre.email}`,
+		`ATTENDEE;CN=${txt(pour === 'membre' ? qui(r) : r.visiteur.prenom)};RSVP=FALSE;PARTSTAT=ACCEPTED:mailto:${pour === 'membre' ? r.membre.email : r.visiteur.email}`,
+		'STATUS:CONFIRMED',
+		'SEQUENCE:0',
 		'END:VEVENT',
 		'END:VCALENDAR'
 	].join('\r\n')

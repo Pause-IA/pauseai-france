@@ -557,6 +557,21 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		expect(visiteur.text).toContain('Romain vous contactera')
 		expect(visiteur.icalEvent?.content).toContain('DTSTART:20261217T180000Z')
 		expect(visiteur.icalEvent?.content).toContain('DTEND:20261217T183000Z')
+		/* Une invitation, pas une pièce jointe inerte : c'est METHOD:REQUEST,
+		   avec organisateur et invité, qui la fait entrer dans l'agenda. */
+		for (const m of [membre, visiteur]) {
+			expect(m.icalEvent?.content).toContain('METHOD:REQUEST')
+			expect(m.icalEvent?.content).toContain('ORGANIZER;CN=Romain:mailto:romain@pauseia.fr')
+			expect(m.icalEvent?.content).toContain('STATUS:CONFIRMED')
+		}
+		expect(membre.icalEvent?.content).toContain('ATTENDEE;CN=Romain')
+		expect(visiteur.icalEvent?.content).toContain('mailto:ada@example.org')
+		// Et un lien visible, pour les clients qui ignorent le fichier joint.
+		for (const m of [membre, visiteur]) {
+			expect(m.text).toContain('calendar.google.com/calendar/render')
+		}
+		// Le pied « bénévole » ne convient pas à une confirmation de rendez-vous.
+		expect(visiteur.text).not.toContain('Merci pour votre engagement')
 	})
 
 	it('avec jeton : 2 e-mails et un POST /invitees (UTC, Europe/Paris, lieu du type)', async () => {
