@@ -546,7 +546,12 @@ export async function annuler(jeton: unknown): Promise<{ status: number; ok: boo
 	await liberer(cle).catch((err: unknown) => {
 		console.error('[rendez-vous] créneau non libéré :', err instanceof Error ? err.message : err)
 	})
-	if (info?.rdv) {
+	/* Deux clics, ou le lien ouvert des deux côtés : libérer deux fois est sans
+	   effet, mais écrire deux fois aux gens se voit. Le premier qui pose ce
+	   verrou-ci est le seul à prévenir, par la même écriture conditionnelle que
+	   la réservation. Sa clé finit par la même date, donc elle s'oublie avec. */
+	const premier = await prendre(`annule|${cle}`, { le: new Date().toISOString() }).catch(() => true)
+	if (info?.rdv && premier) {
 		for (const m of [mailAnnulationMembre(info.rdv), mailAnnulationVisiteur(info.rdv)]) {
 			await sendMail(m).catch((err: unknown) => {
 				console.error(

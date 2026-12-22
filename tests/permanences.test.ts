@@ -540,6 +540,11 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		// Et le créneau est de nouveau proposé.
 		const apres = await mod.creneauxDisponibles(NOW)
 		expect(apres.creneaux.some((x) => x.debut === c[0].debut)).toBe(true)
+
+		// Un second clic ne réécrit à personne.
+		mail.sent = []
+		expect(await mod.annuler(decodeURIComponent(lien ?? ''))).toMatchObject({ ok: true })
+		expect(mail.sent).toHaveLength(0)
 	})
 
 	it('le verrou ne garde que de quoi prévenir, et pas éternellement', async () => {
