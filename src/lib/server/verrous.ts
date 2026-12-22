@@ -1,4 +1,4 @@
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { env } from '$env/dynamic/private'
 
@@ -8,8 +8,9 @@ import { env } from '$env/dynamic/private'
 // écriture conditionnelle (onlyIfNew) : un seul visiteur prend la clé.
 // Ailleurs (maquette `node server.mjs`, tests) : un fichier par clé dans
 // RDV_VERROUS_DIR (défaut ./.rendez-vous), créé avec le flag 'wx' (atomique).
-// Limite assumée : les clés passées ne sont jamais effacées (quelques-unes par
-// semaine) ; un nettoyage par date suffira si la liste grossit un jour.
+// Les créneaux passés sont effacés au fil des lectures (voir `prises`) : la
+// clé porte la date de début, et ce qu'on garde avec elle désigne deux
+// personnes. Un magasin de verrous n'est pas un fichier de contacts.
 
 /** Netlify : fonction v2 (adapter-netlify 6, global `Netlify`, contexte Blobs
  * posé par la plateforme) ou Lambda, si l'on repasse à l'adaptateur 4. */
@@ -35,7 +36,7 @@ const fichier = (cle: string) => join(dossier(), `${encodeURIComponent(cle)}.jso
 const code = (e: unknown) => (e as NodeJS.ErrnoException | undefined)?.code
 
 /** Prend le créneau ; false s'il l'était déjà. */
-export async function prendre(cle: string, valeur: { prenom: string; le: string }) {
+export async function prendre(cle: string, valeur: Record<string, unknown>) {
 	if (surNetlify()) {
 		try {
 			return (await (await store()).setJSON(cle, valeur, { onlyIfNew: true })).modified
@@ -55,18 +56,55 @@ export async function prendre(cle: string, valeur: { prenom: string; le: string 
 	}
 }
 
+/** La valeur gardée avec le verrou, ou undefined si le créneau est libre. */
+export async function lireVerrou<T>(cle: string): Promise<T | undefined> {
+	if (surNetlify()) return ((await (await store()).get(cle, { type: 'json' })) ?? undefined) as T
+	try {
+		return JSON.parse(await readFile(fichier(cle), 'utf8')) as T
+	} catch (e) {
+		if (code(e) === 'ENOENT') return undefined
+		throw e
+	}
+}
+
 /** Rend le créneau (réservation qui n'a pas abouti). */
 export async function liberer(cle: string) {
 	if (surNetlify()) await (await store()).delete(cle)
 	else await rm(fichier(cle), { force: true })
 }
 
+/**
+ * Oublie les verrous des créneaux passés. La clé finit par la date ISO du
+ * créneau, donc l'âge se lit sans rien ouvrir. Appelé au fil des lectures :
+ * pas de tâche planifiée à surveiller, et la liste ne grandit pas sans fin.
+ */
+const GARDE_MS = 30 * 24 * 3600_000
+const vieux = (c: string, now = Date.now()) => {
+	const t = Date.parse(c.slice(c.lastIndexOf('|') + 1))
+	return Number.isFinite(t) && now - t > GARDE_MS
+}
+async function oublierLesVieux(cles: string[], now = Date.now()) {
+	for (const c of cles) {
+		const iso = c.slice(c.lastIndexOf('|') + 1)
+		const t = Date.parse(iso)
+		if (Number.isFinite(t) && now - t > GARDE_MS) {
+			await liberer(c).catch(() => undefined)
+		}
+	}
+}
+
 /** Les clés des créneaux déjà pris. */
 export async function prises(): Promise<Set<string>> {
-	if (surNetlify()) return new Set((await (await store()).list()).blobs.map((b) => b.key))
+	if (surNetlify()) {
+		const cles = (await (await store()).list()).blobs.map((b) => b.key)
+		await oublierLesVieux(cles)
+		return new Set(cles.filter((c) => !vieux(c)))
+	}
 	try {
 		const f = await readdir(dossier())
-		return new Set(f.map((x) => decodeURIComponent(x.replace(/\.json$/, ''))))
+		const cles = f.map((x) => decodeURIComponent(x.replace(/\.json$/, '')))
+		await oublierLesVieux(cles)
+		return new Set(cles.filter((c) => !vieux(c)))
 	} catch (e) {
 		if (code(e) === 'ENOENT') return new Set()
 		throw e

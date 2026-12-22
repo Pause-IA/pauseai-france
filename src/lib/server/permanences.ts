@@ -1,7 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { env as privateEnv } from '$env/dynamic/private'
 import {
+	annulationRdv,
 	invitationRdv,
+	mailAnnulationMembre,
+	mailAnnulationVisiteur,
 	mailRdvMembre,
 	mailRdvVisiteur,
 	type RendezVous
@@ -23,7 +26,12 @@ import {
 	type Permanence
 } from '$lib/onboarding/permanences'
 import { sendMail } from '$lib/server/mailer'
-import { liberer, prendre, prises } from '$lib/server/verrous'
+import { liberer, lireVerrou, prendre, prises } from '$lib/server/verrous'
+import {
+	annulationConfigurable,
+	creerJetonAnnulation,
+	lireJetonAnnulation
+} from '$lib/server/annulationToken'
 
 // Lecture des bases Notion « BDD - Permanences onboarding PauseIA » et
 // « BDD - Contributeurs » pour la page de rendez-vous. Lecture seule, avec la
@@ -522,6 +530,35 @@ function choisirLieu(lieux: Lieu[] | null | undefined, parTelephone: boolean, te
 /** Clé du verrou d'un créneau (voir verrous.ts). */
 const cleDe = (o: Occurrence) => `${o.email}|${o.debut}`
 
+/**
+ * Annule un rendez-vous : le créneau redevient libre pour tout le monde, et les
+ * deux personnes sont prévenues. Appelée sur un clic, jamais à l'ouverture du
+ * lien : les antivirus de messagerie ouvrent les liens des e-mails, et un
+ * rendez-vous annulé par un scanner serait perdu sans que personne le sache.
+ *
+ * Un jeton déjà utilisé ou périmé n'est pas une erreur à afficher : le créneau
+ * est libre, c'est ce qu'on voulait.
+ */
+export async function annuler(jeton: unknown): Promise<{ status: number; ok: boolean }> {
+	const cle = lireJetonAnnulation(jeton)
+	if (!cle) return { status: 400, ok: false }
+	const info = await lireVerrou<{ rdv?: RendezVous }>(cle).catch(() => undefined)
+	await liberer(cle).catch((err: unknown) => {
+		console.error('[rendez-vous] créneau non libéré :', err instanceof Error ? err.message : err)
+	})
+	if (info?.rdv) {
+		for (const m of [mailAnnulationMembre(info.rdv), mailAnnulationVisiteur(info.rdv)]) {
+			await sendMail(m).catch((err: unknown) => {
+				console.error(
+					'[rendez-vous] e-mail d’annulation non envoyé :',
+					err instanceof Error ? err.message : err
+				)
+			})
+		}
+	}
+	return { status: 200, ok: true }
+}
+
 export type Reservation =
 	| { status: number; ok: true; prenom: string; debut: string }
 	| { status: number; ok: false; error: string }
@@ -628,20 +665,37 @@ export async function reserver(brut: unknown, now = new Date()): Promise<Reserva
 		if (cible.telephone && !telephone) return TELEPHONE
 		// Verrou partagé AVANT Calendly et les e-mails : un seul visiteur par créneau.
 		// Gardé si Calendly dit « pris » (le créneau l'est bien), rendu si on échoue.
-		if (!(await prendre(cleDe(cible), { prenom, le: now.toISOString() }))) return PRIS
-		verrou = cleDe(cible)
-		const jeton = jetonActif(e, cible.email, now)
-		const cal = jeton
-			? await reserverCalendly(e, cible, jeton, { prenom, nom, email, telephone }, now)
-			: 'sans'
-		if (cal === 'pris') return PRIS
-		const rdv: RendezVous = {
+		const rdvPris: RendezVous = {
 			debut: cible.debut,
 			membre: { prenom: cible.prenom, email: cible.email },
 			parTelephone: cible.telephone,
 			...(cible.telephone ? {} : { visio: salleVisio(cible.prenom, prenom) }),
 			visiteur: { prenom, nom, email, telephone, ville }
 		}
+		/* Le verrou garde de quoi prévenir les deux en cas d'annulation : sans
+		   cela, libérer le créneau laisserait deux personnes attendre. Mais
+		   seulement cela : le nom, le téléphone et la ville de la personne ne
+		   servent pas à annuler, et ce magasin n'est pas un fichier de contacts.
+		   Ils sont déjà dans l'e-mail du bénévole, qui en est le destinataire. */
+		const pourAnnuler: RendezVous = {
+			...rdvPris,
+			visiteur: { prenom, nom: '', email, telephone: '', ville: '' }
+		}
+		if (!(await prendre(cleDe(cible), { prenom, le: now.toISOString(), rdv: pourAnnuler }))) {
+			return PRIS
+		}
+		verrou = cleDe(cible)
+		const jeton = jetonActif(e, cible.email, now)
+		const cal = jeton
+			? await reserverCalendly(e, cible, jeton, { prenom, nom, email, telephone }, now)
+			: 'sans'
+		if (cal === 'pris') return PRIS
+		/* Le jeton signe la clé du verrou : le lien d'annulation ne dit rien
+		   d'autre que « libère ce créneau ». Sans secret, pas de lien, et le
+		   message retombe sur « répondez à cet e-mail ». */
+		const rdv: RendezVous = annulationConfigurable()
+			? { ...rdvPris, annulation: creerJetonAnnulation(cleDe(cible), now.getTime()) }
+			: rdvPris
 		try {
 			await sendMail({
 				...mailRdvMembre(rdv),
