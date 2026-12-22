@@ -556,7 +556,7 @@ describe('rendez-vous : e-mails, Calendly facultatif (fetch et mailer bouchonné
 		expect(visiteur.text).toContain('rendez-vous avec Romain le jeudi 17 décembre à 19 h')
 		/* La salle est fabriquée à la réservation et envoyée aux deux : personne
 		   n'a de lien à transmettre après coup. */
-		const salle = /https:\/\/meet\.jit\.si\/PauseIA-Accueil-Romain-Ada-[0-9a-f]{16}/.exec(
+		const salle = /https:\/\/visio\.pauseia\.fr\/PauseIA-Accueil-Romain-Ada-[0-9a-f]{16}/.exec(
 			visiteur.text
 		)?.[0]
 		expect(salle).toBeTruthy()

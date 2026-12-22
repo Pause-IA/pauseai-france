@@ -372,15 +372,15 @@ function jetonActif(e: Etat, email: string, now: Date): string | undefined {
  * Le nom est tiré au hasard sur 128 bits, parce qu'une salle devinable est une
  * salle où un inconnu peut s'asseoir au milieu d'un rendez-vous.
  *
- * Même convention que la Fresque des risques de l'IA (`VISIO_BASE`, repli sur
- * meet.jit.si) : une seule variable à connaître pour les deux sites, et la même
- * bascule le jour où l'on bascule. Par défaut l'instance publique, qui ne
- * dépend d'aucun de nos serveurs : un lien envoyé doit encore marcher dans
- * deux semaines. `visio.pauseia.fr` convient dès qu'on répond de sa
- * disponibilité.
+ * Même variable que la Fresque des risques de l'IA, `VISIO_BASE`, pour n'en
+ * avoir qu'une à connaître. Mais notre instance par défaut, et non meet.jit.si :
+ * depuis août 2023, créer une réunion y demande un compte Google, GitHub ou
+ * Facebook. Le service reste gratuit, mais le bénévole devrait se connecter
+ * avant chaque rendez-vous, ce qui est exactement l'étape qu'on supprime ici.
+ * Les invités, eux, n'ont jamais eu besoin de compte.
  */
 function salleVisio(membre: string, visiteur: string): string {
-	const base = (privateEnv.VISIO_BASE || 'https://meet.jit.si').replace(/\/+$/, '')
+	const base = (privateEnv.VISIO_BASE || 'https://visio.pauseia.fr').replace(/\/+$/, '')
 	return `${base}/PauseIA-Accueil-${motDeNom(membre)}-${motDeNom(visiteur)}-${randomUUID().replace(/-/g, '').slice(0, 16)}`
 }
 
