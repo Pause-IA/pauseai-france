@@ -145,6 +145,15 @@
 			"photo": "https://www.europarl.europa.eu/mepphoto/256919.jpg"
 		},
 		{
+			"civ": "M",
+			"contactUrl": "https://www.europarl.europa.eu/meps/fr/197557",
+			"email": "christophe.grudler@europarl.europa.eu",
+			"groupe": "Renew",
+			"id": "197557",
+			"nom": "Christophe Grudler",
+			"photo": "https://www.europarl.europa.eu/mepphoto/197557.jpg"
+		},
+		{
 			"civ": "Mme",
 			"contactUrl": "https://www.europarl.europa.eu/meps/fr/256906",
 			"email": "claire.fita@europarl.europa.eu",
@@ -721,6 +730,6 @@
 			"photo": "https://www.europarl.europa.eu/mepphoto/30482.jpg"
 		}
 	],
-	"generatedAt": "2026-12-07",
+	"generatedAt": "2026-12-21",
 	"source": "https://data.europarl.europa.eu/api/v2/meps/show-current?country-of-representation=FR"
 }
