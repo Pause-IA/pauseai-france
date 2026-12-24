@@ -9,10 +9,144 @@
 
 	const PRESETS = [20, 50, 100, 200]
 
+	/* Pays proposés. Le reçu fiscal français concerne avant tout des donateurs
+	   en France, d'où le défaut ; les autres entrées couvrent les cas courants.
+	   Les codes doivent rester alignés sur PAYS_CIVICRM dans
+	   src/routes/api/don-virement/+server.ts, qui les traduit en noms de pays
+	   CiviCRM. */
+	const PAYS = [
+		['FR', 'France'],
+		['BE', 'Belgique'],
+		['CH', 'Suisse'],
+		['LU', 'Luxembourg'],
+		['DE', 'Allemagne'],
+		['ES', 'Espagne'],
+		['IT', 'Italie'],
+		['NL', 'Pays-Bas'],
+		['PT', 'Portugal'],
+		['GB', 'Royaume-Uni'],
+		['CA', 'Canada'],
+		['US', 'États-Unis']
+	] as const
+
+	const ETAPES = [
+		[1, 'Vos coordonnées'],
+		[2, 'Votre virement'],
+		[3, 'Votre reçu']
+	] as const
+
+	/* Autocomplétion d'adresse via l'API Adresse de l'État (Base Adresse
+	   Nationale) : gratuite, sans clé ni inscription, appelée depuis le
+	   navigateur du donateur. Elle ne couvre que la France, d'où la restriction
+	   à `pays === 'FR'`. Si elle ne répond pas, le champ reste un champ texte
+	   ordinaire : la saisie manuelle doit toujours fonctionner. */
+	const BAN_URL = 'https://api-adresse.data.gouv.fr/search/'
+
+	interface SuggestionAdresse {
+		/** Numéro + voie, déjà assemblés (champ `name` de l'API). */
+		voie: string
+		codePostal: string
+		ville: string
+		/** Libellé complet, affiché dans la liste. */
+		libelle: string
+	}
+
+	let suggestions: SuggestionAdresse[] = []
+	let suggestionActive = -1
+	let adresseChoisie = false
+	let rechercheTimer: ReturnType<typeof setTimeout> | undefined
+	let rechercheEnCours: AbortController | undefined
+
+	function fermerSuggestions() {
+		suggestions = []
+		suggestionActive = -1
+	}
+
+	async function chercherAdresse(terme: string) {
+		rechercheEnCours?.abort()
+		if (pays !== 'FR' || terme.trim().length < 3) {
+			fermerSuggestions()
+			return
+		}
+		const controller = new AbortController()
+		rechercheEnCours = controller
+		try {
+			const url = `${BAN_URL}?q=${encodeURIComponent(terme.trim())}&limit=5&autocomplete=1`
+			const res = await fetch(url, { signal: controller.signal })
+			if (!res.ok) {
+				fermerSuggestions()
+				return
+			}
+			const data = (await res.json()) as {
+				features?: {
+					properties?: {
+						name?: string
+						postcode?: string
+						city?: string
+						label?: string
+					}
+				}[]
+			}
+			suggestions = (data.features ?? [])
+				.map((f) => f.properties)
+				.filter((prop) => Boolean(prop?.name && prop.postcode && prop.city))
+				.map((prop) => ({
+					voie: prop?.name ?? '',
+					codePostal: prop?.postcode ?? '',
+					ville: prop?.city ?? '',
+					libelle: prop?.label ?? ''
+				}))
+			suggestionActive = -1
+		} catch {
+			// Requête annulée, réseau coupé, API indisponible : on n'affiche rien
+			// et la saisie manuelle prend le relais.
+			fermerSuggestions()
+		}
+	}
+
+	function onAdresseInput() {
+		adresseChoisie = false
+		clearTimeout(rechercheTimer)
+		const terme = adresse
+		rechercheTimer = setTimeout(() => void chercherAdresse(terme), 250)
+	}
+
+	function choisirSuggestion(suggestion: SuggestionAdresse) {
+		adresse = suggestion.voie
+		codePostal = suggestion.codePostal
+		ville = suggestion.ville
+		adresseChoisie = true
+		clearTimeout(rechercheTimer)
+		fermerSuggestions()
+	}
+
+	function onAdresseKeydown(event: KeyboardEvent) {
+		if (suggestions.length === 0) return
+		if (event.key === 'ArrowDown') {
+			event.preventDefault()
+			suggestionActive = (suggestionActive + 1) % suggestions.length
+		} else if (event.key === 'ArrowUp') {
+			event.preventDefault()
+			suggestionActive = suggestionActive <= 0 ? suggestions.length - 1 : suggestionActive - 1
+		} else if (event.key === 'Enter' && suggestionActive >= 0) {
+			// Sans cela, la touche Entrée validerait le formulaire au lieu de
+			// retenir la suggestion survolée au clavier.
+			event.preventDefault()
+			choisirSuggestion(suggestions[suggestionActive])
+		} else if (event.key === 'Escape') {
+			fermerSuggestions()
+		}
+	}
+
 	let step: 1 | 2 | 3 = 1
 	let prenom = ''
 	let nom = ''
 	let email = ''
+	let adresse = ''
+	let complement = ''
+	let codePostal = ''
+	let ville = ''
+	let pays = 'FR'
 	let montant = 50
 	let selectedPreset: number | null = 50
 	let isLoading = false
@@ -34,8 +168,15 @@
 		prenom = ''
 		nom = ''
 		email = ''
+		adresse = ''
+		complement = ''
+		codePostal = ''
+		ville = ''
+		pays = 'FR'
 		montant = 50
 		selectedPreset = 50
+		adresseChoisie = false
+		fermerSuggestions()
 		errorMessage = ''
 		copiedField = null
 	}
@@ -109,6 +250,22 @@
 			errorMessage = "L'adresse e-mail n'est pas valide."
 			return
 		}
+		if (!adresse.trim()) {
+			errorMessage = "L'adresse est requise."
+			return
+		}
+		if (!codePostal.trim()) {
+			errorMessage = 'Le code postal est requis.'
+			return
+		}
+		if (pays === 'FR' && !/^\d{5}$/.test(codePostal.trim())) {
+			errorMessage = 'Le code postal doit comporter 5 chiffres.'
+			return
+		}
+		if (!ville.trim()) {
+			errorMessage = 'La ville est requise.'
+			return
+		}
 		if (!montant || montant < 1) {
 			errorMessage = 'Le montant minimum est de 1€.'
 			return
@@ -120,7 +277,17 @@
 			const res = await fetch('/api/don-virement', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ prenom: prenom.trim(), nom: nom.trim(), email, montant })
+				body: JSON.stringify({
+					prenom: prenom.trim(),
+					nom: nom.trim(),
+					email,
+					montant,
+					adresse: adresse.trim(),
+					complement: complement.trim(),
+					codePostal: codePostal.trim(),
+					ville: ville.trim(),
+					pays
+				})
 			})
 			const data = (await res.json()) as { success: boolean; error?: string }
 			if (data.success) {
@@ -163,8 +330,30 @@
 	>
 		<button class="close-btn" on:click={close} aria-label="Fermer">✕</button>
 
+		<!-- Le don par virement se fait en trois temps, dont deux hors du site (le
+		     virement, puis l'envoi du reçu). Sans repère, on ne sait pas ce qui
+		     reste à faire ni quand le reçu arrive : d'où ce fil d'Ariane, affiché
+		     aux trois étapes. -->
+		<ol class="steps" aria-label="Étapes du don par virement">
+			{#each ETAPES as [numero, libelle]}
+				<li
+					class="steps-item"
+					class:done={step > numero}
+					class:current={step === numero}
+					aria-current={step === numero ? 'step' : undefined}
+				>
+					<span class="steps-num" aria-hidden="true">{step > numero ? '✓' : numero}</span>
+					<span class="steps-label">{libelle}</span>
+				</li>
+			{/each}
+		</ol>
+
 		{#if step === 1}
 			<h2 id="modal-title" class="modal-title">Don par virement bancaire</h2>
+			<p class="step-intro">
+				Ces informations servent uniquement à établir votre <strong>reçu fiscal</strong>. Vous ferez
+				le virement à l’étape suivante.
+			</p>
 
 			<form on:submit|preventDefault={handleSubmit} novalidate>
 				<div class="field-row">
@@ -191,6 +380,107 @@
 					<small class="field-hint"
 						>Nous utiliserons cette adresse pour vous envoyer votre reçu fiscal.</small
 					>
+				</div>
+
+				<div class="field autocomplete">
+					<label for="dv-adresse">Adresse <span aria-hidden="true">*</span></label>
+					<input
+						id="dv-adresse"
+						type="text"
+						bind:value={adresse}
+						on:input={onAdresseInput}
+						on:keydown={onAdresseKeydown}
+						on:blur={() => setTimeout(fermerSuggestions, 150)}
+						autocomplete="street-address"
+						placeholder="Commencez à taper votre adresse…"
+						role="combobox"
+						aria-expanded={suggestions.length > 0}
+						aria-controls="dv-adresse-suggestions"
+						aria-autocomplete="list"
+						aria-activedescendant={suggestionActive >= 0
+							? `dv-adresse-opt-${suggestionActive.toString()}`
+							: undefined}
+						autocapitalize="off"
+						spellcheck="false"
+						required
+					/>
+					{#if suggestions.length > 0}
+						<ul id="dv-adresse-suggestions" class="suggestions" role="listbox">
+							{#each suggestions as suggestion, i}
+								<li
+									id="dv-adresse-opt-{i}"
+									role="option"
+									aria-selected={suggestionActive === i}
+									class:active={suggestionActive === i}
+								>
+									<!-- mousedown plutôt que click : le blur du champ se déclenche
+									     avant le click et fermerait la liste trop tôt. -->
+									<button
+										type="button"
+										on:mousedown|preventDefault={() => {
+											choisirSuggestion(suggestion)
+										}}
+										on:mouseenter={() => (suggestionActive = i)}
+									>
+										{suggestion.libelle}
+									</button>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					<small class="field-hint">
+						{#if pays === 'FR'}
+							{adresseChoisie
+								? 'Adresse reconnue : le code postal et la ville ont été remplis.'
+								: 'Tapez votre adresse et choisissez-la dans la liste : le code postal et la ville se remplissent seuls.'}
+						{:else}
+							Obligatoire : la loi impose que votre adresse figure sur le reçu fiscal.
+						{/if}
+					</small>
+				</div>
+
+				<div class="field">
+					<label for="dv-complement">Complément d’adresse</label>
+					<input
+						id="dv-complement"
+						type="text"
+						bind:value={complement}
+						autocomplete="address-line2"
+						placeholder="Bâtiment, étage, boîte aux lettres…"
+					/>
+				</div>
+
+				<div class="field-row">
+					<div class="field">
+						<label for="dv-code-postal">Code postal <span aria-hidden="true">*</span></label>
+						<input
+							id="dv-code-postal"
+							type="text"
+							bind:value={codePostal}
+							autocomplete="postal-code"
+							inputmode={pays === 'FR' ? 'numeric' : 'text'}
+							required
+						/>
+					</div>
+					<div class="field">
+						<label for="dv-ville">Ville <span aria-hidden="true">*</span></label>
+						<input
+							id="dv-ville"
+							type="text"
+							bind:value={ville}
+							autocomplete="address-level2"
+							required
+						/>
+					</div>
+				</div>
+
+				<div class="field">
+					<label for="dv-pays">Pays <span aria-hidden="true">*</span></label>
+					<select id="dv-pays" bind:value={pays} autocomplete="country">
+						{#each PAYS as [code, nomPays]}
+							<option value={code}>{nomPays}</option>
+						{/each}
+					</select>
 				</div>
 
 				<fieldset class="amount-fieldset">
@@ -285,6 +575,11 @@
 					</div>
 				</div>
 
+				<p class="step-intro">
+					Dès réception du virement, nous vous enverrons votre <strong>reçu fiscal</strong> à
+					l’adresse <strong>{email}</strong>.
+				</p>
+
 				<button type="button" class="done-btn" on:click={() => (step = 3)}>
 					C’est fait, j’ai viré {montant}&nbsp;€
 				</button>
@@ -361,6 +656,108 @@
 		padding-right: 2rem;
 	}
 
+	/* Fil d'Ariane */
+	.steps {
+		display: flex;
+		gap: 0.5rem;
+		list-style: none;
+		margin: 0 0 1.25rem;
+		padding: 0 2rem 0 0;
+	}
+
+	.steps-item {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		flex: 1;
+		font-size: 0.78rem;
+		color: var(--text-secondary);
+		min-width: 0;
+	}
+
+	.steps-num {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 1.45rem;
+		height: 1.45rem;
+		border-radius: 50%;
+		border: 2px solid var(--border);
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.steps-label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.steps-item.current {
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	.steps-item.current .steps-num {
+		border-color: var(--brand);
+		background: var(--brand);
+		color: var(--on-brand);
+	}
+
+	.steps-item.done .steps-num {
+		border-color: var(--brand);
+		color: var(--brand);
+	}
+
+	/* Liste de suggestions d'adresse */
+	.autocomplete {
+		position: relative;
+	}
+
+	.suggestions {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		z-index: 10;
+		margin: 0.2rem 0 0;
+		padding: 0.25rem;
+		list-style: none;
+		background: var(--bg-card);
+		border: 2px solid var(--border);
+		border-radius: var(--radius-sm);
+		box-shadow: 0 8px 24px rgba(var(--ink-rgb), 0.18);
+		max-height: 14rem;
+		overflow-y: auto;
+	}
+
+	.suggestions button {
+		display: block;
+		width: 100%;
+		padding: 0.5rem 0.6rem;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: none;
+		color: var(--text);
+		font: inherit;
+		font-size: 0.9rem;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.suggestions li.active button,
+	.suggestions button:hover {
+		background: var(--brand);
+		color: var(--on-brand);
+	}
+
+	.step-intro {
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+		margin: -0.75rem 0 1.25rem;
+	}
+
 	/* Form fields */
 	.field-row {
 		display: grid;
@@ -382,7 +779,8 @@
 
 	input[type='text'],
 	input[type='email'],
-	input[type='number'] {
+	input[type='number'],
+	select {
 		padding: 0.6rem 0.9rem;
 		border: 2px solid var(--border);
 		border-radius: var(--radius-sm);
@@ -395,7 +793,8 @@
 		box-sizing: border-box;
 	}
 
-	input:focus {
+	input:focus,
+	select:focus {
 		outline: none;
 		border-color: var(--brand);
 		box-shadow: 0 0 0 3px rgba(255, 148, 23, 0.12);
@@ -655,6 +1054,14 @@
 	@media (max-width: 480px) {
 		.field-row {
 			grid-template-columns: 1fr;
+		}
+
+		.steps-item:not(.current) {
+			flex: none;
+		}
+
+		.steps-item:not(.current) .steps-label {
+			display: none;
 		}
 
 		.modal {

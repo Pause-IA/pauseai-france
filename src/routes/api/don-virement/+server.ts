@@ -7,6 +7,11 @@ interface DonVirementRequest {
 	nom: string
 	email: string
 	montant: number
+	adresse?: string
+	complement?: string
+	codePostal?: string
+	ville?: string
+	pays?: string
 }
 
 interface Api4Result<T = Record<string, unknown>> {
@@ -19,6 +24,30 @@ interface Api4Result<T = Record<string, unknown>> {
 
 interface ContactRecord {
 	id: number
+}
+
+interface AddressRecord {
+	id: number
+}
+
+/* Code ISO du formulaire -> nom du pays tel que CiviCRM le stocke
+   (`civicrm_country.name`, en anglais), qui est ce que résout le
+   pseudo-constant `country_id:name`. On passe par une table explicite plutôt
+   que par l'ISO : selon les versions, `country_id:abbr` n'est pas résolu, et
+   une adresse sans pays sur un reçu fiscal n'est pas acceptable. */
+const PAYS_CIVICRM: Record<string, string> = {
+	FR: 'France',
+	BE: 'Belgium',
+	CH: 'Switzerland',
+	LU: 'Luxembourg',
+	DE: 'Germany',
+	ES: 'Spain',
+	IT: 'Italy',
+	NL: 'Netherlands',
+	PT: 'Portugal',
+	GB: 'United Kingdom',
+	CA: 'Canada',
+	US: 'United States'
 }
 
 interface EmailRecord {
@@ -110,6 +139,34 @@ export const POST: RequestHandler = async ({ request }) => {
 
 		if (!data.montant || data.montant < 1) {
 			return json({ success: false, error: 'Le montant minimum est de 1€' }, { status: 400 })
+		}
+
+		/* Adresse postale : le reçu fiscal doit la comporter (art. 200 du CGI),
+		   elle est donc obligatoire au même titre que le nom. */
+		const adresse = data.adresse?.trim() ?? ''
+		if (!adresse) {
+			return json({ success: false, error: "L'adresse est requise" }, { status: 400 })
+		}
+		const ville = data.ville?.trim() ?? ''
+		if (!ville) {
+			return json({ success: false, error: 'La ville est requise' }, { status: 400 })
+		}
+
+		const paysCode = (data.pays?.trim() || 'FR').toUpperCase()
+		const paysCivicrm = PAYS_CIVICRM[paysCode]
+		if (!paysCivicrm) {
+			return json({ success: false, error: "Ce pays n'est pas pris en charge" }, { status: 400 })
+		}
+
+		const codePostal = data.codePostal?.trim() ?? ''
+		if (!codePostal) {
+			return json({ success: false, error: 'Le code postal est requis' }, { status: 400 })
+		}
+		if (paysCode === 'FR' && !/^\d{5}$/.test(codePostal)) {
+			return json(
+				{ success: false, error: 'Le code postal doit comporter 5 chiffres' },
+				{ status: 400 }
+			)
 		}
 
 		const reference = generateReference()
@@ -218,6 +275,51 @@ export const POST: RequestHandler = async ({ request }) => {
 					'location_type_id:label': 'Domicile'
 				}
 			})
+		}
+
+		/* Adresse principale du contact. Les jetons du reçu lisent l'adresse
+		   primaire : on met donc à jour celle qui existe déjà plutôt que d'en
+		   empiler une seconde, qui ne serait pas celle que le reçu affiche.
+
+		   Un échec ici ne doit pas faire perdre le don : le donateur a déjà
+		   validé, et une contribution sans adresse se complète à la main avant
+		   validation, alors qu'un don refusé est perdu. On journalise donc et on
+		   poursuit. */
+		try {
+			const existingAddress = await callApi4<AddressRecord>('Address', 'get', {
+				select: ['id'],
+				where: [
+					['contact_id', '=', contactId],
+					['is_primary', '=', true]
+				],
+				orderBy: { id: 'ASC' },
+				limit: 1
+			})
+
+			const addressValues = {
+				contact_id: contactId,
+				street_address: adresse,
+				supplemental_address_1: data.complement?.trim() || null,
+				postal_code: codePostal,
+				city: ville,
+				'country_id:name': paysCivicrm,
+				is_primary: true,
+				'location_type_id:label': 'Domicile'
+			}
+
+			if (existingAddress.count && existingAddress.values && existingAddress.values.length > 0) {
+				await callApi4('Address', 'update', {
+					where: [['id', '=', existingAddress.values[0].id]],
+					values: addressValues
+				})
+			} else {
+				await callApi4('Address', 'create', { values: addressValues })
+			}
+		} catch (addressError) {
+			console.error(
+				`[don-virement] adresse non enregistrée pour le contact ${contactId.toString()} (référence ${reference}) :`,
+				addressError
+			)
 		}
 
 		// Create the contribution as Pending
