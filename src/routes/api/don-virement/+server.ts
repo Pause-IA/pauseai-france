@@ -30,6 +30,11 @@ interface AddressRecord {
 	id: number
 }
 
+interface NomRecord {
+	first_name?: string | null
+	last_name?: string | null
+}
+
 /* Code ISO du formulaire -> nom du pays tel que CiviCRM le stocke
    (`civicrm_country.name`, en anglais), qui est ce que résout le
    pseudo-constant `country_id:name`. On passe par une table explicite plutôt
@@ -181,6 +186,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
 		let contactId: number
 		let needsEmailCreation = false
+		let contactExistant = false
 
 		if (emailResult.count && emailResult.count > 0 && emailResult.values) {
 			const emailRecord = emailResult.values[0]
@@ -194,6 +200,7 @@ export const POST: RequestHandler = async ({ request }) => {
 				})
 				if (contactLookup.count && contactLookup.values && contactLookup.values.length > 0) {
 					contactId = candidateId
+					contactExistant = true
 				} else {
 					// Orphaned email: create contact and reassign email
 					const contactResult = await callApi4<ContactRecord>('Contact', 'create', {
@@ -275,6 +282,45 @@ export const POST: RequestHandler = async ({ request }) => {
 					'location_type_id:label': 'Domicile'
 				}
 			})
+		}
+
+		/* Nom et prénom : on ne complète que ce qui est VIDE sur la fiche.
+
+		   Écraser systématiquement exposerait un nom tenu à la main — celui d'un
+		   journaliste ou d'un élu — à une saisie hâtive du formulaire de don. Ne
+		   jamais rien écrire laissait en revanche sans nom les contacts créés par
+		   la newsletter, et leur reçu fiscal serait alors incomplet. Remplir les
+		   seuls champs vides traite ce cas sans rien détruire.
+
+		   Un échec ici ne doit pas faire perdre le don, pour la même raison que
+		   pour l'adresse plus bas. */
+		if (contactExistant) {
+			try {
+				const fiche = await callApi4<NomRecord>('Contact', 'get', {
+					select: ['first_name', 'last_name'],
+					where: [['id', '=', contactId]],
+					limit: 1
+				})
+				const actuel = fiche.values?.[0]
+				const manquants: Record<string, string> = {}
+				if (actuel && !actuel.first_name?.trim()) {
+					manquants.first_name = data.prenom.trim()
+				}
+				if (actuel && !actuel.last_name?.trim()) {
+					manquants.last_name = data.nom.trim()
+				}
+				if (Object.keys(manquants).length > 0) {
+					await callApi4('Contact', 'update', {
+						where: [['id', '=', contactId]],
+						values: manquants
+					})
+				}
+			} catch (nomError) {
+				console.error(
+					`[don-virement] nom non complété pour le contact ${contactId.toString()} :`,
+					nomError
+				)
+			}
 		}
 
 		/* Adresse principale du contact. Les jetons du reçu lisent l'adresse
