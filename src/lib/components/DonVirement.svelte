@@ -377,9 +377,7 @@
 				<div class="field">
 					<label for="dv-email">Email <span aria-hidden="true">*</span></label>
 					<input id="dv-email" type="email" bind:value={email} autocomplete="email" required />
-					<small class="field-hint"
-						>Nous utiliserons cette adresse pour vous envoyer votre reçu fiscal.</small
-					>
+					<small class="field-hint">C’est à cette adresse que votre reçu sera envoyé.</small>
 				</div>
 
 				<div class="field autocomplete">
@@ -434,7 +432,7 @@
 								? 'Adresse reconnue : le code postal et la ville ont été remplis.'
 								: 'Tapez votre adresse et choisissez-la dans la liste : le code postal et la ville se remplissent seuls.'}
 						{:else}
-							Obligatoire : la loi impose que votre adresse figure sur le reçu fiscal.
+							La loi impose qu’elle figure sur le reçu.
 						{/if}
 					</small>
 				</div>
@@ -530,7 +528,7 @@
 		{:else if step === 2}
 			<div class="confirmation" aria-live="polite">
 				<div class="success-icon" aria-hidden="true">✅</div>
-				<h2 id="modal-title" class="modal-title">Merci, {prenom}&nbsp;!</h2>
+				<h2 id="modal-title" class="modal-title">Effectuez votre virement</h2>
 				<p class="confirm-text">
 					Pour finaliser votre don de <strong>{montant}&nbsp;€</strong>, effectuez un virement
 					bancaire avec les coordonnées ci-dessous.
