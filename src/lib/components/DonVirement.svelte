@@ -588,10 +588,10 @@
 		{:else}
 			<div class="confirmation" aria-live="polite">
 				<div class="success-icon" aria-hidden="true">🙏</div>
-				<h2 id="modal-title" class="modal-title">Merci infiniment, {prenom}&nbsp;!</h2>
+				<h2 id="modal-title" class="modal-title">Merci, {prenom}&nbsp;!</h2>
 				<p class="confirm-text">
-					Votre don de <strong>{montant}&nbsp;€</strong> compte énormément pour nous. Il finance directement
-					notre travail de plaidoyer pour une IA sous contrôle.
+					Vos {montant}&nbsp;€ financeront nos campagnes de sensibilisation, nos contenus éducatifs
+					et nos événements.
 				</p>
 				<p class="confirm-text">
 					Dès que votre virement nous parviendra (comptez quelques jours ouvrés), nous vous
